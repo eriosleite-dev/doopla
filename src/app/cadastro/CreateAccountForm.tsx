@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 
 import { createAccountAction, type AuthFormState } from '@/app/auth/actions';
@@ -100,6 +101,21 @@ export function CreateAccountForm({
               autoComplete="new-password"
             />
           </div>
+
+          <label className="consent">
+            <input type="checkbox" name="termsAccepted" required />
+            <span>
+              Li e aceito os{' '}
+              <Link href="/termos" target="_blank" rel="noopener noreferrer">
+                Termos de Uso
+              </Link>{' '}
+              e a{' '}
+              <Link href="/privacidade" target="_blank" rel="noopener noreferrer">
+                Política de Privacidade
+              </Link>{' '}
+              da Doopla.
+            </span>
+          </label>
         </div>
       </OnboardingShell>
     </form>

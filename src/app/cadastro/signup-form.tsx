@@ -1081,6 +1081,21 @@ export function SignupForm({
               />
             </div>
 
+            <label className="flex items-start gap-2 text-sm text-[var(--ink)]/70">
+              <input type="checkbox" name="termsAccepted" required className="mt-0.5" />
+              <span>
+                Li e aceito os{' '}
+                <Link href="/termos" target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                  Termos de Uso
+                </Link>{' '}
+                e a{' '}
+                <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                  Política de Privacidade
+                </Link>{' '}
+                da Doopla.
+              </span>
+            </label>
+
             {state.error && (
               <p role="alert" className="text-sm text-red-700">
                 {state.error}

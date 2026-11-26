@@ -114,6 +114,7 @@ export async function createAccountAction(
   const whatsapp = String(formData.get('whatsapp') ?? '').trim();
   const password = String(formData.get('password') ?? '');
   const confirmPassword = String(formData.get('confirmPassword') ?? '');
+  const termsAccepted = formData.get('termsAccepted') === 'on';
 
   if (!fullName || !email || !whatsapp || !password) {
     return { error: 'Preencha todos os campos obrigatórios.' };
@@ -124,8 +125,16 @@ export async function createAccountAction(
   if (password !== confirmPassword) {
     return { error: 'As senhas não conferem.' };
   }
+  if (!termsAccepted) {
+    return { error: 'Você precisa aceitar os Termos de Uso e a Política de Privacidade para continuar.' };
+  }
 
-  const metadata: Record<string, string> = { role: 'artista', full_name: fullName, whatsapp };
+  const metadata: Record<string, string> = {
+    role: 'artista',
+    full_name: fullName,
+    whatsapp,
+    termsAccepted: 'true',
+  };
   const referralCode = String(formData.get('referralCode') ?? '').trim();
   if (referralCode) metadata.referralCode = referralCode;
   const artistPlan = String(formData.get('artistPlan') ?? '').trim();
@@ -183,6 +192,7 @@ export async function signupAction(
   const password = String(formData.get('password') ?? '');
   const confirmPassword = String(formData.get('confirmPassword') ?? '');
   const role = String(formData.get('role') ?? '') as UserRole;
+  const termsAccepted = formData.get('termsAccepted') === 'on';
 
   if (!ROLES.includes(role)) {
     return { error: 'Selecione o tipo de conta.' };
@@ -196,8 +206,11 @@ export async function signupAction(
   if (password !== confirmPassword) {
     return { error: 'As senhas não conferem.' };
   }
+  if (!termsAccepted) {
+    return { error: 'Você precisa aceitar os Termos de Uso e a Política de Privacidade para continuar.' };
+  }
 
-  const metadata: Record<string, string> = { role, full_name: fullName };
+  const metadata: Record<string, string> = { role, full_name: fullName, termsAccepted: 'true' };
   for (const key of ONBOARDING_FIELDS[role]) {
     const value = formData.get(key);
     if (typeof value === 'string' && value.trim()) {
