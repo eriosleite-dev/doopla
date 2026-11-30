@@ -166,6 +166,17 @@
     font-family:'IBM Plex Mono',monospace; font-weight:700; text-transform:uppercase;
     font-size:.72rem; letter-spacing:.12em; color:rgba(18,17,16,.65);
   }
+  /* Achado da fundadora: quem chega pela 1ª vez e vê a barra de busca
+     pode achar que a Doopla é só uma busca de profissionais — esta
+     linha deixa explícito que ela representa artistas E cuida do
+     booking de quem contrata. Peso menor que "Booking inteligente."
+     (não é tagline, é esclarecimento), por isso Inter normal, não mono
+     caps. */
+  #home-marketing .opening-copy p.opening-clarifier{
+    font-family:'Inter',sans-serif; font-weight:500; text-transform:none;
+    font-size:.82rem; letter-spacing:0; color:rgba(18,17,16,.75);
+    margin-top:10px; max-width:380px;
+  }
   #home-marketing .opening-discover{
     position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
     display:flex; align-items:center; gap:8px; color:var(--black); cursor:pointer;
@@ -887,7 +898,6 @@
   #home-marketing .home-booking-search-row input{ flex:1; min-width:0; background:transparent; border:none; color:var(--black); font-family:'Inter',sans-serif; font-size:.85rem; padding:9px 10px; outline:none; }
   #home-marketing .home-booking-search-row input::placeholder{ color:rgba(18,17,16,.5); }
   #home-marketing .home-booking-search-row button{ flex:none; background:var(--black); color:var(--off); border:none; border-radius:10px; padding:9px 16px; font-size:.78rem; font-weight:600; }
-  #home-marketing .home-booking-search-note{ margin-top:7px; font-size:.68rem; color:rgba(18,17,16,.55); }
   @media (max-width:760px){
     #home-marketing .home-booking-search{ margin-top:14px; }
   }
