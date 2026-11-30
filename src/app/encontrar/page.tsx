@@ -47,8 +47,34 @@ function BookingPreviewScreen() {
   const [index, setIndex] = useState(initialIndex);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [consultSummary, setConsultSummary] = useState<string | null>(null);
-  const [exampleCycle, setExampleCycle] = useState(0);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [focused, setFocused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Mesma rotação de exemplos da barra da Home (HomeBookingSearchBar) —
+  // pausa com o campo focado ou preenchido, nunca envia um exemplo
+  // sozinho (só placeholder; buscar exige texto digitado).
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const timer = setTimeout(() => setReducedMotion(query.matches), 0);
+    function onChange() {
+      setReducedMotion(query.matches);
+    }
+    query.addEventListener('change', onChange);
+    return () => {
+      clearTimeout(timer);
+      query.removeEventListener('change', onChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (focused || input || reducedMotion) return;
+    const id = window.setInterval(() => {
+      setPlaceholderIndex((i) => (i + 1) % BOOKING_PREVIEW_EXAMPLES.length);
+    }, 3400);
+    return () => window.clearInterval(id);
+  }, [focused, input, reducedMotion]);
 
   useEffect(() => {
     let active = true;
@@ -133,12 +159,6 @@ function BookingPreviewScreen() {
     setConsultSummary(parts.join(' '));
   }
 
-  function useExample() {
-    const text = BOOKING_PREVIEW_EXAMPLES[exampleCycle % BOOKING_PREVIEW_EXAMPLES.length];
-    setExampleCycle((i) => i + 1);
-    runSearch(text);
-  }
-
   return (
     <main className={styles.screen}>
       <div className={styles.wrap}>
@@ -154,21 +174,20 @@ function BookingPreviewScreen() {
             runSearch(input);
           }}
         >
-          <label htmlFor="brief">Conte quem você procura, onde e quando.</label>
           <textarea
             id="brief"
+            aria-label="Descreva quem você procura, para quando e onde"
             rows={2}
             maxLength={600}
             value={input}
-            placeholder={BOOKING_PREVIEW_EXAMPLES[0]}
+            placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             onChange={(event) => setInput(event.target.value)}
           />
           <div className={styles.actions}>
             <button type="submit" disabled={!input.trim()}>
-              {searched ? 'Atualizar busca' : 'Buscar na prévia'}
-            </button>
-            <button type="button" className={styles.secondary} onClick={useExample}>
-              Experimentar um exemplo
+              Buscar
             </button>
           </div>
         </form>
@@ -253,7 +272,7 @@ function BookingPreviewScreen() {
                 </details>
                 <div className={styles.actions}>
                   <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
-                    Simular consulta
+                    Entre em contato
                   </button>
                 </div>
                 {consultSummary && <p role="status">{consultSummary}</p>}
