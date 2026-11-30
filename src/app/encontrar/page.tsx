@@ -10,6 +10,7 @@ import { EyeLogo } from '../_home/EyeLogo';
 import { searchBookingPreviewAction } from './actions';
 import { BrandPlaceholderTile } from './BrandPlaceholderTile';
 import { BOOKING_PREVIEW_EXAMPLES } from './examples';
+import { MascotEyes } from './MascotEyes';
 import { formatEventDate, parseEventDate, parseLocation } from './parse-request';
 import { PhotoGallery } from './PhotoGallery';
 import styles from './preview.module.css';
@@ -163,7 +164,7 @@ function BookingPreviewScreen() {
       <div className={styles.layout}>
         <div className={styles.sidebar}>
           <Link href="/" aria-label="Voltar ao site da Doopla" className="pro-shell contents">
-            <EyeLogo onDark className={styles.brand} />
+            <EyeLogo className={styles.brand} />
           </Link>
           <p className={styles.label}>Booking · Em breve</p>
 
@@ -174,8 +175,8 @@ function BookingPreviewScreen() {
               {loading
                 ? 'Buscando...'
                 : results.length > 0
-                  ? 'A Doopla encontrou alguém pra você — ela atende, negocia e organiza tudo a partir daqui.'
-                  : 'Não encontramos ninguém pra esse pedido ainda — tenta DJ, fotógrafo, maquiador ou banda.'}
+                  ? 'A Doopla encontrou alguém pra você. Ela atende, negocia e organiza tudo a partir daqui.'
+                  : 'Não encontramos ninguém pra esse pedido ainda. Tenta DJ, fotógrafo, maquiador ou banda.'}
             </p>
           )}
 
@@ -194,7 +195,7 @@ function BookingPreviewScreen() {
             <textarea
               id="brief"
               aria-label="Descreva quem você procura, para quando e onde"
-              rows={searched ? 1 : 2}
+              rows={2}
               maxLength={600}
               value={input}
               placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
@@ -214,6 +215,8 @@ function BookingPreviewScreen() {
               Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
             </p>
           )}
+
+          <MascotEyes />
         </div>
 
         <section className={styles.stage} aria-live="polite">
@@ -271,7 +274,7 @@ function BookingPreviewScreen() {
                     <span className={styles.channelChip}>📷 @{artist.name.toLowerCase().replace(/\s+/g, '')}</span>
                     <span className={styles.channelChip}>🔗 portfólio</span>
                   </div>
-                  <p className={styles.channelsNote}>Simulado — no lançamento, os links serão os que o artista adicionar ao perfil.</p>
+                  <p className={styles.channelsNote}>Simulado. No lançamento, os links serão os que o artista adicionar ao perfil.</p>
                 </details>
                 <div className={styles.actions}>
                   <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
