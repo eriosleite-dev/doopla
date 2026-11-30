@@ -190,7 +190,7 @@ function centsFromReais(raw: FormDataEntryValue | null): number | null {
   return Math.round(value * 100);
 }
 
-async function requireUserAndProfile() {
+export async function requireUserAndProfile() {
   const supabase = await createClient();
   const {
     data: { user },

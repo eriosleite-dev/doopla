@@ -12,6 +12,9 @@ export type ArtistProfile = {
   public_enabled: boolean;
   instagram_url: string | null;
   portfolio_url: string | null;
+  // Beta "Busca, perfis e booking" (migration 0133) — independente de
+  // public_enabled e das preferências da Comunidade.
+  discovery_enabled: boolean;
 };
 
 // Espelha o subconjunto de subscriptions usado pra badge de plano.

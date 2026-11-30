@@ -1,70 +1,258 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { example, findPreviewArtists, previewNote } from '../../../mobile/src/booking/preview';
-import stage from '../../../mobile/assets/booking/club.jpg';
-import live from '../../../mobile/assets/booking/live.jpg';
+
+import type { BookingPreviewProfile } from '@/lib/supabase/types';
+import { searchBookingPreviewAction } from './actions';
+import { BrandPlaceholderTile } from './BrandPlaceholderTile';
+import { BOOKING_PREVIEW_EXAMPLES } from './examples';
+import { formatEventDate, missingFieldPrompt, parseEventDate, parseLocation } from './parse-request';
+import { PhotoGallery } from './PhotoGallery';
 import styles from './preview.module.css';
 
-export default function BookingPreview() {
-  const [input, setInput] = useState('');
-  const [brief, setBrief] = useState('');
-  const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState(false);
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const results = findPreviewArtists(brief);
-  const artist = results[index];
-  function search(text: string) {
-    setInput(text);
-    setBrief(text.trim());
+const PHOTO_SRC: Record<string, string> = {
+  club: '/encontrar/club.jpg',
+  live: '/encontrar/live.jpg',
+};
+
+// Beta "Busca, perfis e booking" — prévia pública demonstrativa
+// (/encontrar). Lê só booking_preview_profiles (catálogo fictício, via
+// searchBookingPreviewAction) — nunca artist_profiles. `q`/`i` na URL
+// (texto do pedido + posição na seleção) sobrevivem a "voltar" depois
+// de abrir um link externo, porque são a própria URL, não estado
+// perdido num unmount.
+export default function EncontrarPage() {
+  return (
+    <Suspense fallback={null}>
+      <BookingPreviewScreen />
+    </Suspense>
+  );
+}
+
+function BookingPreviewScreen() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get('q') ?? '';
+  const initialIndex = Number(searchParams.get('i') ?? '0') || 0;
+
+  const [input, setInput] = useState(initialQuery);
+  const [brief, setBrief] = useState(initialQuery);
+  const [results, setResults] = useState<BookingPreviewProfile[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(Boolean(initialQuery));
+  const [index, setIndex] = useState(initialIndex);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [consultSummary, setConsultSummary] = useState<string | null>(null);
+  const [exampleCycle, setExampleCycle] = useState(0);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!brief) {
+      // setTimeout(.., 0) — mesmo padrão de notifications-context.tsx,
+      // nunca setState síncrono direto no corpo do efeito.
+      const timer = setTimeout(() => {
+        if (!active) return;
+        setResults([]);
+        setLoading(false);
+      }, 0);
+      return () => {
+        active = false;
+        clearTimeout(timer);
+      };
+    }
+    setTimeout(() => active && setLoading(true), 0);
+    searchBookingPreviewAction(brief).then((data) => {
+      if (!active) return;
+      setResults(data);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [brief]);
+
+  // Mantém texto do pedido + posição na seleção NA URL — é o que
+  // garante "ao voltar de um perfil, mantenha o texto e a posição",
+  // inclusive depois de abrir um link externo em outra aba/guia.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (brief) params.set('q', brief);
+    if (index > 0) params.set('i', String(index));
+    const qs = params.toString();
+    router.replace(qs ? `/encontrar?${qs}` : '/encontrar', { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brief, index]);
+
+  function runSearch(text: string) {
+    const trimmed = text.trim();
+    setInput(trimmed);
+    setBrief(trimmed);
+    setSearched(Boolean(trimmed));
     setIndex(0);
-    setSelected(false);
+    setConsultSummary(null);
+    setGalleryOpen(false);
   }
+
   function move(step: number) {
-    setIndex(current => Math.max(0, Math.min(results.length - 1, current + step)));
-    setSelected(false);
+    setIndex((i) => Math.max(0, Math.min(results.length - 1, i + step)));
+    setConsultSummary(null);
+    setGalleryOpen(false);
   }
-  return <main className={styles.screen}>
-    <div className={styles.wrap}>
-      <Link href="/" className={styles.brand} aria-label="Voltar ao site da Doopla">doopla</Link>
-      <p className={styles.label}>Booking · Em breve</p>
-      <h1>Quem você quer<br />no seu evento?</h1>
-      <form onSubmit={event => { event.preventDefault(); search(input); }}>
-        <label htmlFor="brief">Conte quem você procura, onde e quando.</label>
-        <textarea id="brief" rows={2} maxLength={600} value={input} placeholder={example} onChange={event => setInput(event.target.value)} />
-        <div className={styles.actions}>
-          <button type="submit" disabled={!input.trim()}>Buscar na prévia</button>
-          <button type="button" onClick={() => search(example)}>Usar exemplo</button>
-        </div>
-      </form>
-      <p className={styles.note}>{previewNote}</p>
-      <section aria-live="polite">
-        {brief && !artist && <p>Nenhum perfil de exemplo para esse pedido. Experimente DJ, house, techno ou MPB.</p>}
-        {artist && <article className={styles.card}
-          onTouchStart={event => { const point = event.touches[0]; touch.current = { x: point.clientX, y: point.clientY }; }}
-          onTouchEnd={event => {
-            if (!touch.current) return;
-            const point = event.changedTouches[0];
-            const dx = point.clientX - touch.current.x;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(point.clientY - touch.current.y)) move(dx < 0 ? 1 : -1);
-            touch.current = null;
-          }}>
-          <Image alt="" src={artist.id === 'canto' ? live : stage} sizes="(max-width: 700px) 100vw, 640px" className={styles.photo} />
-          <div className={styles.body}>
-            <p className={styles.label}>{index + 1} de {results.length} · Perfil ilustrativo</p>
-            <h2>{artist.name}</h2><strong>{artist.genre}</strong><p>{artist.bio}</p>
-            <details><summary>Instagram e canais</summary><p>No lançamento, os links serão os que o artista adicionar ao perfil.</p></details>
-            <div className={styles.actions}>
-              <button onClick={() => move(-1)} disabled={index === 0}>Anterior</button>
-              <button onClick={() => move(1)} disabled={index + 1 === results.length}>Próximo</button>
-              <button onClick={() => setSelected(true)} disabled={selected}>Simular consulta</button>
-            </div>
-            {selected && <p role="status">Você escolheu {artist.name}. No lançamento, a Doopla consultará o artista pelo WhatsApp após sua autorização. Nenhuma mensagem foi enviada.</p>}
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (galleryOpen) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) return;
+      if (event.key === 'ArrowRight') move(1);
+      if (event.key === 'ArrowLeft') move(-1);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [results.length, galleryOpen]);
+
+  const artist = results[index];
+  const eventDate = brief ? parseEventDate(brief) : null;
+  const location = brief ? parseLocation(brief) : null;
+  const prompt = brief ? missingFieldPrompt(brief) : null;
+  const hasRealPhoto = artist && artist.photo_kind !== 'placeholder';
+
+  function simulateConsult() {
+    if (!artist) return;
+    const parts = [`Você escolheu ${artist.name}.`];
+    if (eventDate) parts.push(`Data: ${formatEventDate(eventDate)} (ilustrativa).`);
+    if (location) parts.push(`Local: ${location} (ilustrativo).`);
+    parts.push('No lançamento, a Doopla consultará o artista pelo WhatsApp após sua autorização.');
+    parts.push('Nenhuma mensagem foi enviada.');
+    setConsultSummary(parts.join(' '));
+  }
+
+  function useExample() {
+    const text = BOOKING_PREVIEW_EXAMPLES[exampleCycle % BOOKING_PREVIEW_EXAMPLES.length];
+    setExampleCycle((i) => i + 1);
+    runSearch(text);
+  }
+
+  return (
+    <main className={styles.screen}>
+      <div className={styles.wrap}>
+        <Link href="/" className={styles.brand} aria-label="Voltar ao site da Doopla">
+          doopla
+        </Link>
+        <p className={styles.label}>Booking · Em breve</p>
+        <h1>
+          Quem você quer
+          <br />
+          no seu evento?
+        </h1>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            runSearch(input);
+          }}
+        >
+          <label htmlFor="brief">Conte quem você procura, onde e quando.</label>
+          <textarea
+            id="brief"
+            rows={2}
+            maxLength={600}
+            value={input}
+            placeholder={BOOKING_PREVIEW_EXAMPLES[0]}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          <div className={styles.actions}>
+            <button type="submit" disabled={!input.trim()}>
+              {searched ? 'Atualizar busca' : 'Buscar na prévia'}
+            </button>
+            <button type="button" onClick={useExample}>
+              Usar exemplo
+            </button>
           </div>
-        </article>}
-      </section>
-    </div>
-  </main>;
+        </form>
+
+        {searched && (
+          <div className={styles.requestPill}>
+            <p>&ldquo;{brief}&rdquo;</p>
+            {(eventDate || location) && (
+              <p className={styles.requestDetails}>
+                {eventDate && <>Para {formatEventDate(eventDate)}</>}
+                {eventDate && location && ' · '}
+                {location && <>em {location}</>} <span className={styles.illustrativeTag}>(ilustrativo — agendas reais no lançamento)</span>
+              </p>
+            )}
+            {prompt && <p className={styles.requestPrompt}>{prompt}</p>}
+          </div>
+        )}
+
+        <p className={styles.note}>
+          Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
+        </p>
+
+        <section aria-live="polite">
+          {searched && !loading && results.length === 0 && (
+            <p>Nenhum perfil de exemplo para esse pedido. Experimente DJ, fotógrafo, maquiador ou banda — ou edite sua busca acima.</p>
+          )}
+          {artist && (
+            <article
+              className={styles.card}
+              onTouchStart={(event) => {
+                const touch = event.touches[0];
+                touchRef.current = { x: touch.clientX, y: touch.clientY };
+              }}
+              onTouchEnd={(event) => {
+                if (!touchRef.current) return;
+                const touch = event.changedTouches[0];
+                const dx = touch.clientX - touchRef.current.x;
+                const dy = touch.clientY - touchRef.current.y;
+                if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+                touchRef.current = null;
+              }}
+            >
+              {hasRealPhoto ? (
+                <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
+                  <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 700px) 100vw, 640px" className={styles.photo} />
+                </button>
+              ) : (
+                <BrandPlaceholderTile />
+              )}
+              <div className={styles.body}>
+                <p className={styles.label}>
+                  {index + 1} de {results.length} · Perfil ilustrativo
+                </p>
+                <h2>{artist.name}</h2>
+                <strong>{artist.genre_label}</strong>
+                <p>{artist.bio}</p>
+                <details>
+                  <summary>Instagram e canais</summary>
+                  <p>No lançamento, os links serão os que o artista adicionar ao perfil.</p>
+                </details>
+                <div className={styles.actions}>
+                  <button onClick={() => move(-1)} disabled={index === 0}>
+                    Anterior
+                  </button>
+                  <button onClick={() => move(1)} disabled={index + 1 === results.length}>
+                    Próximo
+                  </button>
+                  <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
+                    Simular consulta
+                  </button>
+                </div>
+                {consultSummary && <p role="status">{consultSummary}</p>}
+              </div>
+            </article>
+          )}
+        </section>
+      </div>
+
+      {galleryOpen && artist && hasRealPhoto && (
+        <PhotoGallery photos={[{ src: PHOTO_SRC[artist.photo_kind], alt: `${artist.name} — perfil ilustrativo` }]} onClose={() => setGalleryOpen(false)} />
+      )}
+    </main>
+  );
 }

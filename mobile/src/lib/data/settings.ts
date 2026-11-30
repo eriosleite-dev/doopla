@@ -12,7 +12,17 @@ export async function updateProfileFields(profileId: string, fields: { city?: st
 
 export async function updateArtistProfileFields(
   profileId: string,
-  fields: { stage_name?: string | null; bio?: string | null; instagram_url?: string | null; portfolio_url?: string | null; public_enabled?: boolean }
+  fields: {
+    stage_name?: string | null;
+    bio?: string | null;
+    instagram_url?: string | null;
+    portfolio_url?: string | null;
+    public_enabled?: boolean;
+    // Beta "Busca, perfis e booking" (migration 0133) — independente de
+    // public_enabled (link público legado) e das preferências da
+    // Comunidade.
+    discovery_enabled?: boolean;
+  }
 ): Promise<void> {
   const { error } = await supabase.from('artist_profiles').update(fields).eq('profile_id', profileId);
   if (error) throw error;

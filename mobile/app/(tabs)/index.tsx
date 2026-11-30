@@ -35,9 +35,23 @@ import { capitalizeName, monthDayParts } from '@/lib/format';
 
 export default function HomeScreen() {
   const { session, loading } = useAuth();
-  const [mode, setMode] = useState<'artist' | 'client' | null>(null);
+  const router = useRouter();
+  const [mode, setMode] = useState<'artist' | 'client'>('artist');
   if (loading) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-  if (mode === 'client' || (!session && mode !== 'artist')) {
+
+  // Visitante (sem sessão) cai direto na busca, sem precisar criar
+  // conta. "Área do artista" abre o login (nunca ArtistHome sem
+  // sessão — ela depende de dados autenticados e quebraria). Depois de
+  // entrar, login.tsx devolve pra Perfil (ver returnTo abaixo).
+  if (!session) {
+    return (
+      <BookingPreview
+        openArtistArea={() => router.push(`/login?returnTo=${encodeURIComponent('/(tabs)/mais/configuracoes?open=perfil')}`)}
+      />
+    );
+  }
+
+  if (mode === 'client') {
     return <BookingPreview openArtistArea={() => setMode('artist')} />;
   }
   return <ArtistHome openBooking={() => setMode('client')} />;
