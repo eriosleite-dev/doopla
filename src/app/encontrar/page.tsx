@@ -284,15 +284,25 @@ function BookingPreviewScreen() {
                   </>
                 )}
                 {artist.verified && (
-                  <span className={styles.verifiedBadge} title="Perfil verificado">
-                    ✓
+                  <span className={styles.verifiedBadge} title="Perfil verificado" aria-label="Perfil verificado">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 13l4.5 4.5L19 7" />
+                    </svg>
                   </span>
                 )}
               </div>
               <div className={styles.body}>
-                <p className={styles.label}>
-                  {index + 1} de {displayResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
-                </p>
+                <div className={styles.metaRow}>
+                  <p className={styles.label}>
+                    {index + 1} de {displayResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
+                  </p>
+                  {artist.rating != null && (
+                    <p className={styles.rating}>
+                      ★ {artist.rating.toFixed(1)}
+                      {artist.review_count != null && ` · ${artist.review_count}`}
+                    </p>
+                  )}
+                </div>
                 <h2>{artist.name}</h2>
                 <strong>{artist.genre_label}</strong>
                 <p>{artist.bio}</p>
@@ -308,12 +318,6 @@ function BookingPreviewScreen() {
                   <span className={styles.channelChip}>🔗 portfólio</span>
                   <span className={styles.channelChip}>✉️ e-mail</span>
                 </div>
-                {artist.rating != null && (
-                  <p className={styles.rating}>
-                    ★ {artist.rating.toFixed(1)}
-                    {artist.review_count != null && ` (${artist.review_count} avaliações)`}
-                  </p>
-                )}
                 <div className={styles.actions}>
                   <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
                     Entre em contato

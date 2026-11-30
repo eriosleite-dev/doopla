@@ -79,18 +79,24 @@
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
 .body { padding:28px 32px 32px; max-width:640px }
-.body .label { margin:0 0 6px }
+.body .label { margin:0 }
 .body h2 { font:700 clamp(28px,3vw,40px) 'Familjen Grotesk',sans-serif }
 .body p { margin:9px 0 }
-.rating { color:#f5c76a; font:600 14px Inter,sans-serif }
+/* Achado da fundadora (30/11/2026): a nota tava amontoada do lado
+   esquerdo, junto do resto do texto — agora mora sozinha, alinhada à
+   direita, na mesma linha do rótulo "1 de 5 · exemplo ilustrativo". */
+.metaRow { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 6px }
+.rating { color:#f5c76a; font:600 14px Inter,sans-serif; margin:0; white-space:nowrap }
 
-/* Selo de verificado (achado da fundadora, 30/11/2026: "símbolo no
-   canto direito, verificado") — só aparece quando artist.verified é
-   true, nunca um indicador de "não verificado". */
+/* Selo de verificado (achado da fundadora, 30/11/2026: "igual aquele
+   do Instagram") — azul, com um check desenhado em SVG (não um
+   glifo de fonte, que varia de nitidez entre plataformas). Só aparece
+   quando artist.verified é true, nunca um indicador de "não
+   verificado". */
 .verifiedBadge {
-  position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%;
-  background:#3ecf6e; color:#0c0b0b; font:700 15px Inter,sans-serif;
-  display:flex; align-items:center; justify-content:center;
+  position:absolute; top:14px; right:14px; width:26px; height:26px; border-radius:50%;
+  background:#3897f0; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.35);
 }
 
 /* Setas de navegação sobre a foto — modernas, nunca os botões
