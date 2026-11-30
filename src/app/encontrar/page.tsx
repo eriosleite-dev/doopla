@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import type { BookingPreviewProfile } from '@/lib/supabase/types';
+import { EyeLogo } from '../_home/EyeLogo';
 import { searchBookingPreviewAction } from './actions';
 import { BrandPlaceholderTile } from './BrandPlaceholderTile';
 import { BOOKING_PREVIEW_EXAMPLES } from './examples';
@@ -141,8 +142,8 @@ function BookingPreviewScreen() {
   return (
     <main className={styles.screen}>
       <div className={styles.wrap}>
-        <Link href="/" className={styles.brand} aria-label="Voltar ao site da Doopla">
-          doopla
+        <Link href="/" aria-label="Voltar ao site da Doopla" className="pro-shell contents">
+          <EyeLogo onDark className={styles.brand} />
         </Link>
         <p className={styles.label}>Booking · Em breve</p>
         <h1>Quem você procura?</h1>
@@ -166,8 +167,8 @@ function BookingPreviewScreen() {
             <button type="submit" disabled={!input.trim()}>
               {searched ? 'Atualizar busca' : 'Buscar na prévia'}
             </button>
-            <button type="button" onClick={useExample}>
-              Usar exemplo
+            <button type="button" className={styles.secondary} onClick={useExample}>
+              Experimentar um exemplo
             </button>
           </div>
         </form>
@@ -210,13 +211,31 @@ function BookingPreviewScreen() {
                 touchRef.current = null;
               }}
             >
-              {hasRealPhoto ? (
-                <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                  <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 700px) 100vw, 640px" className={styles.photo} />
-                </button>
-              ) : (
-                <BrandPlaceholderTile />
-              )}
+              <div className={styles.photoArea}>
+                {hasRealPhoto ? (
+                  <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
+                    <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 700px) 100vw, 640px" className={styles.photo} />
+                  </button>
+                ) : (
+                  <BrandPlaceholderTile professionKey={artist.profession_key} />
+                )}
+                {results.length > 1 && (
+                  <>
+                    <button type="button" className={styles.carouselArrow} onClick={() => move(-1)} disabled={index === 0} aria-label="Perfil anterior">
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
+                      onClick={() => move(1)}
+                      disabled={index + 1 === results.length}
+                      aria-label="Próximo perfil"
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+              </div>
               <div className={styles.body}>
                 <p className={styles.label}>
                   {index + 1} de {results.length} · Perfil ilustrativo
@@ -224,17 +243,15 @@ function BookingPreviewScreen() {
                 <h2>{artist.name}</h2>
                 <strong>{artist.genre_label}</strong>
                 <p>{artist.bio}</p>
-                <details>
+                <details className={styles.channels}>
                   <summary>Instagram e canais</summary>
-                  <p>No lançamento, os links serão os que o artista adicionar ao perfil.</p>
+                  <div className={styles.channelsPreview}>
+                    <span className={styles.channelChip}>📷 @{artist.name.toLowerCase().replace(/\s+/g, '')}</span>
+                    <span className={styles.channelChip}>🔗 portfólio</span>
+                  </div>
+                  <p className={styles.channelsNote}>Simulado — no lançamento, os links serão os que o artista adicionar ao perfil.</p>
                 </details>
                 <div className={styles.actions}>
-                  <button onClick={() => move(-1)} disabled={index === 0}>
-                    Anterior
-                  </button>
-                  <button onClick={() => move(1)} disabled={index + 1 === results.length}>
-                    Próximo
-                  </button>
                   <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
                     Simular consulta
                   </button>
