@@ -166,18 +166,35 @@ function BookingPreviewScreen() {
             <EyeLogo onDark className={styles.brand} />
           </Link>
           <p className={styles.label}>Booking · Em breve</p>
-          <h1>Encontre seu artista</h1>
+
+          {!searched ? (
+            <h1>Encontre seu artista</h1>
+          ) : (
+            <p className={styles.foundIntro}>
+              {loading
+                ? 'Buscando...'
+                : results.length > 0
+                  ? 'A Doopla encontrou alguém pra você — ela atende, negocia e organiza tudo a partir daqui.'
+                  : 'Não encontramos ninguém pra esse pedido ainda — tenta DJ, fotógrafo, maquiador ou banda.'}
+            </p>
+          )}
 
           <form
+            className={searched ? styles.refineForm : undefined}
             onSubmit={(event) => {
               event.preventDefault();
               runSearch(input);
             }}
           >
+            {searched && (
+              <label htmlFor="brief" className={styles.refineLabel}>
+                Quer dar mais detalhes pra Doopla? Escreva aqui:
+              </label>
+            )}
             <textarea
               id="brief"
               aria-label="Descreva quem você procura, para quando e onde"
-              rows={2}
+              rows={searched ? 1 : 2}
               maxLength={600}
               value={input}
               placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
@@ -187,17 +204,15 @@ function BookingPreviewScreen() {
             />
             <div className={styles.actions}>
               <button type="submit" disabled={!input.trim()}>
-                Buscar
+                {searched ? 'Atualizar busca' : 'Buscar'}
               </button>
             </div>
           </form>
 
-          <p className={styles.note}>
-            Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
-          </p>
-
-          {searched && !loading && results.length === 0 && (
-            <p>Nenhum perfil de exemplo para esse pedido. Experimente DJ, fotógrafo, maquiador ou banda — ou edite sua busca acima.</p>
+          {!searched && (
+            <p className={styles.note}>
+              Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
+            </p>
           )}
         </div>
 

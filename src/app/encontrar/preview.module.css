@@ -24,6 +24,13 @@
 .actions button:disabled { opacity:.45; cursor:default }
 .note { color:#c4beb9; margin:16px 0; font-size:14px }
 
+/* Depois da 1ª busca (achado da fundadora): o box gigante de entrada
+   some — vira um status curto + um box de REFINAMENTO bem menor,
+   nunca repete a tela cheia que a pessoa acabou de ver na Home. */
+.foundIntro { font:600 18px/1.35 'Familjen Grotesk',sans-serif; color:#fbf9f2; margin:10px 0 18px; max-width:40ch }
+.refineForm textarea { min-height:0; font-size:13px; padding:12px }
+.refineLabel { display:block; font-size:12.5px; color:#8a8580; margin-bottom:6px }
+
 .card { overflow:hidden; border-radius:20px; background:#22201e; touch-action:pan-y }
 .photoArea { position:relative; height:clamp(320px,46vw,620px); background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
