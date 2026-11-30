@@ -9,7 +9,7 @@ import type { BookingPreviewProfile } from '@/lib/supabase/types';
 import { EyeLogo } from '../_home/EyeLogo';
 import { searchBookingPreviewAction } from './actions';
 import { BrandPlaceholderTile } from './BrandPlaceholderTile';
-import { BOOKING_PREVIEW_EXAMPLES } from './examples';
+import { BOOKING_PREVIEW_EXAMPLES, DEFAULT_CATALOG_EXAMPLE_QUERY } from './examples';
 import { MascotEyes } from './MascotEyes';
 import { formatEventDate, parseEventDate, parseLocation } from './parse-request';
 import { PhotoGallery } from './PhotoGallery';
@@ -43,6 +43,7 @@ function BookingPreviewScreen() {
   const [input, setInput] = useState(initialQuery);
   const [brief, setBrief] = useState(initialQuery);
   const [results, setResults] = useState<BookingPreviewProfile[]>([]);
+  const [exampleResults, setExampleResults] = useState<BookingPreviewProfile[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(Boolean(initialQuery));
   const [index, setIndex] = useState(initialIndex);
@@ -76,6 +77,22 @@ function BookingPreviewScreen() {
     }, 3400);
     return () => window.clearInterval(id);
   }, [focused, input, reducedMotion]);
+
+  // Achado da fundadora: a tela não podia abrir vazia esperando a 1ª
+  // busca — carrega o catálogo fictício inteiro (ver
+  // DEFAULT_CATALOG_EXAMPLE_QUERY) como exemplo ilustrativo assim que a
+  // página monta, só quando ninguém já chegou com uma busca pela URL.
+  useEffect(() => {
+    if (initialQuery) return;
+    let active = true;
+    searchBookingPreviewAction(DEFAULT_CATALOG_EXAMPLE_QUERY).then((data) => {
+      if (active) setExampleResults(data);
+    });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -125,8 +142,14 @@ function BookingPreviewScreen() {
     setGalleryOpen(false);
   }
 
+  // Antes da 1ª busca real, o "palco" mostra o catálogo fictício
+  // inteiro (exampleResults) como exemplo ilustrativo; depois que a
+  // pessoa busca, vira os resultados de verdade — nunca os dois
+  // misturados.
+  const displayResults = searched ? results : exampleResults;
+
   function move(step: number) {
-    setIndex((i) => Math.max(0, Math.min(results.length - 1, i + step)));
+    setIndex((i) => Math.max(0, Math.min(displayResults.length - 1, i + step)));
     setConsultSummary(null);
     setGalleryOpen(false);
   }
@@ -142,9 +165,9 @@ function BookingPreviewScreen() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [results.length, galleryOpen]);
+  }, [displayResults.length, galleryOpen]);
 
-  const artist = results[index];
+  const artist = displayResults[index];
   const eventDate = brief ? parseEventDate(brief) : null;
   const location = brief ? parseLocation(brief) : null;
   const hasRealPhoto = artist && artist.photo_kind !== 'placeholder';
@@ -163,13 +186,19 @@ function BookingPreviewScreen() {
     <main className={styles.screen}>
       <div className={styles.layout}>
         <div className={styles.sidebar}>
-          <Link href="/" aria-label="Voltar ao site da Doopla" className="pro-shell contents">
+          <Link href="/" aria-label="Voltar ao site da Doopla">
             <EyeLogo className={styles.brand} />
           </Link>
           <p className={styles.label}>Booking · Em breve</p>
 
           {!searched ? (
-            <h1>Encontre seu artista</h1>
+            <>
+              <h1>Encontre seu artista</h1>
+              <p className={styles.intro}>
+                Descreva o que você precisa: tipo de artista, estilo, data, cidade. Quanto mais detalhes, melhor a Doopla encontra o
+                profissional certo pra você. Gostou do perfil? A Doopla entra em contato com o artista, com sua autorização.
+              </p>
+            </>
           ) : (
             <p className={styles.foundIntro}>
               {loading
@@ -244,7 +273,7 @@ function BookingPreviewScreen() {
                 ) : (
                   <BrandPlaceholderTile professionKey={artist.profession_key} />
                 )}
-                {results.length > 1 && (
+                {displayResults.length > 1 && (
                   <>
                     <button type="button" className={styles.carouselArrow} onClick={() => move(-1)} disabled={index === 0} aria-label="Perfil anterior">
                       ‹
@@ -253,7 +282,7 @@ function BookingPreviewScreen() {
                       type="button"
                       className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
                       onClick={() => move(1)}
-                      disabled={index + 1 === results.length}
+                      disabled={index + 1 === displayResults.length}
                       aria-label="Próximo perfil"
                     >
                       ›
@@ -263,7 +292,7 @@ function BookingPreviewScreen() {
               </div>
               <div className={styles.body}>
                 <p className={styles.label}>
-                  {index + 1} de {results.length} · Perfil ilustrativo
+                  {index + 1} de {displayResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
                 </p>
                 <h2>{artist.name}</h2>
                 <strong>{artist.genre_label}</strong>
@@ -289,7 +318,7 @@ function BookingPreviewScreen() {
       </div>
 
       {galleryOpen && artist && hasRealPhoto && (
-        <PhotoGallery photos={[{ src: PHOTO_SRC[artist.photo_kind], alt: `${artist.name} — perfil ilustrativo` }]} onClose={() => setGalleryOpen(false)} />
+        <PhotoGallery photos={[{ src: PHOTO_SRC[artist.photo_kind], alt: `${artist.name}, perfil ilustrativo` }]} onClose={() => setGalleryOpen(false)} />
       )}
     </main>
   );

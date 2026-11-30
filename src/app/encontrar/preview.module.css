@@ -10,19 +10,34 @@
    sólido + tinta preta pro texto solto (nunca branco sobre vermelho em
    blocos grandes). O card do artista continua escuro/opaco por cima —
    só a área ao redor (sidebar, fundo) virou vermelha. */
-.screen { min-height:100vh; background:#e2291c; color:#121110; padding:32px 20px 64px; font-family:Inter,Arial,sans-serif }
-.layout { max-width:1440px; margin:auto; display:flex; flex-direction:column; gap:32px }
+.screen { min-height:100vh; background:#e2291c; color:#121110; padding:56px 28px 96px; font-family:Inter,Arial,sans-serif }
+.layout { max-width:1440px; margin:auto; display:flex; flex-direction:column; gap:40px }
 .sidebar { position:relative }
 .stage { min-width:0 }
 @media (min-width:880px){
   .layout { flex-direction:row; align-items:flex-start; gap:56px }
-  .sidebar { flex:0 0 380px; position:sticky; top:32px }
+  .sidebar { flex:0 0 380px; position:sticky; top:40px }
   .stage { flex:1; }
 }
-.brand { font:700 30px 'Familjen Grotesk',sans-serif; letter-spacing:-2px; color:inherit }
-.label { color:#ff796c; font:600 12px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; margin:24px 0 10px }
+/* EyeLogo.tsx renderiza classes globais simples (.dot/.pupil), sem
+   nenhum CSS próprio fora de #site-chrome/.pro-shell — reconstrói o
+   mesmo desenho aqui (:global() necessário: este arquivo é um CSS
+   module, que escoparia .dot/.pupil e nunca bateria com o className
+   literal do componente). Achado da fundadora (30/11/2026): o wrapper
+   "pro-shell contents" usado antes também herdava color/background de
+   `.pro-shell` (tema escuro do painel) — por isso o logo saía
+   creme/sem contorno sobre o vermelho, em vez de preto como o resto do
+   texto da página. */
+.brand { display:inline-flex; align-items:center; font:700 30px 'Familjen Grotesk',sans-serif; letter-spacing:-2px; color:#121110 }
+.brand :global(.dot) {
+  width:.62em; height:.62em; border-radius:50%; background:#121110;
+  display:inline-flex; align-items:center; justify-content:center; margin:0 .03em; position:relative; top:-.03em;
+}
+.brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#fbf9f2 }
+.label { color:#ff796c; font:600 12px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; margin:32px 0 10px }
 .sidebar .label { color:rgba(18,17,16,.65) }
-.screen h1 { font:400 clamp(38px,5vw,58px)/1.02 Anton,Impact,sans-serif; letter-spacing:-.03em; margin:8px 0 24px }
+.screen h1 { font:400 clamp(38px,5vw,58px)/1.02 Anton,Impact,sans-serif; letter-spacing:-.03em; margin:8px 0 18px }
+.intro { color:rgba(18,17,16,.75); font-size:15px; line-height:1.5; margin:0 0 26px; max-width:40ch }
 .screen label { display:block; font-size:14px; color:rgba(18,17,16,.7); margin-bottom:8px }
 .screen textarea { display:block; width:100%; margin:12px 0; background:rgba(18,17,16,.08); color:#121110; border:1.5px solid rgba(18,17,16,.3); border-radius:14px; padding:16px; font:inherit; line-height:1.4; resize:vertical }
 .screen textarea::placeholder { color:rgba(18,17,16,.5) }
@@ -30,7 +45,7 @@
 .actions button { background:#fbf9f2; color:#181715; border:0; padding:12px 20px; border-radius:24px; font:600 14px Inter,sans-serif; cursor:pointer }
 .actions button:disabled { opacity:.45; cursor:default }
 .sidebar .actions button { background:#121110; color:#fbf9f2 }
-.note { color:rgba(18,17,16,.6); margin:20px 0 0; font-size:14px; line-height:1.5 }
+.note { color:rgba(18,17,16,.6); margin:28px 0 0; font-size:14px; line-height:1.5 }
 
 /* Depois da 1ª busca (achado da fundadora): o box gigante de entrada
    some — vira um status curto + um box de REFINAMENTO bem menor,
@@ -41,10 +56,12 @@
 
 /* Mascote da Doopla, só os olhos — mesmo visual de .legacy-eyes-eye/
    .mascot-pupil da Home (bola preta, pupila creme), sem o corpo (que
-   sumiria no fundo vermelho). Pupilas seguem o cursor (MascotEyes.tsx). */
-.mascotEyes { display:flex; gap:16px; margin-top:32px }
-.mascotEye { width:64px; height:64px; border-radius:50%; background:#121110; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0 }
-.mascotPupil { width:24px; height:24px; border-radius:50%; background:#fbf9f2 }
+   sumiria no fundo vermelho). Pupilas seguem o cursor (MascotEyes.tsx).
+   Achado da fundadora (30/11/2026): tava pequeno e colado no texto
+   acima — maior, centralizado e com mais respiro agora. */
+.mascotEyes { display:flex; justify-content:center; gap:22px; margin:64px 0 0 }
+.mascotEye { width:92px; height:92px; border-radius:50%; background:#121110; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0 }
+.mascotPupil { width:34px; height:34px; border-radius:50%; background:#fbf9f2 }
 
 .card { overflow:hidden; border-radius:20px; background:#22201e; color:#fbf9f2; touch-action:pan-y }
 /* Achado da fundadora: a foto não pode empurrar o card pra baixo da
