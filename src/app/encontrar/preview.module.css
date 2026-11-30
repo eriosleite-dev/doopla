@@ -1,0 +1,17 @@
+.screen { min-height:100vh; background:#121110; color:#fbf9f2; padding:32px 20px 64px; font-family:Inter,Arial,sans-serif }
+.wrap { max-width:640px; margin:auto }
+.brand { font:700 30px 'Familjen Grotesk',sans-serif; letter-spacing:-2px; color:inherit }
+.label { color:#ff796c; font:600 12px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; margin:30px 0 8px }
+.screen h1 { font:400 clamp(52px,10vw,88px)/1 Anton,Impact,sans-serif; letter-spacing:-.035em; margin:10px 0 28px }
+.screen textarea { display:block; width:100%; margin:10px 0; background:#22201e; color:inherit; border:1px solid #726d68; border-radius:12px; padding:16px; font:inherit; resize:vertical }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.actions button { background:#fbf9f2; color:#181715; border:0; padding:12px 16px; border-radius:24px; font:600 14px Inter,sans-serif; cursor:pointer }
+.actions button:disabled { opacity:.45; cursor:default }
+.note { color:#c4beb9; margin:16px 0; font-size:14px }
+.card { overflow:hidden; border-radius:16px; background:#22201e; margin:20px 0; touch-action:pan-y }
+.photo { width:100%; height:clamp(150px,28vw,210px); object-fit:cover }
+.body { padding:20px }
+.body .label { margin:0 0 6px }
+.body h2 { font:700 34px 'Familjen Grotesk',sans-serif }
+.body p, .body details { margin:9px 0 }
+.body summary { cursor:pointer }
