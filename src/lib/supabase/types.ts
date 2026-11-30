@@ -112,6 +112,9 @@ export type BookingPreviewProfile = {
   bio: string;
   photo_kind: 'club' | 'live' | 'placeholder';
   display_order: number;
+  verified: boolean;
+  rating: number | null;
+  review_count: number | null;
   created_at: string;
 };
 

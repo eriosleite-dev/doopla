@@ -196,7 +196,7 @@ function BookingPreviewScreen() {
               <h1>Encontre seu artista</h1>
               <p className={styles.intro}>
                 Descreva o que você precisa: tipo de artista, estilo, data, cidade. Quanto mais detalhes, melhor a Doopla encontra o
-                profissional certo pra você. Gostou do perfil? A Doopla entra em contato com o artista, com sua autorização.
+                profissional certo pra você. Gostou do perfil? A Doopla entra em contato com o artista.
               </p>
             </>
           ) : (
@@ -238,12 +238,6 @@ function BookingPreviewScreen() {
               </button>
             </div>
           </form>
-
-          {!searched && (
-            <p className={styles.note}>
-              Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
-            </p>
-          )}
 
           <MascotEyes />
         </div>
@@ -289,6 +283,11 @@ function BookingPreviewScreen() {
                     </button>
                   </>
                 )}
+                {artist.verified && (
+                  <span className={styles.verifiedBadge} title="Perfil verificado">
+                    ✓
+                  </span>
+                )}
               </div>
               <div className={styles.body}>
                 <p className={styles.label}>
@@ -297,20 +296,31 @@ function BookingPreviewScreen() {
                 <h2>{artist.name}</h2>
                 <strong>{artist.genre_label}</strong>
                 <p>{artist.bio}</p>
-                <details className={styles.channels}>
-                  <summary>Instagram e canais</summary>
-                  <div className={styles.channelsPreview}>
-                    <span className={styles.channelChip}>📷 @{artist.name.toLowerCase().replace(/\s+/g, '')}</span>
-                    <span className={styles.channelChip}>🔗 portfólio</span>
-                  </div>
-                  <p className={styles.channelsNote}>Simulado. No lançamento, os links serão os que o artista adicionar ao perfil.</p>
-                </details>
+                {/* Nunca um link de verdade pro Instagram/site/e-mail do
+                    artista — mesmo em simulação (achado da fundadora,
+                    30/11/2026): se a pessoa pudesse sair direto pro
+                    Instagram, ela pularia a Doopla, que é quem
+                    representa o artista no contato. Só emblemas
+                    informativos; o único botão de ação continua
+                    "Entre em contato". */}
+                <div className={styles.channelsPreview}>
+                  <span className={styles.channelChip}>📷 Instagram</span>
+                  <span className={styles.channelChip}>🔗 portfólio</span>
+                  <span className={styles.channelChip}>✉️ e-mail</span>
+                </div>
+                {artist.rating != null && (
+                  <p className={styles.rating}>
+                    ★ {artist.rating.toFixed(1)}
+                    {artist.review_count != null && ` (${artist.review_count} avaliações)`}
+                  </p>
+                )}
                 <div className={styles.actions}>
                   <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
                     Entre em contato
                   </button>
                 </div>
                 {consultSummary && <p role="status">{consultSummary}</p>}
+                <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
               </div>
             </article>
           )}

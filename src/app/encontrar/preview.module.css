@@ -11,7 +11,11 @@
    blocos grandes). O card do artista continua escuro/opaco por cima —
    só a área ao redor (sidebar, fundo) virou vermelha. */
 .screen { min-height:100vh; background:#e2291c; color:#121110; padding:56px 28px 96px; font-family:Inter,Arial,sans-serif }
-.layout { max-width:1440px; margin:auto; display:flex; flex-direction:column; gap:40px }
+/* Achado da fundadora (30/11/2026): com o teto de 1440px, sobrava uma
+   faixa vermelha morta nas duas bordas em telas largas — o card nunca
+   "ocupava a tela inteira" como pedido. Sem teto, o stage cresce até o
+   limite real da tela (só os 28px de padding do .screen sobram). */
+.layout { display:flex; flex-direction:column; gap:40px }
 .sidebar { position:relative }
 .stage { min-width:0 }
 @media (min-width:880px){
@@ -45,7 +49,6 @@
 .actions button { background:#fbf9f2; color:#181715; border:0; padding:12px 20px; border-radius:24px; font:600 14px Inter,sans-serif; cursor:pointer }
 .actions button:disabled { opacity:.45; cursor:default }
 .sidebar .actions button { background:#121110; color:#fbf9f2 }
-.note { color:rgba(18,17,16,.6); margin:28px 0 0; font-size:14px; line-height:1.5 }
 
 /* Depois da 1ª busca (achado da fundadora): o box gigante de entrada
    some — vira um status curto + um box de REFINAMENTO bem menor,
@@ -58,23 +61,37 @@
    .mascot-pupil da Home (bola preta, pupila creme), sem o corpo (que
    sumiria no fundo vermelho). Pupilas seguem o cursor (MascotEyes.tsx).
    Achado da fundadora (30/11/2026): tava pequeno e colado no texto
-   acima — maior, centralizado e com mais respiro agora. */
-.mascotEyes { display:flex; justify-content:center; gap:22px; margin:64px 0 0 }
+   acima — maior, centralizado e com mais respiro agora. Nota abaixo do
+   botão removida (achado seguinte) encurtou a distância sozinha; aqui
+   só um ajuste fino a mais pra subir um pouco. */
+.mascotEyes { display:flex; justify-content:center; gap:22px; margin:36px 0 0 }
 .mascotEye { width:92px; height:92px; border-radius:50%; background:#121110; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0 }
 .mascotPupil { width:34px; height:34px; border-radius:50%; background:#fbf9f2 }
 
 .card { overflow:hidden; border-radius:20px; background:#22201e; color:#fbf9f2; touch-action:pan-y }
 /* Achado da fundadora: a foto não pode empurrar o card pra baixo da
-   dobra — reduzida de até 620px pra caber, com o corpo (nome/bio/
-   canais/botão), sem precisar rolar a tela em telas de laptop comuns. */
-.photoArea { position:relative; height:clamp(200px,26vw,380px); background:#181614 }
+   dobra, mas também não pode sobrar vermelho morto embaixo — por isso
+   em vh (altura real da tela), não vw (que não via a altura
+   disponível e sobrava espaço vazio em telas largas/baixas). 42vh +
+   teto de 480px ainda cabe inteiro sem rolar em telas de laptop
+   comuns (~900px de altura). */
+.photoArea { position:relative; height:clamp(200px,42vh,480px); background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
 .body { padding:28px 32px 32px; max-width:640px }
 .body .label { margin:0 0 6px }
 .body h2 { font:700 clamp(28px,3vw,40px) 'Familjen Grotesk',sans-serif }
-.body p, .body details { margin:9px 0 }
-.body summary { cursor:pointer }
+.body p { margin:9px 0 }
+.rating { color:#f5c76a; font:600 14px Inter,sans-serif }
+
+/* Selo de verificado (achado da fundadora, 30/11/2026: "símbolo no
+   canto direito, verificado") — só aparece quando artist.verified é
+   true, nunca um indicador de "não verificado". */
+.verifiedBadge {
+  position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:50%;
+  background:#3ecf6e; color:#0c0b0b; font:700 15px Inter,sans-serif;
+  display:flex; align-items:center; justify-content:center;
+}
 
 /* Setas de navegação sobre a foto — modernas, nunca os botões
    "Anterior"/"Próximo" em pílula (achado da fundadora: pareciam
@@ -94,10 +111,9 @@
 .placeholderTile { height:100%; display:flex; align-items:center; justify-content:center; gap:8px; color:#ff796c; background:linear-gradient(135deg,#2a1210,#181110) }
 .placeholderEye { width:22px; height:22px; border-radius:50%; border:2.5px solid #ff796c }
 
-.channels summary { list-style:none }
 .channelsPreview { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px }
 .channelChip { background:#2c2a27; border:1px solid #403c37; border-radius:999px; padding:6px 12px; font-size:13px; color:#e8e3dd }
-.channelsNote { color:#8a8580; font-size:12.5px; font-style:italic; margin:0 }
+.channelsNote { color:#8a8580; font-size:12.5px; font-style:italic; margin:9px 0 0 }
 
 .galleryOverlay { position:fixed; inset:0; background:rgba(10,9,8,.94); z-index:200; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px }
 .galleryClose { position:absolute; top:16px; right:16px; background:none; border:0; color:#fbf9f2; font-size:32px; line-height:1; cursor:pointer }
