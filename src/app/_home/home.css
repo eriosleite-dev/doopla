@@ -876,13 +876,18 @@
 
   /* Beta "Busca, perfis e booking" — barra de busca pra quem procura um
      profissional, injetada via portal (HomeBookingSearchBar.tsx) no
-     slot #home-booking-search-slot, logo abaixo do CTA de artista no
-     hero. Nunca mexe no hero/CTA de artista acima — só ocupa o espaço
-     que já era a linha "Quero contratar um artista · Em breve". */
-  #home-marketing .home-booking-search{ margin-top:20px; max-width:420px; }
-  #home-marketing .home-booking-search-label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--tx-50); margin-bottom:8px; }
-  #home-marketing .home-booking-search-row{ display:flex; gap:8px; background:var(--panel-solid); border:1px solid var(--line); border-radius:14px; padding:6px; }
-  #home-marketing .home-booking-search-row input{ flex:1; min-width:0; background:transparent; border:none; color:var(--off); font-family:'Inter',sans-serif; font-size:.9rem; padding:10px 12px; outline:none; }
-  #home-marketing .home-booking-search-row input::placeholder{ color:var(--tx-30); }
-  #home-marketing .home-booking-search-row button{ flex:none; background:var(--red); color:var(--off); border:none; border-radius:10px; padding:10px 18px; font-size:.82rem; font-weight:600; }
-  #home-marketing .home-booking-search-note{ margin-top:8px; font-size:.75rem; color:var(--tx-30); }
+     slot #home-booking-search-slot, dentro de .opening-copy (achado da
+     fundadora: tem que aparecer logo abaixo de "Booking inteligente.",
+     na abertura — nunca no meio do hero). Paleta própria pro fundo
+     vermelho sólido da abertura (preto/creme, nunca os tokens escuros
+     do resto da Home) — nunca mexe no logo/título/"Descubra" ao redor. */
+  #home-marketing .home-booking-search{ margin-top:18px; max-width:420px; width:100%; }
+  #home-marketing .home-booking-search-label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(18,17,16,.65); margin-bottom:8px; }
+  #home-marketing .home-booking-search-row{ display:flex; gap:6px; background:rgba(18,17,16,.08); border:1.5px solid rgba(18,17,16,.3); border-radius:14px; padding:5px; }
+  #home-marketing .home-booking-search-row input{ flex:1; min-width:0; background:transparent; border:none; color:var(--black); font-family:'Inter',sans-serif; font-size:.85rem; padding:9px 10px; outline:none; }
+  #home-marketing .home-booking-search-row input::placeholder{ color:rgba(18,17,16,.5); }
+  #home-marketing .home-booking-search-row button{ flex:none; background:var(--black); color:var(--off); border:none; border-radius:10px; padding:9px 16px; font-size:.78rem; font-weight:600; }
+  #home-marketing .home-booking-search-note{ margin-top:7px; font-size:.68rem; color:rgba(18,17,16,.55); }
+  @media (max-width:760px){
+    #home-marketing .home-booking-search{ margin-top:14px; }
+  }
