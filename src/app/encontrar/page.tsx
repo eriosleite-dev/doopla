@@ -145,11 +145,7 @@ function BookingPreviewScreen() {
           doopla
         </Link>
         <p className={styles.label}>Booking · Em breve</p>
-        <h1>
-          Quem você quer
-          <br />
-          no seu evento?
-        </h1>
+        <h1>Quem você procura?</h1>
 
         <form
           onSubmit={(event) => {
