@@ -78,13 +78,17 @@
 .photoArea { position:relative; height:clamp(200px,42vh,480px); background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
-.body { padding:28px 32px 32px; max-width:640px }
+/* Achado da fundadora (30/11/2026): o max-width:640px vivia no .body
+   inteiro, então a nota de avaliação (dentro de .metaRow,
+   justify-content:space-between) só ia até a borda direita desses
+   640px — bem antes da borda real do card, hoje bem mais largo. Ela
+   "flutuava" no meio do card, longe da seta/selo. O teto de leitura
+   agora é só no texto da bio (que não devia esticar a linha inteira),
+   nunca no container — metaRow/h2/ações vão até a borda real. */
+.body { padding:28px 32px 32px }
 .body .label { margin:0 }
 .body h2 { font:700 clamp(28px,3vw,40px) 'Familjen Grotesk',sans-serif }
-.body p { margin:9px 0 }
-/* Achado da fundadora (30/11/2026): a nota tava amontoada do lado
-   esquerdo, junto do resto do texto — agora mora sozinha, alinhada à
-   direita, na mesma linha do rótulo "1 de 5 · exemplo ilustrativo". */
+.body p { margin:9px 0; max-width:640px }
 .metaRow { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 6px }
 .rating { color:#f5c76a; font:600 14px Inter,sans-serif; margin:0; white-space:nowrap }
 
