@@ -1,8 +1,22 @@
+/* Redesenho (achado da fundadora, 30/11/2026): a tela inteira estava
+   espremida numa coluna central estreita — "tem que jogar, abrir a
+   tela". Agora é duas colunas largas: .sidebar (busca, estreita,
+   fixa) + .stage (o card do artista, livre pra crescer e com a foto
+   bem grande, tipo capa de página do Facebook — nunca mais os 210px
+   de antes). Empilha em telas estreitas (sidebar em cima, stage
+   embaixo, cada um ocupando a largura toda). */
 .screen { min-height:100vh; background:#121110; color:#fbf9f2; padding:32px 20px 64px; font-family:Inter,Arial,sans-serif }
-.wrap { max-width:640px; margin:auto; position:relative }
+.layout { max-width:1440px; margin:auto; display:flex; flex-direction:column; gap:32px }
+.sidebar { position:relative }
+.stage { min-width:0 }
+@media (min-width:880px){
+  .layout { flex-direction:row; align-items:flex-start; gap:56px }
+  .sidebar { flex:0 0 380px; position:sticky; top:32px }
+  .stage { flex:1; }
+}
 .brand { font:700 30px 'Familjen Grotesk',sans-serif; letter-spacing:-2px; color:inherit }
 .label { color:#ff796c; font:600 12px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; margin:30px 0 8px }
-.screen h1 { font:400 clamp(52px,10vw,88px)/1 Anton,Impact,sans-serif; letter-spacing:-.035em; margin:10px 0 28px }
+.screen h1 { font:400 clamp(38px,5vw,58px)/1.02 Anton,Impact,sans-serif; letter-spacing:-.03em; margin:10px 0 28px }
 .screen label { display:block; font-size:14px; color:#c4beb9; margin-bottom:6px }
 .screen textarea { display:block; width:100%; margin:10px 0; background:#22201e; color:inherit; border:1px solid #726d68; border-radius:12px; padding:16px; font:inherit; resize:vertical }
 .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
@@ -10,20 +24,13 @@
 .actions button:disabled { opacity:.45; cursor:default }
 .note { color:#c4beb9; margin:16px 0; font-size:14px }
 
-.requestPill { background:#22201e; border:1px solid #39352f; border-radius:14px; padding:14px 16px; margin:16px 0 8px }
-.requestPill p { margin:0 }
-.requestPill p + p { margin-top:8px }
-.requestDetails { font-size:13px; color:#c4beb9 }
-.illustrativeTag { color:#8a8580; font-style:italic }
-.requestPrompt { font-size:13px; color:#ff796c; font-weight:600 }
-
-.card { overflow:hidden; border-radius:16px; background:#22201e; margin:20px 0; touch-action:pan-y }
-.photoArea { position:relative; height:clamp(150px,28vw,210px) }
+.card { overflow:hidden; border-radius:20px; background:#22201e; touch-action:pan-y }
+.photoArea { position:relative; height:clamp(320px,46vw,620px); background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
-.body { padding:20px }
+.body { padding:28px 32px 32px; max-width:640px }
 .body .label { margin:0 0 6px }
-.body h2 { font:700 34px 'Familjen Grotesk',sans-serif }
+.body h2 { font:700 clamp(28px,3vw,40px) 'Familjen Grotesk',sans-serif }
 .body p, .body details { margin:9px 0 }
 .body summary { cursor:pointer }
 

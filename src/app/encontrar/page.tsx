@@ -10,7 +10,7 @@ import { EyeLogo } from '../_home/EyeLogo';
 import { searchBookingPreviewAction } from './actions';
 import { BrandPlaceholderTile } from './BrandPlaceholderTile';
 import { BOOKING_PREVIEW_EXAMPLES } from './examples';
-import { formatEventDate, missingFieldPrompt, parseEventDate, parseLocation } from './parse-request';
+import { formatEventDate, parseEventDate, parseLocation } from './parse-request';
 import { PhotoGallery } from './PhotoGallery';
 import styles from './preview.module.css';
 
@@ -146,7 +146,6 @@ function BookingPreviewScreen() {
   const artist = results[index];
   const eventDate = brief ? parseEventDate(brief) : null;
   const location = brief ? parseLocation(brief) : null;
-  const prompt = brief ? missingFieldPrompt(brief) : null;
   const hasRealPhoto = artist && artist.photo_kind !== 'placeholder';
 
   function simulateConsult() {
@@ -161,59 +160,48 @@ function BookingPreviewScreen() {
 
   return (
     <main className={styles.screen}>
-      <div className={styles.wrap}>
-        <Link href="/" aria-label="Voltar ao site da Doopla" className="pro-shell contents">
-          <EyeLogo onDark className={styles.brand} />
-        </Link>
-        <p className={styles.label}>Booking · Em breve</p>
-        <h1>Quem você procura?</h1>
+      <div className={styles.layout}>
+        <div className={styles.sidebar}>
+          <Link href="/" aria-label="Voltar ao site da Doopla" className="pro-shell contents">
+            <EyeLogo onDark className={styles.brand} />
+          </Link>
+          <p className={styles.label}>Booking · Em breve</p>
+          <h1>Encontre seu artista</h1>
 
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            runSearch(input);
-          }}
-        >
-          <textarea
-            id="brief"
-            aria-label="Descreva quem você procura, para quando e onde"
-            rows={2}
-            maxLength={600}
-            value={input}
-            placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onChange={(event) => setInput(event.target.value)}
-          />
-          <div className={styles.actions}>
-            <button type="submit" disabled={!input.trim()}>
-              Buscar
-            </button>
-          </div>
-        </form>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              runSearch(input);
+            }}
+          >
+            <textarea
+              id="brief"
+              aria-label="Descreva quem você procura, para quando e onde"
+              rows={2}
+              maxLength={600}
+              value={input}
+              placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onChange={(event) => setInput(event.target.value)}
+            />
+            <div className={styles.actions}>
+              <button type="submit" disabled={!input.trim()}>
+                Buscar
+              </button>
+            </div>
+          </form>
 
-        {searched && (
-          <div className={styles.requestPill}>
-            <p>&ldquo;{brief}&rdquo;</p>
-            {(eventDate || location) && (
-              <p className={styles.requestDetails}>
-                {eventDate && <>Para {formatEventDate(eventDate)}</>}
-                {eventDate && location && ' · '}
-                {location && <>em {location}</>} <span className={styles.illustrativeTag}>(ilustrativo — agendas reais no lançamento)</span>
-              </p>
-            )}
-            {prompt && <p className={styles.requestPrompt}>{prompt}</p>}
-          </div>
-        )}
+          <p className={styles.note}>
+            Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
+          </p>
 
-        <p className={styles.note}>
-          Prévia com perfis fictícios e fotos ilustrativas. Datas e disponibilidade serão consultadas no lançamento.
-        </p>
-
-        <section aria-live="polite">
           {searched && !loading && results.length === 0 && (
             <p>Nenhum perfil de exemplo para esse pedido. Experimente DJ, fotógrafo, maquiador ou banda — ou edite sua busca acima.</p>
           )}
+        </div>
+
+        <section className={styles.stage} aria-live="polite">
           {artist && (
             <article
               className={styles.card}
@@ -233,7 +221,7 @@ function BookingPreviewScreen() {
               <div className={styles.photoArea}>
                 {hasRealPhoto ? (
                   <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                    <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 700px) 100vw, 640px" className={styles.photo} />
+                    <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 70vw" className={styles.photo} priority />
                   </button>
                 ) : (
                   <BrandPlaceholderTile professionKey={artist.profession_key} />
