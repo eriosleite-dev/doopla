@@ -22,7 +22,13 @@
    conteúdo. */
 .topBarWrap { width:100%; background:#e2291c; padding:14px 16px }
 @media (min-width:640px){ .topBarWrap { padding:14px 20px } }
-@media (min-width:1024px){ .topBarWrap { padding:16px clamp(24px, 3vw, 40px) } }
+/* Achado da fundadora (refinamento do topo, 01/12/2026): margem
+   lateral do desktop passa a ser 24px fixo (não mais um clamp até
+   40px) — tem que ficar EXATAMENTE igual à margem lateral nova do
+   .layout logo abaixo, senão header e busca/título desalinham no
+   mesmo eixo (quebra a regra "sempre alinhados" de achados
+   anteriores). */
+@media (min-width:1024px){ .topBarWrap { padding:16px 24px } }
 .topBar { width:100%; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px }
 .backButton {
   width:36px; height:36px; flex:none; border-radius:50%; border:0; background:rgba(18,17,16,.12); color:#121110;
@@ -55,23 +61,38 @@
    limitação de largura máxima do container principal... layout
    full-width, com margens laterais entre 24 e 40px" no desktop.
    Mobile/tablet mantêm margem simétrica fixa (16/20px). */
-.layout { display:flex; flex-direction:column; align-items:center; gap:12px; max-width:480px; margin:0 auto; width:100%; padding:16px 16px 44px }
-@media (min-width:640px){ .layout { max-width:720px; padding:20px 20px 48px } }
-@media (min-width:1024px){ .layout { max-width:none; padding:28px clamp(24px, 3vw, 40px) 56px } }
+/* Achado da fundadora (refinamento do topo, 01/12/2026): "os
+   elementos parecem soltos e desconectados" — busca, título e
+   filtros têm que funcionar como UM bloco de navegação compacto,
+   colado na galeria. Distâncias exatas (nunca mais "gap" genérico):
+   header→busca 16px, busca→"Explore talentos" 16px, título→grid
+   12px — esse último é o padding-bottom do .layout, porque o grid é
+   IRMÃO dele (não filho): não existe outro espaço depois disso. */
+.layout { display:flex; flex-direction:column; align-items:center; gap:16px; max-width:480px; margin:0 auto; width:100%; padding:16px 16px 12px }
+@media (min-width:640px){ .layout { max-width:720px; padding:16px 20px 12px } }
+@media (min-width:1024px){ .layout { max-width:none; padding:16px 24px 12px } }
 
 .statusCaption { width:100%; font-size:13px; line-height:1.45; color:rgba(251,249,242,.8); margin:0; text-align:center }
 
-/* Busca "integrada à identidade neutra" — sem fundo próprio nem
-   sombra, só uma borda discreta. Largura própria, independente do
-   grid, sempre centralizada (.layout já centraliza). */
-.searchPill { display:flex; align-items:center; gap:10px; width:100%; max-width:640px; background:transparent; border:1.5px solid rgba(251,249,242,.3); border-radius:999px; padding:12px 16px }
+/* Busca "conversacional" — ocupa toda a largura útil do bloco (sem
+   max-width próprio: antes 640px deixava a barra pequena e "flutuando"
+   no centro do desktop, já que .layout não tem mais teto de largura
+   ali). min-height garante uma altura elegante (48-56px, achado da
+   fundadora) não importa a métrica exata da fonte/ícone. Sem
+   microfone: não existe busca por voz implementada nesta base de
+   código — um ícone de microfone aqui seria simular uma capacidade
+   que não existe. */
+.searchPill { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; box-sizing:border-box; background:transparent; border:1.5px solid rgba(251,249,242,.3); border-radius:999px; padding:14px 18px }
 .searchPillIcon { flex:none; border:0; background:none; padding:0; display:flex; align-items:center; justify-content:center; color:rgba(251,249,242,.7); cursor:pointer }
 .searchPill input { flex:1; min-width:0; border:0; background:transparent; outline:none; font:inherit; font-size:14.5px; color:#fbf9f2 }
 .searchPill input::placeholder { color:rgba(251,249,242,.55); transition:opacity .25s ease }
 
 /* "Explore talentos" + ícone de filtro discreto. width:100% garante
-   o mesmo eixo esquerdo/direito do .resultsGrid logo abaixo. */
-.exploreBar { width:100%; display:flex; align-items:center; justify-content:space-between; margin-top:2px }
+   o mesmo eixo esquerdo/direito do .resultsGrid logo abaixo — a
+   borda esquerda já bate com a busca (mesma largura, mesmo .layout),
+   a direita bate com o botão de filtros (acabou de virar a própria
+   extremidade direita desta barra). */
+.exploreBar { width:100%; display:flex; align-items:center; justify-content:space-between }
 .exploreLabel { font:700 15px 'Familjen Grotesk',sans-serif; color:#fbf9f2 }
 .filterToggle { position:relative; width:30px; height:30px; border:0; background:none; color:#fbf9f2; display:flex; align-items:center; justify-content:center; cursor:pointer }
 .filterDot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#e2291c }
