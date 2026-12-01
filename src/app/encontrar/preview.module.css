@@ -10,22 +10,20 @@
    sólido + tinta preta pro texto solto (nunca branco sobre vermelho em
    blocos grandes). O card do artista continua escuro/opaco por cima —
    só a área ao redor (sidebar, fundo) virou vermelha. */
-.screen { min-height:100vh; background:#e2291c; color:#121110; font-family:Inter,Arial,sans-serif }
-/* Achado da fundadora (30/11/2026, duas rodadas): primeiro tiramos o
-   teto de 1440px (sobrava faixa vermelha morta nas bordas); agora o
-   card em si — "tem que sangrar pela página, não ser um box dentro da
-   tela, parece coisa antiga". O padding que prendia o card dentro de
-   uma margem (e os cantos arredondados do .card) saem: o .sidebar
-   ganha padding próprio (é ele que precisa de respiro do texto), e o
-   stage/card vira um painel que vai até a borda real da tela em cima,
-   embaixo e na direita — sangrando de verdade, não mais flutuando
-   dentro de uma caixa vermelha. */
-.layout { display:flex; flex-direction:column }
-.sidebar { position:relative; padding:56px 28px 48px }
-.stage { min-width:0; display:flex }
+.screen { min-height:100vh; background:#e2291c; color:#121110; padding:56px 28px 96px; font-family:Inter,Arial,sans-serif }
+/* Achado da fundadora (30/11/2026, três rodadas): sem o teto de
+   1440px (sobrava faixa vermelha morta nas bordas) o card já cresceu
+   bastante — mas "sangrar" de ponta a ponta (sem cantos, grudado na
+   borda real da tela) ficou ruim, "parece que é como o Tinder" (card
+   flutuando com respiro, não um painel colado na tela) é a referência
+   certa. .card volta a ter cantos arredondados e espaço ao redor —
+   só não volta ao teto de 1440px antigo, continua livre pra crescer. */
+.layout { display:flex; flex-direction:column; gap:40px }
+.sidebar { position:relative }
+.stage { min-width:0 }
 @media (min-width:880px){
-  .layout { flex-direction:row; align-items:stretch; min-height:100vh }
-  .sidebar { flex:0 0 380px; padding:56px 32px 48px; position:sticky; top:0; align-self:flex-start; max-height:100vh; overflow-y:auto }
+  .layout { flex-direction:row; align-items:flex-start; gap:56px }
+  .sidebar { flex:0 0 380px; position:sticky; top:40px }
   .stage { flex:1; }
 }
 /* EyeLogo.tsx renderiza classes globais simples (.dot/.pupil), sem
@@ -43,14 +41,18 @@
   display:inline-flex; align-items:center; justify-content:center; margin:0 .03em; position:relative; top:-.03em;
 }
 .brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#fbf9f2 }
-.label { color:#ff796c; font:600 12px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; margin:32px 0 10px }
+/* Achado da fundadora (30/11/2026): "os textos tão espremidos, tá
+   tudo junto, até sobra espaço" — mais respiro vertical entre
+   logo/rótulo/título/texto/caixa/botão na sidebar, já que ela tem
+   altura de sobra agora. */
+.label { color:#ff796c; font:600 12px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.12em; margin:40px 0 12px }
 .sidebar .label { color:rgba(18,17,16,.65) }
-.screen h1 { font:400 clamp(38px,5vw,58px)/1.02 Anton,Impact,sans-serif; letter-spacing:-.03em; margin:8px 0 18px }
-.intro { color:rgba(18,17,16,.75); font-size:15px; line-height:1.5; margin:0 0 26px; max-width:40ch }
+.screen h1 { font:400 clamp(38px,5vw,58px)/1.02 Anton,Impact,sans-serif; letter-spacing:-.03em; margin:10px 0 26px }
+.intro { color:rgba(18,17,16,.75); font-size:15px; line-height:1.6; margin:0 0 32px; max-width:40ch }
 .screen label { display:block; font-size:14px; color:rgba(18,17,16,.7); margin-bottom:8px }
-.screen textarea { display:block; width:100%; margin:12px 0; background:rgba(18,17,16,.08); color:#121110; border:1.5px solid rgba(18,17,16,.3); border-radius:14px; padding:16px; font:inherit; line-height:1.4; resize:vertical }
+.screen textarea { display:block; width:100%; margin:18px 0; background:rgba(18,17,16,.08); color:#121110; border:1.5px solid rgba(18,17,16,.3); border-radius:14px; padding:16px; font:inherit; line-height:1.4; resize:vertical }
 .screen textarea::placeholder { color:rgba(18,17,16,.5) }
-.actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0 }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0 0 }
 .actions button { background:#fbf9f2; color:#181715; border:0; padding:12px 20px; border-radius:24px; font:600 14px Inter,sans-serif; cursor:pointer }
 .actions button:disabled { opacity:.45; cursor:default }
 .sidebar .actions button { background:#121110; color:#fbf9f2 }
@@ -58,8 +60,8 @@
 /* Depois da 1ª busca (achado da fundadora): o box gigante de entrada
    some — vira um status curto + um box de REFINAMENTO bem menor,
    nunca repete a tela cheia que a pessoa acabou de ver na Home. */
-.foundIntro { font:600 20px/1.4 'Familjen Grotesk',sans-serif; color:#121110; margin:0 0 20px; max-width:38ch }
-.refineForm textarea { min-height:0; font-size:14px; padding:14px 16px; margin:8px 0 }
+.foundIntro { font:600 20px/1.4 'Familjen Grotesk',sans-serif; color:#121110; margin:0 0 26px; max-width:38ch }
+.refineForm textarea { min-height:0; font-size:14px; padding:14px 16px; margin:14px 0 }
 .refineLabel { display:block; font-size:12.5px; color:rgba(18,17,16,.6); margin-bottom:0 }
 
 /* Mascote da Doopla, só os olhos — mesmo visual de .legacy-eyes-eye/
@@ -73,7 +75,7 @@
 .mascotEye { width:92px; height:92px; border-radius:50%; background:#121110; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0 }
 .mascotPupil { width:34px; height:34px; border-radius:50%; background:#fbf9f2 }
 
-.card { flex:1; display:flex; flex-direction:column; overflow:hidden; background:#22201e; color:#fbf9f2; touch-action:pan-y }
+.card { overflow:hidden; border-radius:20px; background:#22201e; color:#fbf9f2; touch-action:pan-y }
 /* Achado da fundadora: a foto não pode empurrar o card pra baixo da
    dobra, mas também não pode sobrar vermelho morto embaixo — por isso
    em vh (altura real da tela), não vw (que não via a altura
@@ -90,7 +92,7 @@
    "flutuava" no meio do card, longe da seta/selo. O teto de leitura
    agora é só no texto da bio (que não devia esticar a linha inteira),
    nunca no container — metaRow/h2/ações vão até a borda real. */
-.body { flex:1; padding:28px 32px 32px }
+.body { padding:28px 32px 32px }
 .body .label { margin:0 }
 .body h2 { font:700 clamp(28px,3vw,40px) 'Familjen Grotesk',sans-serif }
 .body p { margin:9px 0; max-width:640px }
