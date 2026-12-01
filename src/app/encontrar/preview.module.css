@@ -76,18 +76,28 @@
 .filterToggle { position:relative; width:30px; height:30px; border:0; background:none; color:#fbf9f2; display:flex; align-items:center; justify-content:center; cursor:pointer }
 .filterDot { position:absolute; top:3px; right:3px; width:7px; height:7px; border-radius:50%; background:#e2291c }
 
-/* Grade de mini cards. Mobile (base) = 2 colunas, tablet (640px) = 3
-   — fixo. Desktop (1024px): grid fluido, repeat(auto-fit,minmax()) —
-   a quantidade de colunas nasce da largura real disponível. */
-.resultsGrid { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:6px }
-@media (min-width:640px){ .resultsGrid { grid-template-columns:repeat(3,1fr); gap:8px } }
-/* auto-fit (não auto-fill) — com poucos itens (catálogo demo tem só
-   5), auto-fill deixaria colunas vazias e um vão à direita; auto-fit
-   colapsa as colunas sem conteúdo e deixa os cards que existem
-   esticarem pra preencher a largura real. */
-@media (min-width:1024px){ .resultsGrid { grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px } }
-.gridCard { position:relative; background:#181614; border:0; border-radius:10px; overflow:hidden; padding:0; aspect-ratio:3/4; cursor:pointer }
-.gridCard:focus-visible { outline:2px solid #fbf9f2; outline-offset:2px }
+/* Galeria editorial full-bleed (achado da fundadora, 01/12/2026):
+   "não quero um layout tradicional de cards de marketplace... galeria
+   fotográfica editorial, imersiva, contemporânea e full-bleed".
+   .resultsGrid é IRMÃ de .layout (nunca filha — não herda o padding
+   da busca/título), direto dentro de .screen, que não tem padding
+   lateral nenhum: por isso 100% de largura aqui é literalmente ponta
+   a ponta. Margem/padding lateral: 0. Gap: exatamente 2px (linha fina
+   de separação, não um espaçamento de "card"). Colunas fixas por
+   breakpoint (não fluido como antes): 2 no mobile, 3 no tablet
+   (640px), 5 no desktop (1024px), 6 em monitores grandes (1440px). */
+.resultsGrid { width:100%; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:2px }
+@media (min-width:640px){ .resultsGrid { grid-template-columns:repeat(3,1fr) } }
+/* 1440px é o desktop "convencional" (viewport de teste padrão desta
+   sessão) — tem que continuar em 5 colunas nele; 6 só acima disso,
+   em monitor maior de verdade (1600px+), nunca já no próprio 1440. */
+@media (min-width:1024px){ .resultsGrid { grid-template-columns:repeat(5,1fr) } }
+@media (min-width:1600px){ .resultsGrid { grid-template-columns:repeat(6,1fr) } }
+/* Proporção 2:3 (achado: "fotografias em proporção vertical 2:3,
+   preenchendo integralmente cada célula com object-fit:cover"); zero
+   arredondamento, zero sombra, zero borda — nunca um "card flutuante". */
+.gridCard { position:relative; background:#181614; border:0; border-radius:0; overflow:hidden; padding:0; margin:0; aspect-ratio:2/3; cursor:pointer }
+.gridCard:focus-visible { outline:2px solid #fbf9f2; outline-offset:-2px }
 .gridPhoto { position:absolute; inset:0 }
 .gridOverlay {
   position:absolute; left:0; right:0; bottom:0; padding:10px 10px 9px;

@@ -10,7 +10,6 @@ import { EyeLogo } from '../_home/EyeLogo';
 import { searchBookingPreviewAction } from './actions';
 import { BrandPlaceholderTile } from './BrandPlaceholderTile';
 import { BOOKING_PREVIEW_EXAMPLES, DEFAULT_CATALOG_EXAMPLE_QUERY } from './examples';
-import { MascotEyes } from './MascotEyes';
 import { formatEventDate, parseEventDate, parseLocation } from './parse-request';
 import { PhotoGallery } from './PhotoGallery';
 import styles from './preview.module.css';
@@ -552,7 +551,7 @@ function BookingPreviewScreen() {
           </button>
         </div>
 
-        {noResults ? (
+        {noResults && (
           <div className={styles.emptyState}>
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
@@ -569,80 +568,88 @@ function BookingPreviewScreen() {
               Limpar filtros
             </button>
           </div>
-        ) : (
-          <div className={styles.resultsGrid}>
-            {visibleResults.map((profile, i) => {
-              const profilePhoto = DEMO_ARTIST_PHOTOS[profile.name];
-              const profileHasPhoto = Boolean(profilePhoto) || (SHOW_DEMO_STOCK_PHOTOS && profile.photo_kind !== 'placeholder');
-              const isFavorite = favorites.ids.has(profile.id);
-              return (
-                // <div role="button"> porque o coração dentro é um <button> de
-                // verdade — HTML não permite <button> dentro de <button>
-                // (achado no log de hidratação); onKeyDown cobre o teclado.
-                <div
-                  key={profile.id}
-                  role="button"
-                  tabIndex={0}
-                  className={styles.gridCard}
-                  onClick={() => openDetail(i)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      openDetail(i);
-                    }
-                  }}
-                >
-                  <div className={styles.gridPhoto}>
-                    {profileHasPhoto ? (
-                      <Image alt="" src={profilePhoto ?? PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw" className={styles.photo} />
-                    ) : (
-                      <BrandPlaceholderTile professionKey={profile.profession_key} />
-                    )}
-                    {/* Achado da fundadora (revisão desktop): "coração
-                        discreto no canto superior direito de cada
-                        card". stopPropagation pra não abrir o detalhe
-                        ao favoritar direto da grade. */}
-                    <button
-                      type="button"
-                      className={`${styles.gridHeart} ${isFavorite ? styles.gridHeartActive : ''}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        favorites.toggle(profile.id);
-                      }}
-                      aria-pressed={isFavorite}
-                      aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
-                    >
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
-                        <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
-                      </svg>
-                    </button>
-                    <div className={styles.gridOverlay}>
-                      <div className={styles.gridTopRow}>
-                        <p className={styles.gridName}>
-                          {profile.name}
-                          {profile.verified && <VerifiedBadge className={styles.gridVerified} size={11} />}
-                        </p>
-                        {profile.rating != null && (
-                          <p className={styles.gridRating}>
-                            <StarIcon /> {profile.rating.toFixed(1)}
-                          </p>
-                        )}
-                      </div>
-                      <p className={styles.gridMeta}>
-                        {PROFESSION_LABELS[profile.profession_key] ?? profile.profession_key}
-                        {profile.style_tags[0] && ` · ${profile.style_tags[0]}`}
+        )}
+      </div>
+
+      {/* Achado da fundadora (galeria editorial full-bleed, 01/12/2026):
+          "o grid deve ocupar 100% da largura disponível... remova
+          qualquer max-width, padding, margin ou classe container que
+          esteja limitando sua largura" — por isso a grade é irmã do
+          .layout (que tem padding pra busca/título), nunca filha dele;
+          nada herdado. MascotEyes removido daqui também (achado: "os
+          olhos gigantes aparecendo isoladamente abaixo do grid" — a
+          identidade de IA só deve aparecer durante interação real). */}
+      {!noResults && (
+        <div className={styles.resultsGrid}>
+          {visibleResults.map((profile, i) => {
+            const profilePhoto = DEMO_ARTIST_PHOTOS[profile.name];
+            const profileHasPhoto = Boolean(profilePhoto) || (SHOW_DEMO_STOCK_PHOTOS && profile.photo_kind !== 'placeholder');
+            const isFavorite = favorites.ids.has(profile.id);
+            return (
+              // <div role="button"> porque o coração dentro é um <button> de
+              // verdade — HTML não permite <button> dentro de <button>
+              // (achado no log de hidratação); onKeyDown cobre o teclado.
+              <div
+                key={profile.id}
+                role="button"
+                tabIndex={0}
+                className={styles.gridCard}
+                onClick={() => openDetail(i)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openDetail(i);
+                  }
+                }}
+              >
+                <div className={styles.gridPhoto}>
+                  {profileHasPhoto ? (
+                    <Image alt="" src={profilePhoto ?? PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw" className={styles.photo} />
+                  ) : (
+                    <BrandPlaceholderTile professionKey={profile.profession_key} />
+                  )}
+                  {/* Achado da fundadora (revisão desktop): "coração
+                      discreto no canto superior direito de cada
+                      card". stopPropagation pra não abrir o detalhe
+                      ao favoritar direto da grade. */}
+                  <button
+                    type="button"
+                    className={`${styles.gridHeart} ${isFavorite ? styles.gridHeartActive : ''}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      favorites.toggle(profile.id);
+                    }}
+                    aria-pressed={isFavorite}
+                    aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
+                  >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+                      <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+                    </svg>
+                  </button>
+                  <div className={styles.gridOverlay}>
+                    <div className={styles.gridTopRow}>
+                      <p className={styles.gridName}>
+                        {profile.name}
+                        {profile.verified && <VerifiedBadge className={styles.gridVerified} size={11} />}
                       </p>
-                      {profile.city && <p className={styles.gridCity}>{profile.city}</p>}
+                      {profile.rating != null && (
+                        <p className={styles.gridRating}>
+                          <StarIcon /> {profile.rating.toFixed(1)}
+                        </p>
+                      )}
                     </div>
+                    <p className={styles.gridMeta}>
+                      {PROFESSION_LABELS[profile.profession_key] ?? profile.profession_key}
+                      {profile.style_tags[0] && ` · ${profile.style_tags[0]}`}
+                    </p>
+                    {profile.city && <p className={styles.gridCity}>{profile.city}</p>}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        <MascotEyes />
-      </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {filterSheetOpen && (
         <div className={styles.sheetOverlay} onClick={(event) => event.target === event.currentTarget && setFilterSheetOpen(false)}>

@@ -1,7 +1,7 @@
 # Doopla — Especificação oficial da feature `/encontrar` (descoberta e contratação)
 
 - **Status:** VIGENTE. Substitui qualquer orientação anterior (em chat ou commit) que conflite com o que está escrito aqui. Decisões mais recentes sempre substituem as anteriores — nunca se acumulam.
-- **Última atualização:** 2026-12-01, commit `fcfacb5` (branch `feature/previa-booking-contratante`).
+- **Última atualização:** 2026-12-01, commit `<pendente>` (branch `feature/previa-booking-contratante`).
 - **Como manter este documento:** toda vez que a fundadora aprovar uma mudança que contradiga o que está aqui, esta seção e a tabela de auditoria (seção 9) devem ser atualizadas no MESMO commit que implementa a mudança — nunca depois, nunca "quando der tempo".
 - **Relacionado:** `docs/ai/AI_ENGINEERING_CHARTER.md`; ADR 0014 (consultiva vs. operacional); ADR 0015 (desenho do motor operacional, pendente de aprovação).
 
@@ -15,17 +15,18 @@
 - **Resto da página (grid, painel de filtros, corpo do perfil expandido) — onde aparecem as fotos: PRETO (`#121110`)**, texto em creme (`#fbf9f2`). O vermelho de marca também aparece em acentos pequenos nessa parte: selo "ativo" (contador de salvos, filtro com preferência ativa, switches/radios marcados), coração preenchido.
 - `viewport.themeColor` escopado a `/encontrar` (`src/app/encontrar/layout.tsx`) = `#e2291c` (acompanha o header, logo abaixo da barra de status), `colorScheme: dark` (a maior parte da página é escura).
 - Logo visível no header em QUALQUER tela desta feature — inclusive no perfil expandido. O perfil expandido tem seu próprio header, mesmo alinhamento lateral e mesma cor do header principal.
-- Fotografias como protagonistas, cards próximos (gap pequeno), toda informação sobreposta à foto — nunca uma faixa separada abaixo dela.
+- **Grid da descoberta: galeria fotográfica editorial full-bleed, não cards de marketplace.** Fotografias ocupam 100% de cada célula (`object-fit:cover`), toda informação sobreposta a ela — nunca uma faixa separada abaixo. Sem arredondamento, sem sombra, sem borda: zero aparência de "card flutuante". Gap fixo de 2px entre fotos em qualquer breakpoint — a única separação visual entre elas.
 - Nome + selo azul de verificação (`#1c8ffb`) na mesma linha; avaliação branca discreta à direita; profissão/especialidade/localização em linhas próprias, nunca uma linha longa só.
 - Coração no canto superior direito de cada mini card.
+- **Sem mascote/"olhos" soltos na tela de descoberta.** `MascotEyes` foi removido desta página (achado da fundadora: "a identidade da inteligência artificial deve aparecer de forma discreta e contextual quando houver uma interação real com a Doopla" — nunca solta, sem relação com nenhuma ação do usuário). O componente continua existindo (`src/app/encontrar/MascotEyes.tsx`) para um uso contextual futuro, só não é mais renderizado aqui.
 
 ## 2. Responsividade
 
-- **Mobile (base) e tablet (≥640px):** grid fixo de 2 e 3 colunas respectivamente — contagem fixa, como sempre foi. Margens laterais simétricas (16px / 20px).
-- **Desktop (≥1024px):** sem teto de largura máxima no container principal. Margens laterais via `clamp(24px, 3vw, 40px)` (entre 24 e 40px, como pedido). Grid **fluido**: `grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))` — a quantidade de colunas nasce da largura real da tela, nunca um número fixo por breakpoint; `auto-fit` (não `auto-fill`) evita vão vazio à direita quando há poucos itens, deixando os cards existentes esticarem pra preencher a largura.
-- Header, barra de busca ("Explore talentos" + filtros) e grid sempre alinhados no mesmo eixo horizontal — mesma margem lateral em cada breakpoint. Busca tem largura própria (`max-width:640px`), independente da largura do grid, sempre centralizada.
-- Proporção dos cards sempre 3:4 em qualquer contagem de colunas.
-- Perfil expandido: margem lateral da foto (`.photoArea`) é a MESMA do padding lateral do corpo de texto (`.body`, 20px) — history: antes a foto tinha 12px contra os 20px do texto, o que criava um desalinhamento visual real ("a foto parece mais à esquerda"), corrigido.
+- **Grid de descoberta: full-bleed, literalmente de ponta a ponta — margem e padding lateral sempre 0, em qualquer breakpoint.** `.resultsGrid` é tecnicamente IRMÃ de `.layout` no JSX (nunca filha dele) — `.layout` é quem tem o padding da busca/título, e o grid, montado direto em `.screen` (que não tem padding lateral nenhum), nunca herda esse padding. Confirmado por medição programática (Playwright + `getBoundingClientRect`): grid sempre em `x:0`, `width:100%` da viewport, em 390/820/1440/1920px, sem scroll horizontal.
+- **Contagem de colunas fixa por breakpoint (não fluida)** — decisão que substitui o `auto-fit`/`minmax` anterior: **2** colunas no mobile (base), **3** a partir de 640px (tablet), **5** a partir de 1024px ("desktop convencional" — inclui o viewport de teste padrão desta sessão, 1440px), **6** a partir de 1600px (monitor maior de verdade — 1920px, por exemplo). O corte de 6 colunas foi colocado em 1600px, não em 1440px, de propósito: em 1440px exato (`min-width` é inclusivo) ele já dispararia 6 colunas, o que descaracterizaria os "5 colunas" pedidos pro desktop convencional.
+- **Gap fixo de 2px entre fotos em qualquer breakpoint** (`gap:2px`), nunca um valor maior — substitui os 6/8/14px usados nas versões anteriores. Border-radius 0; proporção sempre 2:3 (substitui o 3:4 anterior), preenchida com `object-fit:cover`.
+- Busca ("Explore talentos" + filtros) mantém seu próprio padding lateral e permanece sempre alinhada ao header no mesmo eixo — só o grid abaixo dela é que foi liberado do padding, não a busca em si. Busca tem largura própria (`max-width:640px`), independente da largura do grid, sempre centralizada.
+- Perfil expandido (grid de fotos não se aplica a ele): margem lateral da foto (`.photoArea`) é a MESMA do padding lateral do corpo de texto (`.body`, 20px) — history: antes a foto tinha 12px contra os 20px do texto, o que criava um desalinhamento visual real ("a foto parece mais à esquerda"), corrigido.
 
 ## 3. Navegação
 
@@ -76,6 +77,7 @@ Redesenhado nesta rodada (ver seção 10 do histórico de decisões): foto quase
 
 ## 10. Histórico de decisões relevantes (mais recente primeiro)
 
+- **2026-12-01 (madrugada):** grid de descoberta vira galeria fotográfica editorial full-bleed — fim do grid fluido (`auto-fit`) e do card "de marketplace" (3:4, radius, sombra). Ponta a ponta (0 margem/padding lateral), gap fixo de 2px, radius 0, fotos em 2:3 cobrindo a célula inteira, contagem fixa de colunas por breakpoint (2/3/5/6). `MascotEyes` removido da tela de descoberta (identidade de IA só aparece em interação real, nunca solta). Validado com Playwright (medição programática de bounding box/gap/radius/aspect-ratio, não só visual) em 390/820/1440/1920px. Commit `<pendente>`.
 - **2026-12-01 (noite, definitivo):** correção da correção anterior — header é vermelho (como sempre foi), logo preta; o resto do site (onde aparecem as fotos) é preto, não off-white. Commit `fcfacb5`.
 - **2026-12-01 (noite, final):** simplificação definitiva do header — preto com logo vermelha, resto off-white. Encerra a sequência de experimentos de cor desta data (chumbo → vermelho pleno → off-white uniforme → esta). Commit `ad0c1fb`.
 - **2026-12-01 (noite):** correção de responsividade e identidade visual — remove de vez qualquer faixa colorida no header (os dois experimentos de fundo vermelho/chumbo desta mesma data foram só isso, experimentos, nunca a decisão final); logo visível também no perfil expandido; corrige o desalinhamento real entre a margem da foto (12px) e o padding do corpo de texto (20px) no perfil expandido; desktop passa a ser full-width com grid fluido (`auto-fit`), sem teto de largura máxima. Commit `f8272e2`.
