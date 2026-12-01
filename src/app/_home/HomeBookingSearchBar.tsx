@@ -86,6 +86,7 @@ export function HomeBookingSearchBar() {
               onBlur={() => setFocused(false)}
               placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
               aria-label="Descreva quem você procura, para quando e onde"
+              autoComplete="off"
             />
             <button type="submit">Buscar</button>
           </div>
