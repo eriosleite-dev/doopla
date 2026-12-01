@@ -38,7 +38,37 @@ const DEMO_ARTIST_PHOTOS: Record<string, string> = {
   'Pulso Baixo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Curly-Haired%20Man%20in%20Urban%20Streetwear-1%20(1).png',
   'Luz Aberta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Sunlit%20Tattooed%20Artist%20in%20His%20Studio-4%20(1).png',
   'Canto Leste': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
-  'Traço Fino': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
+  // Achado da fundadora (01/12/2026): "tire as imagens duplicadas...
+  // traço fino pode tirar a foto, não gostei as duas" — Traço Fino
+  // reaproveitava a mesma foto de Canto Leste (pedido explícito dela
+  // mais cedo nesta mesma data: "use ela no traço fino, é só pra
+  // simular"), mas ao ver as duas lado a lado na grade ela não gostou.
+  // Sem entrada aqui, cai no fallback já existente (BrandPlaceholderTile
+  // — ícone da profissão sobre gradiente de marca, nunca um retrato
+  // fabricado de alguém que não existe).
+  // Rodada 2 (01/12/2026, migration 0137) — achado da fundadora: "subi
+  // várias fotos... para a gente ter mais variedade". Conferidas uma a
+  // uma: são 19 pessoas DIFERENTES, cada uma virou um perfil novo
+  // (nunca juntadas na galeria de um perfil existente).
+  'Cabine Vermelha': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/01_dj_01.jpg',
+  'Luz de Âmbar': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/02_dj_02.jpg',
+  'Setor Noturno': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/03_dj_03.jpg',
+  'Voz de Vidro': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/05_cantora_02.jpg',
+  'Corda Solta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/06_musico_01.jpg',
+  'Sopro Azul': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/07_saxofonista_01.jpg',
+  'Estúdio Aberto': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/08_produtor_musical_01.jpg',
+  'Luz Cruzada': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/09_fotografa_01.jpg',
+  'Grão Fino': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/10_fotografo_01.jpg',
+  'Alfaiataria Solta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/11_stylist_01.jpg',
+  'Tela Aberta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/12_artista_01.jpg',
+  'Caimento Certo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/13_stylist_02.jpg',
+  'Linha Mestra': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/14_designer_01.jpg',
+  'Riff Solto': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/15_guitarrista_01.jpg',
+  'Gesto Cru': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/16_artista_02.jpg',
+  'Direção Aberta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/17_diretora_criativa_01.jpg',
+  'Forma Solta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/18_artista_03.jpg',
+  'Sombra Clara': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/19_fotografa_02.jpg',
+  'Quadro Vivo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/20_fotografo_02.jpg',
 };
 
 // Achado da fundadora (revisão do painel de filtros, 01/12/2026): "não
@@ -53,6 +83,15 @@ const PROFESSION_LABELS: Record<string, string> = {
   fotografo: 'Fotógrafo(a)',
   maquiador: 'Maquiador(a)',
   musico: 'Músico(a)',
+  // Rodada 2 (migration 0137) — profissões novas trazidas pelas fotos
+  // que a fundadora subiu ("mais variedade"). profession_key é texto
+  // livre (sem enum), mas sem entrada aqui cairia no fallback de
+  // mostrar a chave crua (`?? profile.profession_key`) em vez de um
+  // rótulo legível.
+  estilista: 'Estilista',
+  artista: 'Artista',
+  designer: 'Designer',
+  diretor_criativo: 'Diretor(a) Criativo(a)',
 };
 
 // Achado da fundadora (revisão do painel de filtros): só "mais
