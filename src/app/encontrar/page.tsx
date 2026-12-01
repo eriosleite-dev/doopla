@@ -24,9 +24,22 @@ const PHOTO_SRC: Record<string, string> = {
 // "não utilize imagens genéricas de festivais, multidões ou bancos de
 // imagem como substituição à fotografia principal do artista real" —
 // as 2 fotos de demonstração (club.jpg/live.jpg) são exatamente isso.
-// Desligado até existir fotografia real de artista pra usar aqui; até
-// lá, todo perfil mostra o tile de marca por profissão.
+// Desligado permanentemente; o catálogo demo usa DEMO_ARTIST_PHOTOS
+// abaixo ou o tile de marca, nunca banco de imagem genérico.
 const SHOW_DEMO_STOCK_PHOTOS = false;
+
+// Fotos SINTÉTICAS (geradas por IA pela própria fundadora, não fotos
+// de pessoa real — confirmado 01/12/2026 antes de usar) pros perfis
+// fictícios do catálogo demo (migration 0133/0135). Mapeadas por
+// `name` (não por id, pra sobreviver a um reseed do catálogo) — só
+// pras 4 que têm foto; "Traço Fino" (maquiador) fica no ícone de
+// profissão até ter uma foto condizente.
+const DEMO_ARTIST_PHOTOS: Record<string, string> = {
+  'Sala 04': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Neon%20Nightclub%20DJ%20Set-3%20(1).png',
+  'Pulso Baixo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Curly-Haired%20Man%20in%20Urban%20Streetwear-1%20(1).png',
+  'Luz Aberta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Sunlit%20Tattooed%20Artist%20in%20His%20Studio-4%20(1).png',
+  'Canto Leste': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
+};
 
 // Achado da fundadora: "é até 4 profissionais por enquanto" — teto de
 // densidade da referência visual (grade 2x2). O catálogo fictício
@@ -341,7 +354,8 @@ function BookingPreviewScreen() {
   const artist = visibleResults[index];
   const eventDate = brief ? parseEventDate(brief) : null;
   const location = brief ? parseLocation(brief) : null;
-  const hasRealPhoto = SHOW_DEMO_STOCK_PHOTOS && artist && artist.photo_kind !== 'placeholder';
+  const artistPhoto = artist ? DEMO_ARTIST_PHOTOS[artist.name] : undefined;
+  const hasRealPhoto = Boolean(artistPhoto) || (SHOW_DEMO_STOCK_PHOTOS && artist && artist.photo_kind !== 'placeholder');
 
   function simulateConsult() {
     if (!artist) return;
@@ -482,12 +496,13 @@ function BookingPreviewScreen() {
         ) : (
           <div className={styles.resultsGrid}>
             {visibleResults.map((profile, i) => {
-              const profileHasPhoto = SHOW_DEMO_STOCK_PHOTOS && profile.photo_kind !== 'placeholder';
+              const profilePhoto = DEMO_ARTIST_PHOTOS[profile.name];
+              const profileHasPhoto = Boolean(profilePhoto) || (SHOW_DEMO_STOCK_PHOTOS && profile.photo_kind !== 'placeholder');
               return (
                 <button type="button" key={profile.id} className={styles.gridCard} onClick={() => openDetail(i)}>
                   <div className={styles.gridPhoto}>
                     {profileHasPhoto ? (
-                      <Image alt="" src={PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 880px) 46vw, 220px" className={styles.photo} />
+                      <Image alt="" src={profilePhoto ?? PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 880px) 46vw, 220px" className={styles.photo} />
                     ) : (
                       <BrandPlaceholderTile professionKey={profile.profession_key} />
                     )}
@@ -649,7 +664,7 @@ function BookingPreviewScreen() {
               <div className={styles.photoArea}>
                 {hasRealPhoto ? (
                   <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                    <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 480px" className={styles.photo} priority />
+                    <Image alt="" src={artistPhoto ?? PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 480px" className={styles.photo} priority />
                   </button>
                 ) : (
                   <BrandPlaceholderTile professionKey={artist.profession_key} />
@@ -747,7 +762,7 @@ function BookingPreviewScreen() {
       )}
 
       {galleryOpen && artist && hasRealPhoto && (
-        <PhotoGallery photos={[{ src: PHOTO_SRC[artist.photo_kind], alt: `${artist.name}, perfil ilustrativo` }]} onClose={() => setGalleryOpen(false)} />
+        <PhotoGallery photos={[{ src: artistPhoto ?? PHOTO_SRC[artist.photo_kind], alt: `${artist.name}, perfil ilustrativo` }]} onClose={() => setGalleryOpen(false)} />
       )}
     </main>
   );

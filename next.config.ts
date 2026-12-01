@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Fotos sintéticas ilustrativas do catálogo demo de /encontrar
+    // (migration 0133/0135, nunca artista real) — ver
+    // src/app/encontrar/page.tsx, DEMO_ARTIST_PHOTOS.
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'ysjzhirlhuujxoysbava.supabase.co',
+        pathname: '/storage/v1/object/public/**',
+      },
+    ],
+  },
   experimental: {
     // Correção do fundo preto da Comunidade (08/09/2026) — causa raiz
     // encontrada lendo o código-fonte do Next 16.3.0 instalado aqui
