@@ -1,7 +1,7 @@
 # ADR 0014 — Doopla como assistente do contratante e negociação agente-a-agente
 
-- **Data:** 2026-12-01
-- **Status:** Proposta de enquadramento + auditoria. Nenhum código de produção afetado. Aguardando decisão da fundadora sobre a sequência antes de qualquer trabalho de schema/tool/memória.
+- **Data:** 2026-12-01 (atualizado no mesmo dia — seção 6)
+- **Status:** Auditoria original (seções 1–5) decidida. A fundadora aprovou formalmente a distinção consultiva/operacional (seção 6) e autorizou o desenvolvimento da ferramenta `compare-public-profiles` (consultiva, dado real, somente leitura). O motor operacional (negociação, ferramentas de escrita, memória do contratante) permanece pendente de aprovação arquitetural — desenho em ADR 0015.
 - **Autor:** Claude Code (Principal AI Engineer), em resposta ao documento "DOOPLA — Evolução da inteligência de descoberta e contratação" (01/12/2026).
 - **Relacionado:** `docs/ai/AI_ENGINEERING_CHARTER.md` (Fase 1 "memória com aprendizado controlado", Fase 3 "execução agêntica autorizada"); ADR 0004 (fundação de memória/preferências); ADR 0012 (supersessão de memória — padrão a reaproveitar se a Fase 1 de contratante for aprovada).
 
@@ -54,3 +54,21 @@ As peças mais visíveis do pedido — "Negocie para mim", "Compare os talentos"
 4. Itens do §18 "prioridade imediata" que **não** dependem de nada disso (favoritos reais, cadastro contextual, proteção de contato, perfil público) continuam exatamente como mapeados na resposta anterior — seguem válidos e são o que eu buildaria primeiro quando você quiser retomar o Fase 2 do plano anterior.
 
 Me diz se aprova essa leitura e a sequência — principalmente o ponto 3(a), que é o único próximo passo de IA que eu proporia tocar, e mesmo esse eu escrevo como desenho pra revisão, não como código.
+
+## 6. Atualização (01/12/2026) — decisão da fundadora: distinção formal consultiva/operacional
+
+A fundadora aprovou a leitura acima e formalizou uma distinção que a seção 3 só sugeria implicitamente. Fica registrada como critério de decisão permanente pra esta e futuras features de IA do contratante, não só pra este documento:
+
+### Inteligência consultiva (pode avançar agora, com ferramentas de leitura e contexto temporário)
+Busca inteligente; interpretação de linguagem natural; refinamento contextual; comparação de perfis; recomendações; explicação de relevância; sugestões contextuais.
+
+### Inteligência operacional (depende da arquitetura ainda não construída — ADR 0015)
+Consulta ativa de disponibilidade; contato com artistas; solicitação de propostas; negociação (simultânea ou não); comunicação entre agentes; execução de ações autorizadas; confirmação e acompanhamento de bookings.
+
+**Critério de corte:** consultiva é tudo que só lê e interpreta dado já existente e autorizado, sem comprometer nada nem iniciar contato externo. Operacional é tudo que muda estado do mundo real (contata alguém, reserva, confirma, compromete). A linha não é "tem IA ou não" — as duas usam IA — é "a ação é reversível/inofensiva por natureza (consultiva) ou gera um efeito que precisa de autorização e rastro de auditoria (operacional)".
+
+Isso muda a linha 39 da tabela da seção 4: **comparação de talentos e recomendações contextualizadas NÃO dependem mais de esperar a Fase 3** — só precisam de uma ferramenta de leitura nova (dado real, autorizado, sem canais de contato) e podem usar o contexto temporário da busca atual em vez de memória persistente. Sugestão proativa de comparação também entra na consultiva, com um critério: só dispara quando há contexto real suficiente (ex.: 2+ favoritos da mesma categoria), nunca em toda busca, e nunca prometendo ação operacional ("negocie para mim", "consulte disponibilidade") enquanto essa capacidade não existir.
+
+**Aprovado nesta atualização:** desenvolvimento da ferramenta `compare-public-profiles` (ver especificação completa e decisões de implementação na resposta da mesma data — reaproveita `ToolDefinition`/Zod/`getReviewSummary`, só dado público real e autorizado, zero canal de contato, zero invenção, zero veredito de "artista geneticamente melhor").
+
+**Continua pendente, sem mudança:** tudo em "inteligência operacional" acima, e tudo o que a ADR 0015 cobre (negociação, ferramentas de escrita, memória do contratante, comunicação agente-a-agente) — aguardando revisão do ChatGPT e aprovação arquitetural explícita antes de qualquer migration ou ferramenta de escrita.
