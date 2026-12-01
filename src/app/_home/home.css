@@ -177,25 +177,6 @@
     font-size:.82rem; letter-spacing:0; color:rgba(18,17,16,.75);
     margin-top:10px; max-width:380px;
   }
-  /* Achado da fundadora (01/12/2026): "Booking inteligente." como uma
-     linha de texto solta, no meio de outras, ficava sem graça —
-     "pode ser uma bola em algum lugar da tela, ou um stamp". Vira um
-     selo circular no canto superior direito da abertura (mesma
-     linguagem visual do .opening-seal já usado no canto inferior
-     esquerdo), com um 2º anel tracejado por dentro pro efeito de
-     carimbo. Posicionado relativo a .opening (não a .opening-copy,
-     que é só a coluna central de 480px) — por isso fica de fora do
-     fluxo de texto centralizado, igual .opening-seal/.opening-index. */
-  #home-marketing .opening-stamp-text{
-    position:absolute; top:96px; right:40px; z-index:2;
-    width:116px; height:116px; border-radius:50%; border:2px solid var(--black);
-    display:flex; align-items:center; justify-content:center; text-align:center;
-    color:var(--black); font-size:.62rem; line-height:1.4; letter-spacing:.06em;
-    padding:10px; transform:rotate(-9deg); margin:0;
-  }
-  #home-marketing .opening-stamp-text::before{
-    content:''; position:absolute; inset:8px; border:1px dashed rgba(18,17,16,.45); border-radius:50%;
-  }
   #home-marketing .opening-discover{
     position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
     display:flex; align-items:center; gap:8px; color:var(--black); cursor:pointer;
@@ -208,13 +189,6 @@
     #home-marketing .opening-index{ display:none; }
     #home-marketing .opening-logo{ font-size:clamp(2.6rem,18vw,4.6rem); margin-bottom:20px; }
     #home-marketing .opening-copy h1{ font-size:clamp(1.4rem,7vw,1.9rem); }
-    /* Sem espaço pro selo circular numa tela estreita — volta a ser
-       texto simples, mesmo tratamento de antes dessa mudança. */
-    #home-marketing .opening-stamp-text{
-      position:static; width:auto; height:auto; border:0; transform:none; padding:0; margin:0;
-      font-size:.7rem; letter-spacing:.12em;
-    }
-    #home-marketing .opening-stamp-text::before{ content:none; }
   }
   @media (prefers-reduced-motion: reduce){
     #home-marketing .opening-marquee-track{ animation:none; }
