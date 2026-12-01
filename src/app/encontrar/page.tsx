@@ -495,6 +495,20 @@ function BookingPreviewScreen() {
   const artistPhoto = artist ? DEMO_ARTIST_PHOTOS[artist.name] : undefined;
   const hasRealPhoto = Boolean(artistPhoto) || (SHOW_DEMO_STOCK_PHOTOS && artist && artist.photo_kind !== 'placeholder');
 
+  // Achado da fundadora: "a foto demora pra carregar e troca o nome,
+  // tem um bug aí" — real: o nome vem do estado (pinta na hora), mas a
+  // foto do PRÓXIMO artista só começa a buscar na rede no instante em
+  // que o swipe troca o índice (200ms de animação não é tempo
+  // suficiente pra isso numa rede real) — daí o descompasso nome/foto.
+  // Pré-carrega a foto do vizinho anterior/seguinte (mesmo `sizes` do
+  // <Image> real abaixo, pra bater com a mesma URL otimizada e virar
+  // cache hit) assim que o perfil abre ou o índice muda, então na
+  // hora de deslizar a foto já está pronta no cache do navegador.
+  const prevNeighbor = detailOpen ? visibleResults[index - 1] : undefined;
+  const nextNeighbor = detailOpen ? visibleResults[index + 1] : undefined;
+  const prevNeighborPhoto = prevNeighbor ? DEMO_ARTIST_PHOTOS[prevNeighbor.name] : undefined;
+  const nextNeighborPhoto = nextNeighbor ? DEMO_ARTIST_PHOTOS[nextNeighbor.name] : undefined;
+
   // Mede se a bio clampada (3 linhas, ver .bodyBioClamped) realmente
   // transborda — só então o botão "Ler biografia completa" aparece.
   // Reseta pra fechado a cada troca de perfil (swipe/seta), senão o
@@ -953,6 +967,19 @@ function BookingPreviewScreen() {
 
       {detailOpen && artist && (
         <div className={styles.detailOverlay}>
+          {/* Pré-carrega a foto do artista anterior/seguinte, invisível
+              (1x1px, fora da tela) — ver comentário em prevNeighbor/
+              nextNeighbor acima. Mesmo `sizes` da foto real abaixo. */}
+          {prevNeighborPhoto && (
+            <div className={styles.photoPreload} aria-hidden="true">
+              <Image alt="" src={prevNeighborPhoto} fill sizes="(max-width: 1024px) 100vw, 50vw" />
+            </div>
+          )}
+          {nextNeighborPhoto && (
+            <div className={styles.photoPreload} aria-hidden="true">
+              <Image alt="" src={nextNeighborPhoto} fill sizes="(max-width: 1024px) 100vw, 50vw" />
+            </div>
+          )}
           {/* Mesma composição do header principal — reaproveita
               .topBar/.backButton/.brand/.topBarActions/.topBarIconButton
               tal qual (achado: "aparência de template" vinha, entre

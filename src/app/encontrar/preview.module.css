@@ -239,6 +239,12 @@
    isolado no rodapé de toda a página), sticky ao fundo da própria
    coluna. */
 .detailOverlay { position:fixed; inset:0; z-index:150; background:#121110; display:flex; flex-direction:column; animation:detailIn 180ms ease }
+/* Pré-carga invisível da foto vizinha (swipe) — achado da fundadora:
+   "a foto demora pra carregar e troca o nome, tem um bug aí". 1x1px
+   fora da tela: o navegador busca a imagem em tamanho real (definido
+   pelo `sizes`, não pelo tamanho visual) e guarda em cache, pronta
+   pro swipe real. */
+.photoPreload { position:fixed; top:0; left:0; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none; z-index:-1 }
 @keyframes detailIn { from { opacity:0 } to { opacity:1 } }
 
 /* Mesma estrutura do header principal (.topBarWrap > .topBar): volta
