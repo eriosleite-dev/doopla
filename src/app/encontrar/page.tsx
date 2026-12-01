@@ -180,6 +180,18 @@ function BookingPreviewScreen() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
   const initialIndex = Number(searchParams.get('i') ?? '0') || 0;
+  // Achado da fundadora: "digito DJ [na Home]... já vai direto para o
+  // perfil de um dos DJs... não é pra pular essa etapa" — bug real: só
+  // `q` na URL já abria o perfil direto, pulando a grade de
+  // resultados. Isso colidia dois fluxos diferentes que usam a MESMA
+  // URL: (1) uma busca nova chegando de fora (ex.: link "Ver como vai
+  // funcionar" da Home, que só carrega `?q=`) deve mostrar a GRADE
+  // filtrada; (2) reabrir um perfil compartilhado/voltar de uma aba
+  // externa (carrega `?q=&i=`) deve reabrir aquele perfil específico.
+  // `i` ausente na URL agora significa "fluxo 1" (nunca abre detalhe
+  // sozinho); só a presença explícita de `i` (mesmo "i=0") significa
+  // "fluxo 2".
+  const hasInitialIndex = searchParams.has('i');
 
   const [input, setInput] = useState(initialQuery);
   const [brief, setBrief] = useState(initialQuery);
@@ -200,7 +212,7 @@ function BookingPreviewScreen() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [index, setIndex] = useState(initialIndex);
-  const [detailOpen, setDetailOpen] = useState(Boolean(initialQuery));
+  const [detailOpen, setDetailOpen] = useState(Boolean(initialQuery) && hasInitialIndex);
   const [slideAnim, setSlideAnim] = useState<SlideAnim>('');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [consultSummary, setConsultSummary] = useState<string | null>(null);
@@ -308,15 +320,19 @@ function BookingPreviewScreen() {
 
   // Mantém texto do pedido + posição na seleção NA URL — é o que
   // garante "ao voltar de um perfil, mantenha o texto e a posição",
-  // inclusive depois de abrir um link externo em outra aba/guia.
+  // inclusive depois de abrir um link externo em outra aba/guia. `i`
+  // só entra na URL quando o perfil está REALMENTE aberto (antes era
+  // "index > 0", o que deixava uma busca comum com índice 0 idêntica
+  // a uma reabertura de perfil — a raiz do achado acima); sem `i`, a
+  // próxima visita a esta URL nunca abre detalhe sozinha.
   useEffect(() => {
     const params = new URLSearchParams();
     if (brief) params.set('q', brief);
-    if (index > 0) params.set('i', String(index));
+    if (detailOpen) params.set('i', String(index));
     const qs = params.toString();
     router.replace(qs ? `/encontrar?${qs}` : '/encontrar', { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brief, index]);
+  }, [brief, index, detailOpen]);
 
   useEffect(() => {
     return () => {
