@@ -1,7 +1,7 @@
 # Doopla — Especificação oficial da feature `/encontrar` (descoberta e contratação)
 
 - **Status:** VIGENTE. Substitui qualquer orientação anterior (em chat ou commit) que conflite com o que está escrito aqui. Decisões mais recentes sempre substituem as anteriores — nunca se acumulam.
-- **Última atualização:** 2026-12-01, commit `c1536b5` (branch `feature/previa-booking-contratante`).
+- **Última atualização:** 2026-12-01, commit `f8272e2` (branch `feature/previa-booking-contratante`).
 - **Como manter este documento:** toda vez que a fundadora aprovar uma mudança que contradiga o que está aqui, esta seção e a tabela de auditoria (seção 9) devem ser atualizadas no MESMO commit que implementa a mudança — nunca depois, nunca "quando der tempo".
 - **Relacionado:** `docs/ai/AI_ENGINEERING_CHARTER.md`; ADR 0014 (consultiva vs. operacional); ADR 0015 (desenho do motor operacional, pendente de aprovação).
 
@@ -11,19 +11,24 @@
 
 ## 1. Identidade visual
 
-- Header vermelho (`#e2291c`), faixa própria só na altura do logo — nunca a tela inteira. Logo preto original, ligeiramente maior no desktop.
-- **Fundo off-white (`#fbf9f2`) em toda a página, incluindo o painel de filtros e o perfil expandido.** Não existe tema global escuro nem `theme-color` algum neste app (`grep` confirmado) — qualquer fundo escuro visto antes foi uma decisão explícita de um momento anterior desta mesma conversa, já revertida.
+- **Sem faixa colorida no header, em nenhuma resolução.** Fundo off-white (`#fbf9f2`) em toda a página — header, grid, painel de filtros e perfil expandido, todos uniformes. O vermelho de marca é exatamente `#e2291c` (o mesmo valor histórico da antiga faixa do logo) e só aparece em acentos pequenos: ponto da logo, selo "ativo" (contador de salvos, filtro com preferência ativa), coração preenchido. Nunca mais como fundo de página inteira ou faixa separada — isso foi tentado duas vezes (chumbo e depois vermelho pleno) só como experimento visual a pedido da fundadora, nenhuma das duas foi a decisão final.
+- `viewport.themeColor` escopado a `/encontrar` (`src/app/encontrar/layout.tsx`) = `#fbf9f2`, `colorScheme: light` — a barra de status do Safari/iOS segue a cor real da página.
+- Logo preto original, ligeiramente maior no desktop, visível no header em QUALQUER tela desta feature — inclusive no perfil expandido (achado da fundadora: "manter o logo da Doopla visível no header, inclusive na página individual do artista"). O perfil expandido tem seu próprio header (mesmo alinhamento lateral do header principal), sem faixa colorida.
 - Fotografias como protagonistas, cards próximos (gap pequeno), toda informação sobreposta à foto — nunca uma faixa separada abaixo dela.
 - Nome + selo azul de verificação (`#1c8ffb`) na mesma linha; avaliação branca discreta à direita; profissão/especialidade/localização em linhas próprias, nunca uma linha longa só.
 - Coração no canto superior direito de cada mini card.
 
 ## 2. Responsividade
 
-Breakpoints: mobile (base) = 2 colunas · tablet (≥640px) = 3 · desktop (≥1024px) = 4 · monitor grande (≥1440px) = 5. Largura máxima do conteúdo cresce nos mesmos pontos de corte (480 → 720 → 1100 → 1480px) — a versão mobile nunca aparece só centralizada/ampliada numa tela maior. Proporção dos cards sempre 3:4.
+- **Mobile (base) e tablet (≥640px):** grid fixo de 2 e 3 colunas respectivamente — contagem fixa, como sempre foi. Margens laterais simétricas (16px / 20px).
+- **Desktop (≥1024px):** sem teto de largura máxima no container principal. Margens laterais via `clamp(24px, 3vw, 40px)` (entre 24 e 40px, como pedido). Grid **fluido**: `grid-template-columns: repeat(auto-fit, minmax(230px, 1fr))` — a quantidade de colunas nasce da largura real da tela, nunca um número fixo por breakpoint; `auto-fit` (não `auto-fill`) evita vão vazio à direita quando há poucos itens, deixando os cards existentes esticarem pra preencher a largura.
+- Header, barra de busca ("Explore talentos" + filtros) e grid sempre alinhados no mesmo eixo horizontal — mesma margem lateral em cada breakpoint. Busca tem largura própria (`max-width:640px`), independente da largura do grid, sempre centralizada.
+- Proporção dos cards sempre 3:4 em qualquer contagem de colunas.
+- Perfil expandido: margem lateral da foto (`.photoArea`) é a MESMA do padding lateral do corpo de texto (`.body`, 20px) — history: antes a foto tinha 12px contra os 20px do texto, o que criava um desalinhamento visual real ("a foto parece mais à esquerda"), corrigido.
 
 ## 3. Navegação
 
-Header contém: logo, ícone de "Talentos salvos" (coração com contador) e ícone de conta (aponta pro `/login` real da plataforma — não um sistema de autenticação novo). Mesmos dois ícones em qualquer largura.
+Header contém: logo, ícone de "Talentos salvos" (coração com contador) e ícone de conta (aponta pro `/login` real da plataforma — não um sistema de autenticação novo). Mesmos dois ícones em qualquer largura, e também presentes no header do perfil expandido (só o logo lá, sem os ícones de ação — esses ficam na própria tela do perfil, ver seção 7).
 
 ## 4. Favoritos
 
@@ -70,6 +75,7 @@ Redesenhado nesta rodada (ver seção 10 do histórico de decisões): foto quase
 
 ## 10. Histórico de decisões relevantes (mais recente primeiro)
 
-- **2026-12-01 (tarde):** redesign completo do perfil expandido (remoção do texto de posição, hierarquia de informação em linhas próprias, CTA nunca sobrepõe, desktop em duas colunas) + painel de filtros reescrito do zero sem dropdown algum + grid responsivo 2/3/4/5 colunas + fundo off-white definitivo. Commit `c1536b5`.
+- **2026-12-01 (noite):** correção de responsividade e identidade visual — remove de vez qualquer faixa colorida no header (os dois experimentos de fundo vermelho/chumbo desta mesma data foram só isso, experimentos, nunca a decisão final); logo visível também no perfil expandido; corrige o desalinhamento real entre a margem da foto (12px) e o padding do corpo de texto (20px) no perfil expandido; desktop passa a ser full-width com grid fluido (`auto-fit`), sem teto de largura máxima. Commit `f8272e2`.
+- **2026-12-01 (tarde):** redesign completo do perfil expandido (remoção do texto de posição, hierarquia de informação em linhas próprias, CTA nunca sobrepõe, desktop em duas colunas) + painel de filtros reescrito do zero sem dropdown algum + grid responsivo 2/3/4/5 colunas (depois substituído pelo grid fluido acima) + fundo off-white definitivo. Commit `c1536b5`.
 - **2026-12-01 (meio-dia):** aprovação da distinção formal consultiva/operacional (ADR 0014 §6); aprovação da ferramenta `compare-public-profiles` (dado real, só leitura, sem canal de contato); fotos sintéticas (IA, geradas pela fundadora) nos perfis demo.
 - **2026-12-01 (manhã):** fundo chumbo (revertido na mesma tarde — ver acima); migration 0135 (cidade/estilo do catálogo fictício) aplicada em produção.
