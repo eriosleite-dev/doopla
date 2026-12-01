@@ -204,7 +204,7 @@ function BookingPreviewScreen() {
               {loading
                 ? 'Buscando...'
                 : results.length > 0
-                  ? `A Doopla encontrou alguém pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}. Horário e disponibilidade certinhos são confirmados direto com o artista.`
+                  ? `A Doopla encontrou alguém pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou. Quanto mais detalhes você der, melhor a Doopla refina a busca.`
                   : `Não encontramos ninguém pra esse pedido${eventDate ? ` em ${formatEventDate(eventDate)}` : ''} ainda. Tenta DJ, fotógrafo, maquiador ou banda.`}
             </p>
           )}
