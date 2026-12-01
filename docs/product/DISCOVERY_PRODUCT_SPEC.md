@@ -1,7 +1,7 @@
 # Doopla — Especificação oficial da feature `/encontrar` (descoberta e contratação)
 
 - **Status:** VIGENTE. Substitui qualquer orientação anterior (em chat ou commit) que conflite com o que está escrito aqui. Decisões mais recentes sempre substituem as anteriores — nunca se acumulam.
-- **Última atualização:** 2026-12-01, commit `<pendente>` (branch `feature/previa-booking-contratante`).
+- **Última atualização:** 2026-12-01, commit `a07dacc` (branch `feature/previa-booking-contratante`).
 - **Como manter este documento:** toda vez que a fundadora aprovar uma mudança que contradiga o que está aqui, esta seção e a tabela de auditoria (seção 9) devem ser atualizadas no MESMO commit que implementa a mudança — nunca depois, nunca "quando der tempo".
 - **Relacionado:** `docs/ai/AI_ENGINEERING_CHARTER.md`; ADR 0014 (consultiva vs. operacional); ADR 0015 (desenho do motor operacional, pendente de aprovação).
 
@@ -77,7 +77,7 @@ Redesenhado nesta rodada (ver seção 10 do histórico de decisões): foto quase
 
 ## 10. Histórico de decisões relevantes (mais recente primeiro)
 
-- **2026-12-01 (madrugada):** grid de descoberta vira galeria fotográfica editorial full-bleed — fim do grid fluido (`auto-fit`) e do card "de marketplace" (3:4, radius, sombra). Ponta a ponta (0 margem/padding lateral), gap fixo de 2px, radius 0, fotos em 2:3 cobrindo a célula inteira, contagem fixa de colunas por breakpoint (2/3/5/6). `MascotEyes` removido da tela de descoberta (identidade de IA só aparece em interação real, nunca solta). Validado com Playwright (medição programática de bounding box/gap/radius/aspect-ratio, não só visual) em 390/820/1440/1920px. Commit `<pendente>`.
+- **2026-12-01 (madrugada):** grid de descoberta vira galeria fotográfica editorial full-bleed — fim do grid fluido (`auto-fit`) e do card "de marketplace" (3:4, radius, sombra). Ponta a ponta (0 margem/padding lateral), gap fixo de 2px, radius 0, fotos em 2:3 cobrindo a célula inteira, contagem fixa de colunas por breakpoint (2/3/5/6). `MascotEyes` removido da tela de descoberta (identidade de IA só aparece em interação real, nunca solta). Validado com Playwright (medição programática de bounding box/gap/radius/aspect-ratio, não só visual) em 390/820/1440/1920px. Commit `a07dacc`.
 - **2026-12-01 (noite, definitivo):** correção da correção anterior — header é vermelho (como sempre foi), logo preta; o resto do site (onde aparecem as fotos) é preto, não off-white. Commit `fcfacb5`.
 - **2026-12-01 (noite, final):** simplificação definitiva do header — preto com logo vermelha, resto off-white. Encerra a sequência de experimentos de cor desta data (chumbo → vermelho pleno → off-white uniforme → esta). Commit `ad0c1fb`.
 - **2026-12-01 (noite):** correção de responsividade e identidade visual — remove de vez qualquer faixa colorida no header (os dois experimentos de fundo vermelho/chumbo desta mesma data foram só isso, experimentos, nunca a decisão final); logo visível também no perfil expandido; corrige o desalinhamento real entre a margem da foto (12px) e o padding do corpo de texto (20px) no perfil expandido; desktop passa a ser full-width com grid fluido (`auto-fit`), sem teto de largura máxima. Commit `f8272e2`.
