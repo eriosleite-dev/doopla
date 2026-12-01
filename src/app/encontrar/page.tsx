@@ -30,22 +30,18 @@ const SHOW_DEMO_STOCK_PHOTOS = false;
 // Fotos SINTÉTICAS (geradas por IA pela própria fundadora, não fotos
 // de pessoa real — confirmado 01/12/2026 antes de usar) pros perfis
 // fictícios do catálogo demo (migration 0133/0135). Mapeadas por
-// `name` (não por id, pra sobreviver a um reseed do catálogo) — só
-// pras 4 que têm foto; "Traço Fino" (maquiador) reaproveita a mesma
-// foto do Canto Leste (achado da fundadora: "é só pra simular").
+// `name` (não por id, pra sobreviver a um reseed do catálogo). Todo
+// perfil do catálogo tem foto própria — achado da fundadora: "tira o
+// card que não tem foto, não quero ele sem foto" (sobre "Traço Fino",
+// que reaproveitava a foto de Canto Leste e, depois de perder essa
+// foto duplicada, ficou com o ícone de placeholder — ela preferiu
+// remover o perfil inteiro a deixar um card sem foto; ver migration
+// 0138, que apaga a linha).
 const DEMO_ARTIST_PHOTOS: Record<string, string> = {
   'Sala 04': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Neon%20Nightclub%20DJ%20Set-3%20(1).png',
   'Pulso Baixo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Curly-Haired%20Man%20in%20Urban%20Streetwear-1%20(1).png',
   'Luz Aberta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Sunlit%20Tattooed%20Artist%20in%20His%20Studio-4%20(1).png',
   'Canto Leste': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
-  // Achado da fundadora (01/12/2026): "tire as imagens duplicadas...
-  // traço fino pode tirar a foto, não gostei as duas" — Traço Fino
-  // reaproveitava a mesma foto de Canto Leste (pedido explícito dela
-  // mais cedo nesta mesma data: "use ela no traço fino, é só pra
-  // simular"), mas ao ver as duas lado a lado na grade ela não gostou.
-  // Sem entrada aqui, cai no fallback já existente (BrandPlaceholderTile
-  // — ícone da profissão sobre gradiente de marca, nunca um retrato
-  // fabricado de alguém que não existe).
   // Rodada 2 (01/12/2026, migration 0137) — achado da fundadora: "subi
   // várias fotos... para a gente ter mais variedade". Conferidas uma a
   // uma: são 19 pessoas DIFERENTES, cada uma virou um perfil novo
