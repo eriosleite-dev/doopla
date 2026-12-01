@@ -39,6 +39,7 @@ const DEMO_ARTIST_PHOTOS: Record<string, string> = {
   'Pulso Baixo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Curly-Haired%20Man%20in%20Urban%20Streetwear-1%20(1).png',
   'Luz Aberta': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Sunlit%20Tattooed%20Artist%20in%20His%20Studio-4%20(1).png',
   'Canto Leste': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
+  'Traço Fino': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
 };
 
 // Achado da fundadora: "é até 4 profissionais por enquanto" — teto de
