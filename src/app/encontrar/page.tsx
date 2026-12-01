@@ -185,80 +185,79 @@ function BookingPreviewScreen() {
   return (
     <main className={styles.screen}>
       <div className={styles.layout}>
-        <div className={styles.sidebar}>
-          <Link href="/" aria-label="Voltar ao site da Doopla">
-            <EyeLogo className={styles.brand} />
-          </Link>
-          <p className={styles.label}>Booking · Em breve</p>
+        <article
+          className={styles.card}
+          aria-live="polite"
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            touchRef.current = { x: touch.clientX, y: touch.clientY };
+          }}
+          onTouchEnd={(event) => {
+            if (!touchRef.current) return;
+            const touch = event.changedTouches[0];
+            const dx = touch.clientX - touchRef.current.x;
+            const dy = touch.clientY - touchRef.current.y;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+            touchRef.current = null;
+          }}
+        >
+          <div className={styles.cardHeader}>
+            <Link href="/" aria-label="Voltar ao site da Doopla">
+              <EyeLogo className={styles.brand} />
+            </Link>
+            <p className={styles.label}>Booking · Em breve</p>
 
-          {!searched ? (
-            <>
-              <h1>Encontre seu artista</h1>
-              <p className={styles.intro}>
-                Descreva o que você precisa: tipo de artista, estilo, data, cidade. Quanto mais detalhes, melhor a Doopla encontra o
-                profissional certo pra você. Gostou do perfil? A Doopla entra em contato com o artista.
+            {!searched ? (
+              <>
+                <h1>Encontre seu artista</h1>
+                <p className={styles.intro}>
+                  Descreva o que você precisa: tipo de artista, estilo, data, cidade. Quanto mais detalhes, melhor a Doopla encontra
+                  o profissional certo pra você. Gostou do perfil? A Doopla entra em contato com o artista.
+                </p>
+              </>
+            ) : (
+              <p className={styles.foundIntro}>
+                {loading
+                  ? 'Buscando...'
+                  : results.length > 0
+                    ? `A Doopla encontrou alguém pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou. Quanto mais detalhes você der, melhor a Doopla refina a busca.`
+                    : `Não encontramos ninguém pra esse pedido${eventDate ? ` em ${formatEventDate(eventDate)}` : ''} ainda. Tenta DJ, fotógrafo, maquiador ou banda.`}
               </p>
-            </>
-          ) : (
-            <p className={styles.foundIntro}>
-              {loading
-                ? 'Buscando...'
-                : results.length > 0
-                  ? `A Doopla encontrou alguém pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou. Quanto mais detalhes você der, melhor a Doopla refina a busca.`
-                  : `Não encontramos ninguém pra esse pedido${eventDate ? ` em ${formatEventDate(eventDate)}` : ''} ainda. Tenta DJ, fotógrafo, maquiador ou banda.`}
-            </p>
-          )}
-
-          <form
-            className={searched ? styles.refineForm : undefined}
-            onSubmit={(event) => {
-              event.preventDefault();
-              runSearch(input);
-            }}
-          >
-            {searched && (
-              <label htmlFor="brief" className={styles.refineLabel}>
-                Quer dar mais detalhes pra Doopla? Escreva aqui:
-              </label>
             )}
-            <textarea
-              id="brief"
-              aria-label="Descreva quem você procura, para quando e onde"
-              rows={2}
-              maxLength={600}
-              value={input}
-              placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onChange={(event) => setInput(event.target.value)}
-            />
-            <div className={styles.actions}>
-              <button type="submit" disabled={!input.trim()}>
-                {searched ? 'Atualizar busca' : 'Buscar'}
-              </button>
-            </div>
-          </form>
 
-          <MascotEyes />
-        </div>
-
-        <section className={styles.stage} aria-live="polite">
-          {artist && (
-            <article
-              className={styles.card}
-              onTouchStart={(event) => {
-                const touch = event.touches[0];
-                touchRef.current = { x: touch.clientX, y: touch.clientY };
-              }}
-              onTouchEnd={(event) => {
-                if (!touchRef.current) return;
-                const touch = event.changedTouches[0];
-                const dx = touch.clientX - touchRef.current.x;
-                const dy = touch.clientY - touchRef.current.y;
-                if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
-                touchRef.current = null;
+            <form
+              className={styles.refineForm}
+              onSubmit={(event) => {
+                event.preventDefault();
+                runSearch(input);
               }}
             >
+              {searched && (
+                <label htmlFor="brief" className={styles.refineLabel}>
+                  Quer dar mais detalhes pra Doopla? Escreva aqui:
+                </label>
+              )}
+              <textarea
+                id="brief"
+                aria-label="Descreva quem você procura, para quando e onde"
+                rows={2}
+                maxLength={600}
+                value={input}
+                placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onChange={(event) => setInput(event.target.value)}
+              />
+              <div className={styles.actions}>
+                <button type="submit" disabled={!input.trim()}>
+                  {searched ? 'Atualizar busca' : 'Buscar'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {artist && (
+            <>
               <div className={styles.photoArea}>
                 {hasRealPhoto ? (
                   <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
@@ -326,9 +325,11 @@ function BookingPreviewScreen() {
                 {consultSummary && <p role="status">{consultSummary}</p>}
                 <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
               </div>
-            </article>
+            </>
           )}
-        </section>
+        </article>
+
+        <MascotEyes />
       </div>
 
       {galleryOpen && artist && hasRealPhoto && (
