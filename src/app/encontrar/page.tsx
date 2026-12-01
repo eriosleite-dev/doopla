@@ -174,6 +174,14 @@ function BookingPreviewScreen() {
   const [wellRatedOnly, setWellRatedOnly] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [savedListOpen, setSavedListOpen] = useState(false);
+  // Achado da fundadora: "prévia da biografia... opção 'Ler
+  // biografia completa', expandindo o texto na própria tela" — nunca
+  // uma página separada. bioOverflows só fica true quando o texto
+  // realmente transborda o clamp de 3 linhas (medido via ref abaixo),
+  // nunca um botão "ler mais" decorativo que não revela nada extra.
+  const [bioExpanded, setBioExpanded] = useState(false);
+  const [bioOverflows, setBioOverflows] = useState(false);
+  const bioRef = useRef<HTMLParagraphElement>(null);
   const favorites = useDemoFavorites();
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const slideTimer = useRef<number | null>(null);
@@ -304,6 +312,22 @@ function BookingPreviewScreen() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [savedListOpen]);
 
+  // Achado da fundadora ("ao fechar o perfil, retornar exatamente ao
+  // ponto anterior"): sem isso, um scroll de mouse sobre uma área do
+  // overlay fora do .detailScroll (ex.: por cima do header fixo)
+  // conseguia rolar o <body> por trás dele — invisível enquanto o
+  // modal está aberto, mas a grade aparecia numa posição DIFERENTE da
+  // que a pessoa deixou ao fechar. Trava o scroll do body enquanto
+  // qualquer overlay full-screen estiver aberto.
+  useEffect(() => {
+    if (!detailOpen && !filterSheetOpen && !savedListOpen && !galleryOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [detailOpen, filterSheetOpen, savedListOpen, galleryOpen]);
+
   function runSearch(text: string) {
     const trimmed = text.trim();
     setInput(trimmed);
@@ -409,6 +433,51 @@ function BookingPreviewScreen() {
   const artist = visibleResults[index];
   const artistPhoto = artist ? DEMO_ARTIST_PHOTOS[artist.name] : undefined;
   const hasRealPhoto = Boolean(artistPhoto) || (SHOW_DEMO_STOCK_PHOTOS && artist && artist.photo_kind !== 'placeholder');
+
+  // Mede se a bio clampada (3 linhas, ver .bodyBioClamped) realmente
+  // transborda — só então o botão "Ler biografia completa" aparece.
+  // Reseta pra fechado a cada troca de perfil (swipe/seta), senão o
+  // próximo artista herdaria o estado expandido do anterior. Depende
+  // também de detailOpen (não só artist?.id): o artista no índice 0 já
+  // está "selecionado" antes mesmo do perfil abrir, então sem
+  // detailOpen aqui o efeito rodaria uma única vez cedo demais — bioRef
+  // ainda null, porque o overlay nem está no DOM — e nunca mais de
+  // novo pro 1º perfil (achado ao testar: o botão nunca aparecia).
+  useEffect(() => {
+    if (!detailOpen) return;
+    // setTimeout(.., 0) — mesmo padrão de notifications-context.tsx,
+    // nunca setState síncrono direto no corpo do efeito.
+    const timer = setTimeout(() => {
+      setBioExpanded(false);
+      const el = bioRef.current;
+      setBioOverflows(el ? el.scrollHeight > el.clientHeight + 1 : false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [artist?.id, detailOpen]);
+
+  // IA contextual discreta (ADR 0014 §6 — só consultiva: "explicação
+  // de relevância"/"sugestões contextuais", nunca ação operacional).
+  // Com busca real: só mostra o motivo quando há uma palavra CONCRETA
+  // da busca que bate com profissão/cidade/especialidade do perfil —
+  // nunca uma % ou justificativa inventada. Sem busca (exploração
+  // livre): aponta pro CTA real que já existe, nunca promete
+  // "negociar"/"consultar disponibilidade" como se já funcionasse.
+  const aiNote = (() => {
+    if (!artist) return null;
+    if (searched && effectiveQuery) {
+      const q = effectiveQuery.toLowerCase();
+      const matches: string[] = [];
+      const profLabel = PROFESSION_LABELS[artist.profession_key] ?? artist.profession_key;
+      if (q.includes(profLabel.toLowerCase()) || q.includes(artist.profession_key)) matches.push(profLabel.toLowerCase());
+      const cityFirstPart = artist.city?.split(',')[0]?.trim().toLowerCase();
+      if (cityFirstPart && q.includes(cityFirstPart)) matches.push(artist.city as string);
+      const matchedTag = artist.style_tags.find((tag) => q.includes(tag.toLowerCase()));
+      if (matchedTag && !matches.includes(matchedTag)) matches.push(matchedTag);
+      if (matches.length === 0) return null;
+      return `Você mencionou ${matches.join(' e ')} — por isso ${artist.name} apareceu na sua busca.`;
+    }
+    return `Explorando sem uma busca específica? Posso ajudar a consultar disponibilidade ou solicitar uma proposta para ${artist.name} — é só tocar no botão abaixo.`;
+  })();
 
   function simulateConsult() {
     if (!artist) return;
@@ -823,13 +892,42 @@ function BookingPreviewScreen() {
 
       {detailOpen && artist && (
         <div className={styles.detailOverlay}>
-          {/* Achado da fundadora (revisão de responsividade): "manter
-              o logo da Doopla visível no header, inclusive na página
-              individual do artista" — sem faixa vermelha (removida em
-              toda a página), só o logo centralizado, mesmo alinhamento
-              lateral do header principal. */}
+          {/* Mesma composição do header principal — reaproveita
+              .topBar/.backButton/.brand/.topBarActions/.topBarIconButton
+              tal qual (achado: "aparência de template" vinha, entre
+              outras coisas, deste header ter uma composição diferente
+              do resto do produto, só a logo solta). Fechar/favoritar/
+              compartilhar saem de cima da foto — achado (mobile):
+              "botão voltar, favorito e compartilhamento" pertencem ao
+              header, não flutuando sobre a imagem. */}
           <div className={styles.detailHeader}>
-            <EyeLogo className={styles.brand} />
+            <div className={styles.topBar}>
+              <button type="button" className={styles.backButton} onClick={() => setDetailOpen(false)} aria-label="Fechar perfil">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <EyeLogo className={styles.brand} />
+              <div className={styles.topBarActions}>
+                <button
+                  type="button"
+                  className={styles.topBarIconButton}
+                  onClick={() => favorites.toggle(artist.id)}
+                  aria-pressed={favorites.ids.has(artist.id)}
+                  aria-label={favorites.ids.has(artist.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill={favorites.ids.has(artist.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+                    <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+                  </svg>
+                </button>
+                <button type="button" className={styles.topBarIconButton} onClick={shareArtist} aria-label="Compartilhar perfil">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 16V4M7 8l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            {shareFeedback && <span className={styles.shareFeedback}>{shareFeedback}</span>}
           </div>
           <div className={styles.detailScroll}>
             <article
@@ -848,44 +946,42 @@ function BookingPreviewScreen() {
                 touchRef.current = null;
               }}
             >
+              {/* Achado da fundadora: "não quero uma fotografia dentro
+                  de um card... a fotografia deve fazer parte da
+                  própria arquitetura visual da página" — full-bleed,
+                  0 margem/radius (ver .photoArea), sem ícones soltos
+                  por cima (movidos pro header acima). Só os pontos de
+                  posição continuam aqui, de propósito. */}
               <div className={styles.photoArea}>
                 {hasRealPhoto ? (
                   <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                    <Image alt="" src={artistPhoto ?? PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 1024px) 100vw, 46vw" className={styles.photo} priority />
+                    <Image alt="" src={artistPhoto ?? PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 1024px) 100vw, 50vw" className={styles.photo} priority />
                   </button>
                 ) : (
                   <BrandPlaceholderTile professionKey={artist.profession_key} />
                 )}
 
-                <button type="button" className={styles.detailClose} onClick={() => setDetailOpen(false)} aria-label="Fechar perfil">
-                  ×
-                </button>
-                {/* Achado da fundadora (redesign do perfil expandido):
-                    "remova o texto 'X de Y · Nome' do topo — não
-                    precisamos informar constantemente a posição
-                    dentro dos resultados". Navegação entre artistas
-                    continua existindo (swipe/setas do teclado), só
-                    não precisa de rótulo numérico — os pontos de
-                    paginação embaixo já indicam posição. */}
-                <div className={styles.detailTopRightActions}>
-                  <button type="button" className={styles.iconButton} onClick={shareArtist} aria-label="Compartilhar perfil">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 16V4M7 8l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+                {/* Achado da fundadora: "no desktop, disponibilizar
+                    setas e navegação pelo teclado" — o teclado
+                    (ArrowLeft/ArrowRight) já existia; faltavam as
+                    setas VISÍVEIS pra quem usa mouse. Só aparecem a
+                    partir de 1024px (ver .artistNav) — no mobile a
+                    navegação é por swipe, setas ali seriam redundantes
+                    sobre uma foto full-bleed. */}
+                {visibleResults.length > 1 && index > 0 && (
+                  <button type="button" className={styles.artistNav} onClick={() => move(-1)} aria-label="Artista anterior">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
-                  <button
-                    type="button"
-                    className={`${styles.iconButton} ${favorites.ids.has(artist.id) ? styles.iconButtonActive : ''}`}
-                    onClick={() => favorites.toggle(artist.id)}
-                    aria-pressed={favorites.ids.has(artist.id)}
-                    aria-label={favorites.ids.has(artist.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
-                  >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill={favorites.ids.has(artist.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
-                      <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+                )}
+                {visibleResults.length > 1 && index < visibleResults.length - 1 && (
+                  <button type="button" className={`${styles.artistNav} ${styles.artistNavRight}`} onClick={() => move(1)} aria-label="Próximo artista">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
-                </div>
-                {shareFeedback && <span className={styles.shareFeedback}>{shareFeedback}</span>}
+                )}
 
                 {visibleResults.length > 1 && (
                   <div className={styles.dotPagination} role="tablist" aria-label="Perfis">
@@ -904,6 +1000,10 @@ function BookingPreviewScreen() {
                   {artist.rating != null && (
                     <p className={styles.bodyRating}>
                       <StarIcon className={styles.bodyRatingStar} /> {artist.rating.toFixed(1)}
+                      {/* Achado da fundadora: "avaliações reais" —
+                          mostra também a contagem (dado real da
+                          tabela), não só a nota, quando existir. */}
+                      {artist.review_count != null && <span className={styles.bodyRatingCount}> ({artist.review_count})</span>}
                     </p>
                   )}
                 </div>
@@ -922,7 +1022,21 @@ function BookingPreviewScreen() {
                     {artist.city}
                   </p>
                 )}
-                <p className={styles.bodyBio}>{artist.bio}</p>
+                {/* Achado da fundadora: "prévia da biografia... opção
+                    'Ler biografia completa', expandindo o texto na
+                    própria tela" — nunca uma página separada. O botão
+                    só aparece quando bioOverflows (medido em runtime)
+                    é true — com as bios fictícias de hoje (1 frase),
+                    nunca transborda 3 linhas, então ele corretamente
+                    não aparece. */}
+                <p ref={bioRef} className={bioExpanded ? styles.bodyBio : `${styles.bodyBio} ${styles.bodyBioClamped}`}>
+                  {artist.bio}
+                </p>
+                {bioOverflows && !bioExpanded && (
+                  <button type="button" className={styles.bioExpandButton} onClick={() => setBioExpanded(true)}>
+                    Ler biografia completa
+                  </button>
+                )}
                 {/* Seções com dado real — nunca uma seção vazia
                     fingindo existir (achado da fundadora: "não exiba
                     seções vazias ou funcionalidades indisponíveis").
@@ -945,31 +1059,84 @@ function BookingPreviewScreen() {
                     artista — mesmo em simulação (achado da fundadora,
                     30/11/2026): se a pessoa pudesse sair direto pro
                     Instagram, ela pularia a Doopla, que é quem
-                    representa o artista no contato. */}
-                <div className={styles.channelsPreview}>
-                  <span className={styles.channelChip}>📷 Instagram</span>
-                  <span className={styles.channelChip}>🔗 portfólio</span>
-                  <span className={styles.channelChip}>✉️ e-mail</span>
+                    representa o artista no contato. Ícones (não
+                    emoji) — achado: "não utilizar emojis como ícones
+                    de interface". */}
+                <div className={styles.channelsRow}>
+                  <span className={styles.channelItem}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none" />
+                    </svg>
+                    Instagram
+                  </span>
+                  <span className={styles.channelItem}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M10 13a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.4 1.4" />
+                      <path d="M14 11a4 4 0 0 0-5.66 0L5.5 13.83a4 4 0 0 0 5.66 5.66l1.4-1.4" />
+                    </svg>
+                    portfólio
+                  </span>
+                  <span className={styles.channelItem}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="M3 7l9 6 9-6" />
+                    </svg>
+                    e-mail
+                  </span>
                 </div>
+                {/* "Adicionar à comparação" — mesmo padrão já aprovado
+                    (ADR 0014 §6, reusado da lista de salvos): visível,
+                    mas desativado até compare-public-profiles estar de
+                    fato ligada a este catálogo fictício. Nunca
+                    escondido, nunca fingindo funcionar. */}
+                <div className={styles.compareButton}>
+                  <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
+                    Adicionar à comparação
+                  </button>
+                </div>
+                {/* IA contextual discreta — só aparece com uma
+                    interação real (perfil aberto), nunca solta na
+                    tela (achado: "a identidade da inteligência
+                    artificial deve aparecer de forma discreta e
+                    contextual"). Ver cálculo de aiNote: explica
+                    relevância real quando vem de busca, nunca um
+                    percentual ou justificativa inventada. */}
+                {aiNote && (
+                  <div className={styles.aiNote}>
+                    <span className={styles.aiNoteEyes} aria-hidden="true">
+                      <span className={styles.aiNoteEye}>
+                        <span className={styles.aiNoteEyePupil} />
+                      </span>
+                      <span className={styles.aiNoteEye}>
+                        <span className={styles.aiNoteEyePupil} />
+                      </span>
+                    </span>
+                    <p className={styles.aiNoteText}>{aiNote}</p>
+                  </div>
+                )}
                 {consultSummary && <p role="status">{consultSummary}</p>}
                 <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
+                {/* Achado da fundadora: "remover o botão gigante
+                    centralizado no rodapé de toda a página" — o CTA
+                    deixa de ser um rodapé full-width por cima das
+                    duas colunas e passa a viver DENTRO da coluna de
+                    informação (ver .detailCta: position:fixed no
+                    mobile funciona do mesmo jeito mesmo estando
+                    aninhado aqui, porque fixed ignora o pai; sticky-ao-
+                    fundo-da-coluna só no desktop). */}
+                <div className={styles.detailCta}>
+                  <button type="button" className={styles.detailCtaButton} onClick={simulateConsult} disabled={Boolean(consultSummary)}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M3 10h18M8 3v4M16 3v4" />
+                    </svg>
+                    Solicitar proposta
+                  </button>
+                </div>
               </div>
             </article>
-          </div>
-          {/* Achado da fundadora (redesign do perfil expandido): "pode
-              permanecer fixo, mas nunca deve sobrepor ou cortar o
-              conteúdo" — irmão da área de scroll (não um filho dela),
-              então nunca sobrepõe: o próprio flex column do
-              .detailOverlay reserva o espaço dele, e .body já tem
-              padding-bottom reservado pra essa altura. */}
-          <div className={styles.detailCta}>
-            <button type="button" className={styles.detailCtaButton} onClick={simulateConsult} disabled={Boolean(consultSummary)}>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="5" width="18" height="16" rx="2" />
-                <path d="M3 10h18M8 3v4M16 3v4" />
-              </svg>
-              Solicitar orçamento
-            </button>
           </div>
         </div>
       )}
