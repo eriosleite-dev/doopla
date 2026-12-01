@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,23 +20,83 @@ const PHOTO_SRC: Record<string, string> = {
   live: '/encontrar/live.jpg',
 };
 
+// Achado da fundadora (01/12/2026, spec de evolução do /encontrar):
+// "não utilize imagens genéricas de festivais, multidões ou bancos de
+// imagem como substituição à fotografia principal do artista real" —
+// as 2 fotos de demonstração (club.jpg/live.jpg) são exatamente isso.
+// Desligado até existir fotografia real de artista pra usar aqui; até
+// lá, todo perfil mostra o tile de marca por profissão.
+const SHOW_DEMO_STOCK_PHOTOS = false;
+
+// Achado da fundadora: "é até 4 profissionais por enquanto" — teto de
+// densidade da referência visual (grade 2x2). O catálogo fictício
+// (migration 0133) continua com 5 linhas no banco; só a exibição é
+// limitada a 4 por enquanto, sem apagar dado nenhum.
+const MAX_VISIBLE_PROFILES = 4;
+
+const PROFESSION_LABELS: Record<string, string> = {
+  dj: 'DJ',
+  fotografo: 'Fotógrafo(a)',
+  maquiador: 'Maquiador(a)',
+  musico: 'Músico(a)',
+};
+
+type SortBy = 'relevant' | 'topRated';
 type SlideAnim = '' | 'outLeft' | 'outRight' | 'inLeft' | 'inRight';
-type ResultFilter = 'all' | 'verified' | 'topRated' | 'withPhoto';
 
-const RESULT_FILTERS: { key: ResultFilter; label: string }[] = [
-  { key: 'all', label: 'Todos' },
-  { key: 'verified', label: 'Verificados' },
-  { key: 'topRated', label: 'Mais bem avaliados' },
-  { key: 'withPhoto', label: 'Com foto' },
-];
+const FAVORITES_STORAGE_KEY = 'doopla_encontrar_favoritos_demo';
 
-function VerifiedBadge({ className }: { className: string }) {
+// Achado da fundadora ("adicione um ícone discreto de favorito"): o
+// `public.favorites` real (migration 0029) referencia profile_id de
+// usuário de verdade — não dá pra apontar pra uma linha fictícia de
+// booking_preview_profiles sem confundir as duas coisas. Até esta
+// prévia usar artistas reais, o favorito aqui é só local (localStorage,
+// por navegador), nunca persistido numa conta — ver resposta sobre a
+// Fase 2 (favoritos de verdade, reaproveitando a tabela que já existe).
+function useDemoFavorites() {
+  const [ids, setIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+        if (raw) setIds(new Set(JSON.parse(raw)));
+      } catch {
+        // localStorage indisponível (ex.: aba privada) — segue sem favoritos.
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  function toggle(id: string) {
+    setIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      try {
+        window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify([...next]));
+      } catch {
+        // idem — segue só na memória da sessão.
+      }
+      return next;
+    });
+  }
+  return { ids, toggle };
+}
+
+function VerifiedBadge({ className, size = 12 }: { className: string; size?: number }) {
   return (
     <span className={className} title="Perfil verificado" aria-label="Perfil verificado">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 13l4.5 4.5L19 7" />
       </svg>
     </span>
+  );
+}
+
+function StarIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true">
+      <path d="M10 1.5l2.47 5.4 5.93.6-4.46 3.98 1.27 5.82L10 14.9l-5.21 2.4 1.27-5.82L1.6 7.5l5.93-.6L10 1.5Z" />
+    </svg>
   );
 }
 
@@ -75,8 +135,16 @@ function BookingPreviewScreen() {
   const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
-  const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
-  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+  // Achado da fundadora: "separe tecnicamente filtros de ordenação" —
+  // dois estados distintos, nunca um "filtro" genérico misturando os
+  // dois.
+  const [sortBy, setSortBy] = useState<SortBy>('relevant');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [cityFilter, setCityFilter] = useState('');
+  const [styleFilter, setStyleFilter] = useState('');
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const favorites = useDemoFavorites();
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const slideTimer = useRef<number | null>(null);
   const shareFeedbackTimer = useRef<number | null>(null);
@@ -177,18 +245,17 @@ function BookingPreviewScreen() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [detailOpen]);
 
-  // Achado da fundadora ("filtros não é pra aparecer todos, é um
-  // ícone — faça como os apps grandes fazem"): vira um menu que abre
-  // sob demanda, fecha com Esc ou clique fora, igual qualquer
-  // dropdown de filtro.
+  // Achado da fundadora ("não quero todos os filtros expostos, é um
+  // ícone — bottom sheet no mobile, painel no desktop"): abre sob
+  // demanda, fecha com Esc (clique fora fecha via o próprio scrim).
   useEffect(() => {
-    if (!filterMenuOpen) return;
+    if (!filterSheetOpen) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setFilterMenuOpen(false);
+      if (event.key === 'Escape') setFilterSheetOpen(false);
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [filterMenuOpen]);
+  }, [filterSheetOpen]);
 
   function runSearch(text: string) {
     const trimmed = text.trim();
@@ -206,17 +273,25 @@ function BookingPreviewScreen() {
   // misturados.
   const displayResults = searched ? results : exampleResults;
 
-  // Achado da fundadora: filtros em cima da grade ("apenas
-  // verificados", "mais bem avaliados" etc.) — nunca mudam o que a
-  // busca encontrou, só como esses resultados aparecem ordenados/
-  // filtrados. "Mais bem avaliados" ordena (não esconde ninguém sem
-  // nota); os outros dois filtram de verdade.
-  const visibleResults =
-    resultFilter === 'all'
-      ? displayResults
-      : resultFilter === 'topRated'
-        ? [...displayResults].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-        : displayResults.filter((p) => (resultFilter === 'verified' ? p.verified : p.photo_kind !== 'placeholder'));
+  // Cidades e estilos pro filtro vêm do próprio catálogo devolvido
+  // (nunca uma lista inventada à parte) — acompanha automaticamente o
+  // que existir em booking_preview_profiles.
+  const availableCities = useMemo(() => [...new Set(displayResults.map((p) => p.city).filter((c): c is string => Boolean(c)))].sort(), [displayResults]);
+  const availableStyles = useMemo(
+    () => [...new Set(displayResults.filter((p) => !categoryFilter || p.profession_key === categoryFilter).flatMap((p) => p.style_tags))].sort(),
+    [displayResults, categoryFilter],
+  );
+
+  const visibleResults = displayResults
+    .filter((p) => !verifiedOnly || p.verified)
+    .filter((p) => !categoryFilter || p.profession_key === categoryFilter)
+    .filter((p) => !cityFilter || p.city === cityFilter)
+    .filter((p) => !styleFilter || p.style_tags.includes(styleFilter))
+    .slice()
+    .sort((a, b) => (sortBy === 'topRated' ? (b.rating ?? 0) - (a.rating ?? 0) : 0))
+    .slice(0, MAX_VISIBLE_PROFILES);
+
+  const activeFilterCount = [verifiedOnly, categoryFilter, cityFilter, styleFilter, sortBy !== 'relevant'].filter(Boolean).length;
 
   function openDetail(i: number) {
     setIndex(i);
@@ -266,7 +341,7 @@ function BookingPreviewScreen() {
   const artist = visibleResults[index];
   const eventDate = brief ? parseEventDate(brief) : null;
   const location = brief ? parseLocation(brief) : null;
-  const hasRealPhoto = artist && artist.photo_kind !== 'placeholder';
+  const hasRealPhoto = SHOW_DEMO_STOCK_PHOTOS && artist && artist.photo_kind !== 'placeholder';
 
   function simulateConsult() {
     if (!artist) return;
@@ -303,13 +378,18 @@ function BookingPreviewScreen() {
     }
   }
 
+  // Achado da fundadora: "remova completamente a frase 'a Doopla
+  // representa você...'" — essa linha falava com artistas, não com
+  // quem está descobrindo/contratando.
   const statusText = loading
     ? 'Buscando...'
     : searched
       ? results.length > 0
-        ? `A Doopla encontrou ${results.length > 1 ? `${results.length} perfis` : 'alguém'} pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou. Quanto mais detalhes você der, melhor a Doopla refina a busca.`
-        : `Não encontramos ninguém pra esse pedido${eventDate ? ` em ${formatEventDate(eventDate)}` : ''} ainda. Tenta DJ, fotógrafo, maquiador ou banda.`
-      : 'A Doopla representa você: atende, prospecta, negocia e acompanha cada booking.';
+        ? `A Doopla encontrou ${results.length > 1 ? `${results.length} perfis` : 'alguém'} pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou.`
+        : null
+      : null;
+
+  const noResults = !loading && visibleResults.length === 0;
 
   return (
     <main className={styles.screen}>
@@ -329,7 +409,7 @@ function BookingPreviewScreen() {
       </div>
 
       <div className={styles.layout}>
-        <p className={styles.statusCaption}>{statusText}</p>
+        {statusText && <p className={styles.statusCaption}>{statusText}</p>}
 
         <form
           className={styles.searchPill}
@@ -338,6 +418,10 @@ function BookingPreviewScreen() {
             runSearch(input);
           }}
         >
+          <svg className={styles.searchPillIcon} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+          </svg>
           <input
             id="brief"
             type="text"
@@ -349,172 +433,316 @@ function BookingPreviewScreen() {
             onBlur={() => setFocused(false)}
             onChange={(event) => setInput(event.target.value)}
           />
-          <button type="submit" aria-label="Buscar" disabled={!input.trim()}>
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+        </form>
+
+        {/* Achado da fundadora: "Explore talentos" à esquerda, ícone de
+            filtros (sliders horizontais) à direita — nunca os chips
+            todos expostos como antes. */}
+        <div className={styles.exploreBar}>
+          <span className={styles.exploreLabel}>Explore talentos</span>
+          <button
+            type="button"
+            className={styles.filterToggle}
+            aria-label="Filtrar e ordenar resultados"
+            aria-expanded={filterSheetOpen}
+            onClick={() => setFilterSheetOpen(true)}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <circle cx="9" cy="7" r="2" fill="#fbf9f2" stroke="currentColor" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="16" cy="17" r="2" fill="#fbf9f2" stroke="currentColor" />
+            </svg>
+            {activeFilterCount > 0 && <span className={styles.filterDot} aria-hidden="true" />}
+          </button>
+        </div>
+
+        {noResults ? (
+          <div className={styles.emptyState}>
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4.3-4.3" />
             </svg>
-          </button>
-        </form>
-
-        {/* Achado da fundadora ("filtros não é pra aparecer todos, é um
-            ícone — faça como os apps grandes fazem"): ícone só, abre as
-            opções sob demanda, nunca ocupa espaço sozinho na tela. */}
-        <div className={styles.filterBar}>
-          <button
-            type="button"
-            className={`${styles.filterToggle} ${resultFilter !== 'all' ? styles.filterToggleActive : ''}`}
-            aria-label="Filtrar resultados"
-            aria-expanded={filterMenuOpen}
-            onClick={() => setFilterMenuOpen((open) => !open)}
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none" />
-              <line x1="4" y1="17" x2="20" y2="17" />
-              <circle cx="16" cy="17" r="2.2" fill="currentColor" stroke="none" />
-            </svg>
-          </button>
-          {filterMenuOpen && (
-            <div className={styles.filterMenu} role="menu">
-              {RESULT_FILTERS.map((f) => (
-                <button
-                  type="button"
-                  key={f.key}
-                  role="menuitemradio"
-                  aria-checked={resultFilter === f.key}
-                  className={`${styles.filterMenuItem} ${resultFilter === f.key ? styles.filterMenuItemActive : ''}`}
-                  onClick={() => {
-                    setResultFilter(f.key);
-                    setIndex(0);
-                    setFilterMenuOpen(false);
-                  }}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className={styles.resultsGrid}>
-          {visibleResults.map((profile, i) => (
-            <button type="button" key={profile.id} className={styles.gridCard} onClick={() => openDetail(i)}>
-              <div className={styles.gridPhoto}>
-                {profile.photo_kind !== 'placeholder' ? (
-                  <Image alt="" src={PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 880px) 46vw, 220px" className={styles.photo} />
-                ) : (
-                  <BrandPlaceholderTile professionKey={profile.profession_key} />
-                )}
-                {profile.verified && <VerifiedBadge className={styles.gridVerified} />}
-              </div>
-              <p className={styles.gridName}>{profile.name}</p>
-              <p className={styles.gridMeta}>
-                {profile.genre_label}
-                {profile.rating != null && <span className={styles.gridRating}> · ★ {profile.rating.toFixed(1)}</span>}
-              </p>
+            <p className={styles.emptyStateTitle}>Nenhum resultado encontrado</p>
+            <p className={styles.emptyStateText}>Tenta ajustar os filtros ou explorar outras categorias.</p>
+            <button
+              type="button"
+              className={styles.emptyStateButton}
+              onClick={() => {
+                setVerifiedOnly(false);
+                setCategoryFilter('');
+                setCityFilter('');
+                setStyleFilter('');
+                setSortBy('relevant');
+              }}
+            >
+              Limpar filtros
             </button>
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className={styles.resultsGrid}>
+            {visibleResults.map((profile, i) => {
+              const profileHasPhoto = SHOW_DEMO_STOCK_PHOTOS && profile.photo_kind !== 'placeholder';
+              return (
+                <button type="button" key={profile.id} className={styles.gridCard} onClick={() => openDetail(i)}>
+                  <div className={styles.gridPhoto}>
+                    {profileHasPhoto ? (
+                      <Image alt="" src={PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 880px) 46vw, 220px" className={styles.photo} />
+                    ) : (
+                      <BrandPlaceholderTile professionKey={profile.profession_key} />
+                    )}
+                    <div className={styles.gridOverlay}>
+                      <div className={styles.gridTopRow}>
+                        <p className={styles.gridName}>
+                          {profile.name}
+                          {profile.verified && <VerifiedBadge className={styles.gridVerified} size={11} />}
+                        </p>
+                        {profile.rating != null && (
+                          <p className={styles.gridRating}>
+                            <StarIcon /> {profile.rating.toFixed(1)}
+                          </p>
+                        )}
+                      </div>
+                      <p className={styles.gridMeta}>
+                        {PROFESSION_LABELS[profile.profession_key] ?? profile.profession_key}
+                        {profile.style_tags[0] && ` · ${profile.style_tags[0]}`}
+                      </p>
+                      {profile.city && <p className={styles.gridCity}>{profile.city}</p>}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <MascotEyes />
       </div>
 
-      {detailOpen && artist && (
-        <div className={styles.detailOverlay} onClick={(event) => event.target === event.currentTarget && setDetailOpen(false)}>
-          <button type="button" className={styles.detailClose} onClick={() => setDetailOpen(false)} aria-label="Fechar perfil">
-            ×
-          </button>
-          <article
-            className={[styles.card, slideAnim && styles[slideAnim]].filter(Boolean).join(' ')}
-            aria-live="polite"
-            onTouchStart={(event) => {
-              const touch = event.touches[0];
-              touchRef.current = { x: touch.clientX, y: touch.clientY };
-            }}
-            onTouchEnd={(event) => {
-              if (!touchRef.current) return;
-              const touch = event.changedTouches[0];
-              const dx = touch.clientX - touchRef.current.x;
-              const dy = touch.clientY - touchRef.current.y;
-              if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
-              touchRef.current = null;
-            }}
-          >
-            <div className={styles.photoArea}>
-              {hasRealPhoto ? (
-                <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                  <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 480px" className={styles.photo} priority />
-                </button>
-              ) : (
-                <BrandPlaceholderTile professionKey={artist.profession_key} />
+      {filterSheetOpen && (
+        <div className={styles.sheetOverlay} onClick={(event) => event.target === event.currentTarget && setFilterSheetOpen(false)}>
+          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Filtrar e ordenar">
+            <div className={styles.sheetHandle} aria-hidden="true" />
+            <div className={styles.sheetHeader}>
+              <h2 className={styles.sheetTitle}>Filtrar e ordenar</h2>
+              <button
+                type="button"
+                className={styles.sheetClearLink}
+                onClick={() => {
+                  setVerifiedOnly(false);
+                  setCategoryFilter('');
+                  setCityFilter('');
+                  setStyleFilter('');
+                  setSortBy('relevant');
+                }}
+              >
+                Limpar
+              </button>
+            </div>
+
+            <div className={styles.sheetBody}>
+              <label className={styles.sheetField}>
+                <span className={styles.sheetFieldLabel}>Categoria profissional</span>
+                <select
+                  className={styles.sheetSelect}
+                  value={categoryFilter}
+                  onChange={(event) => {
+                    setCategoryFilter(event.target.value);
+                    setStyleFilter('');
+                  }}
+                >
+                  <option value="">Qualquer categoria</option>
+                  {Object.entries(PROFESSION_LABELS).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className={styles.sheetField}>
+                <span className={styles.sheetFieldLabel}>Localização</span>
+                <select className={styles.sheetSelect} value={cityFilter} onChange={(event) => setCityFilter(event.target.value)}>
+                  <option value="">Qualquer cidade</option>
+                  {availableCities.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {/* Achado da fundadora: data do trabalho, disponibilidade e
+                  faixa de orçamento também foram pedidos aqui — ainda
+                  sem dado real pra filtrar de verdade (agenda/preço não
+                  existem neste catálogo fictício). Mostrados desativados
+                  em vez de fingir que funcionam (ver resposta, Fase 2). */}
+              <div className={styles.sheetField}>
+                <span className={styles.sheetFieldLabel}>Data do trabalho</span>
+                <div className={styles.sheetSelectDisabled}>Em breve</div>
+              </div>
+              <div className={styles.sheetField}>
+                <span className={styles.sheetFieldLabel}>Faixa de orçamento</span>
+                <div className={styles.sheetSelectDisabled}>Em breve</div>
+              </div>
+
+              {availableStyles.length > 0 && (
+                <div className={styles.sheetField}>
+                  <span className={styles.sheetFieldLabel}>Estilos e especialidades</span>
+                  <div className={styles.sheetChips}>
+                    {availableStyles.map((style) => (
+                      <button
+                        type="button"
+                        key={style}
+                        className={`${styles.sheetChip} ${styleFilter === style ? styles.sheetChipActive : ''}`}
+                        onClick={() => setStyleFilter((current) => (current === style ? '' : style))}
+                      >
+                        {style}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
-              {visibleResults.length > 1 && (
-                <>
-                  <button type="button" className={styles.carouselArrow} onClick={() => move(-1)} disabled={index === 0} aria-label="Perfil anterior">
-                    ‹
+
+              <label className={styles.sheetToggleRow}>
+                <span className={styles.sheetFieldLabel}>Apenas perfis verificados</span>
+                <input type="checkbox" className={styles.sheetToggle} checked={verifiedOnly} onChange={(event) => setVerifiedOnly(event.target.checked)} />
+              </label>
+
+              <label className={styles.sheetField}>
+                <span className={styles.sheetFieldLabel}>Ordenar por</span>
+                <select className={styles.sheetSelect} value={sortBy} onChange={(event) => setSortBy(event.target.value as SortBy)}>
+                  <option value="relevant">Mais relevantes</option>
+                  <option value="topRated">Melhores avaliados</option>
+                </select>
+              </label>
+            </div>
+
+            <div className={styles.sheetFooter}>
+              <button type="button" className={styles.sheetApplyButton} onClick={() => setFilterSheetOpen(false)}>
+                Ver {visibleResults.length} {visibleResults.length === 1 ? 'resultado' : 'resultados'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {detailOpen && artist && (
+        <div className={styles.detailOverlay}>
+          <div className={styles.detailScroll}>
+            <article
+              className={[styles.card, slideAnim && styles[slideAnim]].filter(Boolean).join(' ')}
+              aria-live="polite"
+              onTouchStart={(event) => {
+                const touch = event.touches[0];
+                touchRef.current = { x: touch.clientX, y: touch.clientY };
+              }}
+              onTouchEnd={(event) => {
+                if (!touchRef.current) return;
+                const touch = event.changedTouches[0];
+                const dx = touch.clientX - touchRef.current.x;
+                const dy = touch.clientY - touchRef.current.y;
+                if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+                touchRef.current = null;
+              }}
+            >
+              <div className={styles.photoArea}>
+                {hasRealPhoto ? (
+                  <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
+                    <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 480px" className={styles.photo} priority />
+                  </button>
+                ) : (
+                  <BrandPlaceholderTile professionKey={artist.profession_key} />
+                )}
+
+                <button type="button" className={styles.detailClose} onClick={() => setDetailOpen(false)} aria-label="Fechar perfil">
+                  ×
+                </button>
+                <span className={styles.detailPositionChip}>
+                  {index + 1} de {visibleResults.length} · {artist.name}
+                </span>
+                <div className={styles.detailTopRightActions}>
+                  <button type="button" className={styles.iconButton} onClick={shareArtist} aria-label="Compartilhar perfil">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 16V4M7 8l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+                    </svg>
                   </button>
                   <button
                     type="button"
-                    className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
-                    onClick={() => move(1)}
-                    disabled={index + 1 === visibleResults.length}
-                    aria-label="Próximo perfil"
+                    className={`${styles.iconButton} ${favorites.ids.has(artist.id) ? styles.iconButtonActive : ''}`}
+                    onClick={() => favorites.toggle(artist.id)}
+                    aria-pressed={favorites.ids.has(artist.id)}
+                    aria-label={favorites.ids.has(artist.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
                   >
-                    ›
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill={favorites.ids.has(artist.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+                      <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+                    </svg>
                   </button>
-                </>
-              )}
-              {artist.verified && <VerifiedBadge className={styles.verifiedBadge} />}
-              <button type="button" className={styles.shareButton} onClick={shareArtist} aria-label="Compartilhar perfil">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 16V4M7 8l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
-                </svg>
-              </button>
-              {shareFeedback && <span className={styles.shareFeedback}>{shareFeedback}</span>}
-              {/* Achado da fundadora: "deixe mais parecido com o do
-                  Bumble" — nome/profissão/nota direto em cima da foto
-                  (degradê), não mais numa seção separada abaixo. */}
-              <div className={styles.photoOverlay}>
-                <p className={styles.overlayLabel}>
-                  {index + 1} de {visibleResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
-                </p>
-                <h2 className={styles.overlayName}>{artist.name}</h2>
-                <p className={styles.overlayGenre}>
-                  {artist.genre_label}
+                </div>
+                {shareFeedback && <span className={styles.shareFeedback}>{shareFeedback}</span>}
+
+                {visibleResults.length > 1 && (
+                  <div className={styles.dotPagination} role="tablist" aria-label="Perfis">
+                    {visibleResults.map((p, i) => (
+                      <span key={p.id} className={`${styles.dot} ${i === index ? styles.dotActive : ''}`} aria-hidden="true" />
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className={styles.body}>
+                <div className={styles.bodyTopRow}>
+                  <h2 className={styles.bodyName}>
+                    {artist.name}
+                    {artist.verified && <VerifiedBadge className={styles.bodyVerified} size={14} />}
+                  </h2>
                   {artist.rating != null && (
-                    <span className={styles.overlayRating}>
-                      {' '}
-                      · ★ {artist.rating.toFixed(1)}
-                      {artist.review_count != null && ` · ${artist.review_count}`}
-                    </span>
+                    <p className={styles.bodyRating}>
+                      <StarIcon className={styles.bodyRatingStar} /> {artist.rating.toFixed(1)}
+                    </p>
                   )}
+                </div>
+                <p className={styles.bodyMeta}>
+                  {PROFESSION_LABELS[artist.profession_key] ?? artist.profession_key}
+                  {artist.style_tags[0] && ` · ${artist.style_tags[0]}`}
+                  {artist.city && ` · ${artist.city}`}
                 </p>
+                <p className={styles.bodyBio}>{artist.bio}</p>
+                {artist.style_tags.length > 0 && (
+                  <div className={styles.channelsPreview}>
+                    {artist.style_tags.map((tag) => (
+                      <span key={tag} className={styles.styleChip}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {/* Nunca um link de verdade pro Instagram/site/e-mail do
+                    artista — mesmo em simulação (achado da fundadora,
+                    30/11/2026): se a pessoa pudesse sair direto pro
+                    Instagram, ela pularia a Doopla, que é quem
+                    representa o artista no contato. */}
+                <div className={styles.channelsPreview}>
+                  <span className={styles.channelChip}>📷 Instagram</span>
+                  <span className={styles.channelChip}>🔗 portfólio</span>
+                  <span className={styles.channelChip}>✉️ e-mail</span>
+                </div>
+                {consultSummary && <p role="status">{consultSummary}</p>}
+                <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
               </div>
-            </div>
-            <div className={styles.body}>
-              <p>{artist.bio}</p>
-              {/* Nunca um link de verdade pro Instagram/site/e-mail do
-                  artista — mesmo em simulação (achado da fundadora,
-                  30/11/2026): se a pessoa pudesse sair direto pro
-                  Instagram, ela pularia a Doopla, que é quem
-                  representa o artista no contato. Só emblemas
-                  informativos; o único botão de ação continua
-                  "Entre em contato". */}
-              <div className={styles.channelsPreview}>
-                <span className={styles.channelChip}>📷 Instagram</span>
-                <span className={styles.channelChip}>🔗 portfólio</span>
-                <span className={styles.channelChip}>✉️ e-mail</span>
-              </div>
-              <div className={styles.actions}>
-                <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
-                  Entre em contato
-                </button>
-              </div>
-              {consultSummary && <p role="status">{consultSummary}</p>}
-              <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
-            </div>
-          </article>
+            </article>
+          </div>
+          {/* Achado da fundadora: "mantenha o botão principal
+              'Solicitar orçamento' facilmente acessível, preferencialmente
+              fixo na parte inferior" — fixo fora da área rolável. */}
+          <div className={styles.detailCta}>
+            <button type="button" className={styles.detailCtaButton} onClick={simulateConsult} disabled={Boolean(consultSummary)}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M3 10h18M8 3v4M16 3v4" />
+              </svg>
+              Solicitar orçamento
+            </button>
+          </div>
         </div>
       )}
 
