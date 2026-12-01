@@ -544,9 +544,9 @@ function BookingPreviewScreen() {
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="4" y1="7" x2="20" y2="7" />
-              <circle cx="9" cy="7" r="2" fill="#7a1a13" stroke="currentColor" />
+              <circle cx="9" cy="7" r="2" fill="#fbf9f2" stroke="currentColor" />
               <line x1="4" y1="17" x2="20" y2="17" />
-              <circle cx="16" cy="17" r="2" fill="#7a1a13" stroke="currentColor" />
+              <circle cx="16" cy="17" r="2" fill="#fbf9f2" stroke="currentColor" />
             </svg>
             {activeFilterCount > 0 && <span className={styles.filterDot} aria-hidden="true" />}
           </button>
@@ -816,6 +816,14 @@ function BookingPreviewScreen() {
 
       {detailOpen && artist && (
         <div className={styles.detailOverlay}>
+          {/* Achado da fundadora (revisão de responsividade): "manter
+              o logo da Doopla visível no header, inclusive na página
+              individual do artista" — sem faixa vermelha (removida em
+              toda a página), só o logo centralizado, mesmo alinhamento
+              lateral do header principal. */}
+          <div className={styles.detailHeader}>
+            <EyeLogo className={styles.brand} />
+          </div>
           <div className={styles.detailScroll}>
             <article
               className={[styles.card, slideAnim && styles[slideAnim]].filter(Boolean).join(' ')}
