@@ -1,68 +1,86 @@
-/* Redesenho (achado da fundadora, 01/12/2026, revisando pelo celular):
-   texto explicando + barra de busca sempre visíveis no topo, embaixo
-   uma grade de mini cards (nunca um card único de cara) — cada mini
-   card abre o perfil completo "como um modal que cresce" por cima da
-   tela. Logo centralizado no topo, botão de voltar pra Home à
-   esquerda — layout de app (Bumble/Tinder), não duas colunas de site. */
-.screen { min-height:100vh; background:#e2291c; color:#121110; padding:28px 16px 56px; font-family:Inter,Arial,sans-serif }
-.layout { display:flex; flex-direction:column; align-items:center; gap:16px; max-width:480px; margin:0 auto; width:100% }
-@media (min-width:880px){
-  .screen { padding:48px 28px 80px }
-  .layout { max-width:640px }
-}
+/* Redesenho (achado da fundadora, 01/12/2026, revisando pelo celular,
+   várias rodadas): app estilo Bumble/Tinder — texto + barra de busca
+   sempre visíveis, filtro como ícone (não uma fileira de pílulas),
+   grade de mini cards, cada um abre o perfil completo como um modal.
+   Cor vermelha da marca só na faixa do logo — o resto da tela é claro
+   (fundo #fbf9f2), pra caixa de busca branca não "flutuar" estranha
+   num fundo vermelho. */
+.screen { min-height:100vh; background:#fbf9f2; color:#121110; font-family:Inter,Arial,sans-serif }
 
-/* Topo — achado da fundadora: "como no Bumble/Tinder, o logo vai
-   centralizado". Três colunas (grid) garantem o logo sempre no centro
-   de verdade; botão de voltar pra Home à esquerda, 3ª coluna vazia só
-   pra manter o logo centralizado de verdade (mesmo peso dos 2 lados). */
-.topBar { width:100%; display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px }
+/* Faixa do logo — único lugar com o vermelho da marca agora (achado
+   da fundadora: "quero a cor vermelha só na parte que aparece o
+   logo"). De ponta a ponta na tela; o conteúdo (voltar/logo/vazio)
+   segue o mesmo teto de largura do resto da página. */
+.topBarWrap { width:100%; background:#e2291c; padding:20px 16px }
+.topBar { width:100%; max-width:480px; margin:0 auto; display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px }
+@media (min-width:880px){
+  .topBar { max-width:640px }
+}
 .backButton {
-  width:40px; height:40px; border-radius:50%; border:0; background:rgba(18,17,16,.08); color:#121110;
+  width:40px; height:40px; border-radius:50%; border:0; background:rgba(18,17,16,.1); color:#121110;
   display:flex; align-items:center; justify-content:center; cursor:pointer;
 }
-.brand { display:inline-flex; justify-self:center; align-items:center; font:700 20px 'Familjen Grotesk',sans-serif; letter-spacing:-1px; color:#121110 }
+/* Achado da fundadora: "o logo doopla aumente um pouco". */
+.brand { display:inline-flex; justify-self:center; align-items:center; font:700 26px 'Familjen Grotesk',sans-serif; letter-spacing:-1px; color:#121110 }
 .brand :global(.dot) {
   width:.62em; height:.62em; border-radius:50%; background:#121110;
   display:inline-flex; align-items:center; justify-content:center; margin:0 .03em; position:relative; top:-.03em;
 }
 .brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#fbf9f2 }
 
+.layout { display:flex; flex-direction:column; align-items:center; gap:14px; max-width:480px; margin:0 auto; width:100%; padding:20px 16px 48px }
+@media (min-width:880px){
+  .layout { max-width:640px; padding:28px 28px 64px }
+}
+
 .statusCaption { width:100%; font-size:13px; line-height:1.45; color:rgba(18,17,16,.75); margin:0; text-align:center }
 
-.searchPill { display:flex; align-items:center; gap:8px; width:100%; background:#fbf9f2; border-radius:999px; padding:6px 6px 6px 18px; box-shadow:0 2px 10px rgba(0,0,0,.18) }
+/* Caixa de busca branca — num fundo agora também claro, precisa de
+   borda própria pra não sumir (achado da fundadora: "quero ver a
+   caixa de busca com fundo branco", clara sobre claro). */
+.searchPill {
+  display:flex; align-items:center; gap:8px; width:100%; background:#fff;
+  border:1.5px solid rgba(18,17,16,.14); border-radius:999px; padding:6px 6px 6px 18px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
 .searchPill input { flex:1; min-width:0; border:0; background:transparent; outline:none; font:inherit; font-size:14.5px; color:#121110 }
 .searchPill input::placeholder { color:rgba(18,17,16,.5) }
 .searchPill button { flex:none; width:38px; height:38px; border-radius:50%; background:#121110; color:#fbf9f2; border:0; display:flex; align-items:center; justify-content:center; cursor:pointer }
 .searchPill button:disabled { opacity:.4; cursor:default }
 
-/* Filtros em cima da grade (achado da fundadora: "verificados",
-   "melhores avaliados" etc.) — pílulas de uma linha só, nunca mudam a
-   busca em si, só a ordem/o recorte do que já foi encontrado. */
-.filterRow { width:100%; display:flex; gap:8px; overflow-x:auto; padding-bottom:2px }
-.filterChip {
-  flex:none; background:rgba(18,17,16,.08); color:#121110; border:0; border-radius:999px;
-  padding:8px 14px; font:600 12.5px Inter,sans-serif; white-space:nowrap; cursor:pointer;
+/* Filtro como ícone, não mais pílulas sempre visíveis (achado da
+   fundadora: "faça como os apps grandes fazem", ícone de ajustes
+   clássico) — abre um menu simples embaixo da caixa de busca. */
+.filterBar { position:relative; align-self:flex-start }
+.filterToggle {
+  width:38px; height:38px; border-radius:50%; border:1.5px solid rgba(18,17,16,.14); background:#fff; color:#121110;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
 }
-.filterChipActive { background:#121110; color:#fbf9f2 }
+.filterToggleActive { background:#121110; color:#fbf9f2; border-color:#121110 }
+.filterMenu {
+  position:absolute; top:46px; left:0; z-index:20; min-width:190px; background:#fff; border-radius:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.18); padding:6px; display:flex; flex-direction:column; gap:2px;
+}
+.filterMenuItem { text-align:left; background:none; border:0; border-radius:9px; padding:9px 12px; font:600 13px Inter,sans-serif; color:#121110; cursor:pointer }
+.filterMenuItem:hover { background:rgba(18,17,16,.06) }
+.filterMenuItemActive { background:#121110; color:#fbf9f2 }
+.filterMenuItemActive:hover { background:#121110 }
 
-/* Grade de mini cards — achado da fundadora: "o texto, a barra e
-   embaixo até 4 cards pequenos, melhor jeito". Cada um abre o perfil
-   completo (.detailOverlay) ao ser clicado. */
-.resultsGrid { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:12px }
-.gridCard { background:#22201e; border:0; border-radius:16px; overflow:hidden; padding:0 0 10px; text-align:left; cursor:pointer }
+/* Grade de mini cards — achado da fundadora: "diminua os
+   espaçamentos dos cards". */
+.resultsGrid { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.gridCard { background:#22201e; border:0; border-radius:14px; overflow:hidden; padding:0 0 8px; text-align:left; cursor:pointer }
 .gridPhoto { position:relative; width:100%; aspect-ratio:1; background:#181614 }
 .gridVerified {
-  position:absolute; top:8px; right:8px; width:20px; height:20px; border-radius:50%;
+  position:absolute; top:7px; right:7px; width:18px; height:18px; border-radius:50%;
   background:#3897f0; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.35);
 }
-.gridName { color:#fbf9f2; font:700 14px 'Familjen Grotesk',sans-serif; margin:8px 10px 0 }
-.gridMeta { color:#b9b3ab; font-size:12px; margin:2px 10px 0 }
+.gridName { color:#fbf9f2; font:700 13.5px 'Familjen Grotesk',sans-serif; margin:6px 8px 0 }
+.gridMeta { color:#b9b3ab; font-size:11.5px; margin:1px 8px 0 }
 .gridRating { color:#f5c76a; font-weight:700 }
 
-/* Modal do artista (achado da fundadora: "se clicar num mini card,
-   esse card cresce como um modal com o card do artista") — por cima
-   de tudo, fundo vermelho da marca como scrim (nunca preto puro, pra
-   continuar parecendo Doopla mesmo em cima da grade). */
+/* Modal do artista — por cima de tudo, fundo vermelho da marca como
+   scrim (nunca preto puro, pra continuar parecendo Doopla). */
 .detailOverlay {
   position:fixed; inset:0; z-index:150; background:rgba(226,41,28,.94);
   display:flex; align-items:center; justify-content:center; padding:20px;
@@ -75,8 +93,10 @@
   display:flex; align-items:center; justify-content:center;
 }
 
-/* Card do artista dentro do modal — peça única e escura (o card
-   aprovado antes desta rodada de testes). */
+/* Card do artista dentro do modal — achado da fundadora: "deixe mais
+   parecido com o do Bumble": a foto domina o card, nome/profissão/
+   nota ficam num degradê em cima da própria foto, não numa seção
+   separada embaixo (que agora é só bio/canais/contato, bem enxuta). */
 .card {
   width:100%; max-width:420px; max-height:88vh; overflow:hidden auto; border-radius:20px;
   background:#22201e; color:#fbf9f2; touch-action:pan-y;
@@ -87,18 +107,24 @@
 .inLeft { transform:translateX(-115%) rotate(-7deg); opacity:0; transition:none }
 .inRight { transform:translateX(115%) rotate(7deg); opacity:0; transition:none }
 
-.photoArea { position:relative; height:clamp(240px,60vh,420px); background:#181614 }
+.photoArea { position:relative; height:clamp(320px,78vh,560px); background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
 
-.body { padding:22px 24px 28px }
-.label { color:#ff796c; font:600 11px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.1em; margin:0 }
-.body h2 { font:700 clamp(26px,3vw,32px) 'Familjen Grotesk',sans-serif; margin:10px 0 2px }
-.body p { margin:9px 0; max-width:640px }
-.metaRow { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 6px }
-.rating { color:#f5c76a; font:700 14px Inter,sans-serif; margin:0; white-space:nowrap }
+.photoOverlay {
+  position:absolute; left:0; right:0; bottom:0; padding:16px 20px 18px;
+  background:linear-gradient(to top, rgba(10,9,8,.88), rgba(10,9,8,.35) 60%, transparent);
+  pointer-events:none;
+}
+.overlayLabel { margin:0 0 3px; color:#ff9c91; font:600 10.5px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.09em }
+.overlayName { margin:0; color:#fbf9f2; font:700 clamp(22px,4vw,28px) 'Familjen Grotesk',sans-serif }
+.overlayGenre { margin:4px 0 0; color:rgba(251,249,242,.85); font:600 13.5px Inter,sans-serif }
+.overlayRating { color:#f5c76a }
 
-.actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0 }
+.body { padding:14px 20px 20px }
+.body p { margin:0 0 10px; max-width:640px }
+
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin:4px 0 0 }
 .actions button { background:#fbf9f2; color:#181715; border:0; padding:12px 20px; border-radius:24px; font:600 14px Inter,sans-serif; cursor:pointer }
 .actions button:disabled { opacity:.45; cursor:default }
 
@@ -109,11 +135,9 @@
   box-shadow:0 1px 4px rgba(0,0,0,.35);
 }
 
-/* Compartilhar o perfil (achado da fundadora: "gostei da opção de
-   share a página do artista", referência Bumble) — canto oposto ao
-   selo de verificado, mesmo tratamento visual das setas (círculo
-   creme sólido). A URL compartilhada já carrega q/i, então quem
-   recebe o link abre direto nesse perfil. */
+/* Compartilhar o perfil (referência Bumble) — canto oposto ao selo de
+   verificado. A URL compartilhada já carrega q/i, então quem recebe
+   o link abre direto nesse perfil. */
 .shareButton {
   position:absolute; top:14px; left:14px; width:34px; height:34px; border-radius:50%; border:0;
   background:#fbf9f2; color:#121110; box-shadow:0 1px 6px rgba(0,0,0,.35);
@@ -124,8 +148,7 @@
   font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; white-space:nowrap;
 }
 
-/* Setas sobre a foto — achado da fundadora: "tem que estar mais em
-   evidência". Círculo creme sólido + sombra. */
+/* Setas sobre a foto — círculo creme sólido + sombra, bem visíveis. */
 .carouselArrow {
   position:absolute; top:50%; left:14px; transform:translateY(-50%);
   width:46px; height:46px; border-radius:50%; border:0;
@@ -140,12 +163,14 @@
 .placeholderTile { height:100%; display:flex; align-items:center; justify-content:center; gap:8px; color:#ff796c; background:linear-gradient(135deg,#2a1210,#181110) }
 .placeholderEye { width:22px; height:22px; border-radius:50%; border:2.5px solid #ff796c }
 
-.channelsPreview { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px }
+.channelsPreview { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px }
 .channelChip { background:#2c2a27; border:1px solid #403c37; border-radius:999px; padding:6px 12px; font-size:13px; color:#e8e3dd }
-.channelsNote { color:#8a8580; font-size:12.5px; font-style:italic; margin:9px 0 0 }
+.channelsNote { color:#8a8580; font-size:12.5px; font-style:italic; margin:10px 0 0 }
 
-/* Olhos do mascote — embaixo da grade, sobre o fundo vermelho. */
-.mascotEyes { display:flex; justify-content:center; gap:22px; margin-top:8px }
+/* Olhos do mascote — embaixo da grade. Fundo da página agora é claro,
+   então os olhos (bola preta, pupila creme) continuam com bom
+   contraste sem precisar mudar de cor. */
+.mascotEyes { display:flex; justify-content:center; gap:22px; margin-top:4px }
 .mascotEye { width:92px; height:92px; border-radius:50%; background:#121110; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0 }
 .mascotPupil { width:34px; height:34px; border-radius:50%; background:#fbf9f2 }
 

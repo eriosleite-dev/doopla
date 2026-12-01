@@ -76,6 +76,7 @@ function BookingPreviewScreen() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const slideTimer = useRef<number | null>(null);
   const shareFeedbackTimer = useRef<number | null>(null);
@@ -175,6 +176,19 @@ function BookingPreviewScreen() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [detailOpen]);
+
+  // Achado da fundadora ("filtros não é pra aparecer todos, é um
+  // ícone — faça como os apps grandes fazem"): vira um menu que abre
+  // sob demanda, fecha com Esc ou clique fora, igual qualquer
+  // dropdown de filtro.
+  useEffect(() => {
+    if (!filterMenuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setFilterMenuOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filterMenuOpen]);
 
   function runSearch(text: string) {
     const trimmed = text.trim();
@@ -299,7 +313,10 @@ function BookingPreviewScreen() {
 
   return (
     <main className={styles.screen}>
-      <div className={styles.layout}>
+      {/* Achado da fundadora: "quero a cor vermelha de fundo só na
+          parte que aparece o logo" — faixa própria, de ponta a ponta,
+          nunca mais a tela inteira vermelha. */}
+      <div className={styles.topBarWrap}>
         <div className={styles.topBar}>
           <Link href="/" aria-label="Voltar ao site da Doopla" className={styles.backButton}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
@@ -309,7 +326,9 @@ function BookingPreviewScreen() {
           <EyeLogo className={styles.brand} />
           <span aria-hidden="true" />
         </div>
+      </div>
 
+      <div className={styles.layout}>
         <p className={styles.statusCaption}>{statusText}</p>
 
         <form
@@ -338,24 +357,44 @@ function BookingPreviewScreen() {
           </button>
         </form>
 
-        {/* Achado da fundadora ("filtros em cima dos mini cards, tipo
-            'apenas verificados', 'melhores avaliados'") — nunca refaz a
-            busca, só reordena/filtra o que ela já encontrou. */}
-        <div className={styles.filterRow} role="group" aria-label="Filtrar resultados">
-          {RESULT_FILTERS.map((f) => (
-            <button
-              type="button"
-              key={f.key}
-              className={`${styles.filterChip} ${resultFilter === f.key ? styles.filterChipActive : ''}`}
-              aria-pressed={resultFilter === f.key}
-              onClick={() => {
-                setResultFilter(f.key);
-                setIndex(0);
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
+        {/* Achado da fundadora ("filtros não é pra aparecer todos, é um
+            ícone — faça como os apps grandes fazem"): ícone só, abre as
+            opções sob demanda, nunca ocupa espaço sozinho na tela. */}
+        <div className={styles.filterBar}>
+          <button
+            type="button"
+            className={`${styles.filterToggle} ${resultFilter !== 'all' ? styles.filterToggleActive : ''}`}
+            aria-label="Filtrar resultados"
+            aria-expanded={filterMenuOpen}
+            onClick={() => setFilterMenuOpen((open) => !open)}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="16" cy="17" r="2.2" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          {filterMenuOpen && (
+            <div className={styles.filterMenu} role="menu">
+              {RESULT_FILTERS.map((f) => (
+                <button
+                  type="button"
+                  key={f.key}
+                  role="menuitemradio"
+                  aria-checked={resultFilter === f.key}
+                  className={`${styles.filterMenuItem} ${resultFilter === f.key ? styles.filterMenuItemActive : ''}`}
+                  onClick={() => {
+                    setResultFilter(f.key);
+                    setIndex(0);
+                    setFilterMenuOpen(false);
+                  }}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className={styles.resultsGrid}>
@@ -433,21 +472,27 @@ function BookingPreviewScreen() {
                 </svg>
               </button>
               {shareFeedback && <span className={styles.shareFeedback}>{shareFeedback}</span>}
-            </div>
-            <div className={styles.body}>
-              <div className={styles.metaRow}>
-                <p className={styles.label}>
+              {/* Achado da fundadora: "deixe mais parecido com o do
+                  Bumble" — nome/profissão/nota direto em cima da foto
+                  (degradê), não mais numa seção separada abaixo. */}
+              <div className={styles.photoOverlay}>
+                <p className={styles.overlayLabel}>
                   {index + 1} de {visibleResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
                 </p>
-                {artist.rating != null && (
-                  <p className={styles.rating}>
-                    ★ {artist.rating.toFixed(1)}
-                    {artist.review_count != null && ` · ${artist.review_count}`}
-                  </p>
-                )}
+                <h2 className={styles.overlayName}>{artist.name}</h2>
+                <p className={styles.overlayGenre}>
+                  {artist.genre_label}
+                  {artist.rating != null && (
+                    <span className={styles.overlayRating}>
+                      {' '}
+                      · ★ {artist.rating.toFixed(1)}
+                      {artist.review_count != null && ` · ${artist.review_count}`}
+                    </span>
+                  )}
+                </p>
               </div>
-              <h2>{artist.name}</h2>
-              <strong>{artist.genre_label}</strong>
+            </div>
+            <div className={styles.body}>
               <p>{artist.bio}</p>
               {/* Nunca um link de verdade pro Instagram/site/e-mail do
                   artista — mesmo em simulação (achado da fundadora,
