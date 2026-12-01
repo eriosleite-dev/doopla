@@ -34,6 +34,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="forum" options={{ presentation: 'modal' }} />
           <Stack.Screen name="conversas" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="login" options={{ presentation: 'modal' }} />
         </Stack>
       </ToastProvider>
     </AuthProvider>

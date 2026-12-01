@@ -4,7 +4,7 @@ import type { ArtistProfile, ArtistSubscription } from '@/types/artistProfile';
 export async function fetchArtistProfile(profileId: string): Promise<ArtistProfile | null> {
   const { data, error } = await supabase
     .from('artist_profiles')
-    .select('profile_id, stage_name, category, bio, genres, work_types, public_enabled, instagram_url, portfolio_url')
+    .select('profile_id, stage_name, category, bio, genres, work_types, public_enabled, instagram_url, portfolio_url, discovery_enabled')
     .eq('profile_id', profileId)
     .maybeSingle<ArtistProfile>();
   if (error) throw error;

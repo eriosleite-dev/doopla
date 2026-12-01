@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, Share, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 
 import { colors, fonts, radii } from '@/theme/tokens';
@@ -10,6 +11,7 @@ import { SUPPORT_EMAIL } from '@/lib/support';
 import { LoadingState, ErrorState } from '@/components/shared/ScreenState';
 import { BottomSheet } from '@/components/shared/BottomSheet';
 import { ChevronRightIcon } from '@/components/icons/Icons';
+import { ArtistDiscoverySection } from '@/components/mais/ArtistDiscoverySection';
 import { fetchArtistProfile, fetchArtistSubscription } from '@/lib/data/artistProfile';
 import {
   ensureCommunityProfileActivated,
@@ -81,11 +83,15 @@ const WHATSAPP_STATUS_LABELS: Record<string, string> = {
 
 export default function ConfiguracoesScreen() {
   const { user, session, profile, signOut } = useAuth();
+  const { open } = useLocalSearchParams<{ open?: string }>();
   const [phase, setPhase] = useState<Phase>('loading');
   const [artistProfile, setArtistProfile] = useState<ArtistProfile | null>(null);
   const [subscription, setSubscription] = useState<ArtistSubscription | null>(null);
   const [whatsappSnapshot, setWhatsappSnapshot] = useState<WhatsappIdentitySnapshot | null>(null);
-  const [openSheet, setOpenSheet] = useState<SheetKey>(null);
+  // Abre direto o sheet "Conta e perfil" quando chega via login.tsx
+  // (returnTo=/(tabs)/mais/configuracoes?open=perfil), satisfazendo "o
+  // retorno a Perfil depois de entrar" sem precisar de uma tela própria.
+  const [openSheet, setOpenSheet] = useState<SheetKey>(open === 'perfil' ? 'perfil' : null);
 
   const load = useCallback(() => {
     if (!user) return;
@@ -158,16 +164,24 @@ export default function ConfiguracoesScreen() {
 
       <BottomSheet visible={openSheet === 'perfil'} onClose={() => setOpenSheet(null)}>
         {user && artistProfile && (
-          <ProfileForm
-            profileId={user.id}
-            city={profile?.city ?? ''}
-            stageName={artistProfile.stage_name ?? ''}
-            bio={artistProfile.bio ?? ''}
-            onSaved={() => {
-              setOpenSheet(null);
-              load();
-            }}
-          />
+          <>
+            <ProfileForm
+              profileId={user.id}
+              city={profile?.city ?? ''}
+              stageName={artistProfile.stage_name ?? ''}
+              bio={artistProfile.bio ?? ''}
+              instagramUrl={artistProfile.instagram_url ?? ''}
+              portfolioUrl={artistProfile.portfolio_url ?? ''}
+              onSaved={load}
+            />
+            <ArtistDiscoverySection
+              profileId={user.id}
+              initialDiscoveryEnabled={artistProfile.discovery_enabled}
+              stageName={artistProfile.stage_name || profile?.full_name || ''}
+              category={artistProfile.category}
+              bio={artistProfile.bio}
+            />
+          </>
         )}
       </BottomSheet>
 
@@ -249,24 +263,35 @@ function ProfileForm({
   city,
   stageName,
   bio,
+  instagramUrl,
+  portfolioUrl,
   onSaved,
 }: {
   profileId: string;
   city: string;
   stageName: string;
   bio: string;
+  instagramUrl: string;
+  portfolioUrl: string;
   onSaved: () => void;
 }) {
   const [cityValue, setCityValue] = useState(city);
   const [stageNameValue, setStageNameValue] = useState(stageName);
   const [bioValue, setBioValue] = useState(bio);
+  const [instagramValue, setInstagramValue] = useState(instagramUrl);
+  const [portfolioValue, setPortfolioValue] = useState(portfolioUrl);
   const [submitting, setSubmitting] = useState(false);
 
   function submit() {
     setSubmitting(true);
     Promise.all([
       updateProfileFields(profileId, { city: cityValue.trim() || null }),
-      updateArtistProfileFields(profileId, { stage_name: stageNameValue.trim() || null, bio: bioValue.trim() || null }),
+      updateArtistProfileFields(profileId, {
+        stage_name: stageNameValue.trim() || null,
+        bio: bioValue.trim() || null,
+        instagram_url: instagramValue.trim() || null,
+        portfolio_url: portfolioValue.trim() || null,
+      }),
     ])
       .then(() => {
         setSubmitting(false);
@@ -284,6 +309,26 @@ function ProfileForm({
       <TextInput style={styles.input} value={cityValue} onChangeText={setCityValue} placeholderTextColor={colors.tx50} />
       <Text style={styles.label}>Bio</Text>
       <TextInput style={[styles.input, styles.multiline]} value={bioValue} onChangeText={setBioValue} multiline placeholderTextColor={colors.tx50} />
+      <Text style={styles.label}>Instagram</Text>
+      <TextInput
+        style={styles.input}
+        value={instagramValue}
+        onChangeText={setInstagramValue}
+        placeholder="https://instagram.com/seuusuario"
+        placeholderTextColor={colors.tx50}
+        autoCapitalize="none"
+        keyboardType="url"
+      />
+      <Text style={styles.label}>Portfólio / Spotify / SoundCloud</Text>
+      <TextInput
+        style={styles.input}
+        value={portfolioValue}
+        onChangeText={setPortfolioValue}
+        placeholder="https://..."
+        placeholderTextColor={colors.tx50}
+        autoCapitalize="none"
+        keyboardType="url"
+      />
       <Pressable style={[styles.submit, submitting && styles.submitDisabled]} disabled={submitting} onPress={submit}>
         <Text style={styles.submitText}>{submitting ? 'Salvando…' : 'Salvar'}</Text>
       </Pressable>

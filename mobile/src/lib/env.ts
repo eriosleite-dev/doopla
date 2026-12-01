@@ -12,26 +12,25 @@
 // Nenhum client de Supabase é montado aqui ainda — só a leitura das
 // variáveis, preparado para quando a integração for autorizada.
 
-function requireEnv(name: string): string {
-  const value = process.env[name];
+function requireEnv(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(`Variável de ambiente ${name} não definida. Copie .env.example para .env e preencha.`);
   }
   return value;
 }
 
-export const supabaseUrl = () => requireEnv('EXPO_PUBLIC_SUPABASE_URL');
-export const supabaseAnonKey = () => requireEnv('EXPO_PUBLIC_SUPABASE_ANON_KEY');
+export const supabaseUrl = () => requireEnv('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL);
+export const supabaseAnonKey = () => requireEnv('EXPO_PUBLIC_SUPABASE_ANON_KEY', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
 
 // Conversas Bloco 2 — base URL do painel web (Next.js), único server
 // real que o Mobile tem pra escritas que precisam de service_role
 // (submitProfessionalReply -> Runtime). Nunca usado pra leitura — toda
 // leitura do Mobile continua direto no Supabase via RLS, mesmo client
 // de sempre (supabase.ts).
-export const apiBaseUrl = () => requireEnv('EXPO_PUBLIC_API_BASE_URL');
+export const apiBaseUrl = () => requireEnv('EXPO_PUBLIC_API_BASE_URL', process.env.EXPO_PUBLIC_API_BASE_URL);
 
 // Professional Product UI — Foundation. Mesmo número público usado no
 // Web (NEXT_PUBLIC_WHATSAPP_NUMBER, src/app/orcamento/[slug]/page.tsx)
 // — nunca um número por profissional, valor já público (aparece no
 // HTML de qualquer página /orcamento/[slug]), nunca um segredo.
-export const dooplaWhatsappNumber = () => requireEnv('EXPO_PUBLIC_WHATSAPP_NUMBER');
+export const dooplaWhatsappNumber = () => requireEnv('EXPO_PUBLIC_WHATSAPP_NUMBER', process.env.EXPO_PUBLIC_WHATSAPP_NUMBER);

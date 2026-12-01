@@ -166,6 +166,17 @@
     font-family:'IBM Plex Mono',monospace; font-weight:700; text-transform:uppercase;
     font-size:.72rem; letter-spacing:.12em; color:rgba(18,17,16,.65);
   }
+  /* Achado da fundadora: quem chega pela 1ª vez e vê a barra de busca
+     pode achar que a Doopla é só uma busca de profissionais — esta
+     linha deixa explícito que ela representa artistas E cuida do
+     booking de quem contrata. Peso menor que "Booking inteligente."
+     (não é tagline, é esclarecimento), por isso Inter normal, não mono
+     caps. */
+  #home-marketing .opening-copy p.opening-clarifier{
+    font-family:'Inter',sans-serif; font-weight:500; text-transform:none;
+    font-size:.82rem; letter-spacing:0; color:rgba(18,17,16,.75);
+    margin-top:10px; max-width:380px;
+  }
   #home-marketing .opening-discover{
     position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
     display:flex; align-items:center; gap:8px; color:var(--black); cursor:pointer;
@@ -873,3 +884,34 @@
   }
   #home-menu-overlay .overlay-bottom{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px 32px 32px; flex-wrap:wrap; }
   #home-menu-overlay .overlay-tagline{ font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(251,249,242,.5); }
+
+  /* Beta "Busca, perfis e booking" — barra de busca pra quem procura um
+     profissional, injetada via portal (HomeBookingSearchBar.tsx) no
+     slot #home-booking-search-slot, dentro de .opening-copy (achado da
+     fundadora: tem que aparecer logo abaixo de "Booking inteligente.",
+     na abertura — nunca no meio do hero). Paleta própria pro fundo
+     vermelho sólido da abertura (preto/creme, nunca os tokens escuros
+     do resto da Home) — nunca mexe no logo/título/"Descubra" ao redor. */
+  #home-marketing .home-booking-search{ margin-top:18px; max-width:420px; width:100%; }
+  #home-marketing .home-booking-search-label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(18,17,16,.65); margin-bottom:8px; }
+  #home-marketing .home-booking-search-row{ display:flex; gap:6px; background:rgba(18,17,16,.08); border:1.5px solid rgba(18,17,16,.3); border-radius:14px; padding:5px; }
+  #home-marketing .home-booking-search-row input{ flex:1; min-width:0; background:transparent; border:none; color:var(--black); font-family:'Inter',sans-serif; font-size:.85rem; padding:9px 10px; outline:none; }
+  #home-marketing .home-booking-search-row input::placeholder{ color:rgba(18,17,16,.5); }
+  /* Achado da fundadora: ao digitar, o campo ganhava um fundo
+     branco/lilás errado — autofill do navegador (Chrome/Safari
+     aplicam um background próprio em campo de texto preenchido,
+     ignorando o background:transparent acima). autoComplete="off" no
+     input (HomeBookingSearchBar.tsx) já ajuda, mas o -webkit-box-
+     shadow inset é o que de fato neutraliza o fundo nos navegadores
+     que ignoram autoComplete. */
+  #home-marketing .home-booking-search-row input:-webkit-autofill,
+  #home-marketing .home-booking-search-row input:-webkit-autofill:hover,
+  #home-marketing .home-booking-search-row input:-webkit-autofill:focus{
+    -webkit-text-fill-color:var(--black);
+    -webkit-box-shadow:0 0 0px 1000px transparent inset;
+    transition:background-color 9999s ease-in-out 0s;
+  }
+  #home-marketing .home-booking-search-row button{ flex:none; background:var(--black); color:var(--off); border:none; border-radius:10px; padding:9px 16px; font-size:.78rem; font-weight:600; }
+  @media (max-width:760px){
+    #home-marketing .home-booking-search{ margin-top:14px; }
+  }

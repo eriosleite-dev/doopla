@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 
+import { BookingPreview } from '@/booking/BookingPreview';
 import { colors, fonts } from '@/theme/tokens';
 import { useAuth } from '@/hooks/useAuth';
 import { HomeTopbar } from '@/components/home/HomeTopbar';
@@ -33,6 +34,30 @@ import { apiBaseUrl, dooplaWhatsappNumber } from '@/lib/env';
 import { capitalizeName, monthDayParts } from '@/lib/format';
 
 export default function HomeScreen() {
+  const { session, loading } = useAuth();
+  const router = useRouter();
+  const [mode, setMode] = useState<'artist' | 'client'>('artist');
+  if (loading) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+
+  // Visitante (sem sessão) cai direto na busca, sem precisar criar
+  // conta. "Área do artista" abre o login (nunca ArtistHome sem
+  // sessão — ela depende de dados autenticados e quebraria). Depois de
+  // entrar, login.tsx devolve pra Perfil (ver returnTo abaixo).
+  if (!session) {
+    return (
+      <BookingPreview
+        openArtistArea={() => router.push(`/login?returnTo=${encodeURIComponent('/(tabs)/mais/configuracoes?open=perfil')}`)}
+      />
+    );
+  }
+
+  if (mode === 'client') {
+    return <BookingPreview openArtistArea={() => setMode('artist')} />;
+  }
+  return <ArtistHome openBooking={() => setMode('client')} />;
+}
+
+function ArtistHome({ openBooking }: { openBooking: () => void }) {
   const router = useRouter();
   const { show } = useToast();
   const { professionalId, profile } = useAuth();
@@ -171,6 +196,9 @@ export default function HomeScreen() {
             hasDooplaPro={homeFacts?.hasDooplaPro ?? false}
           />
 
+          <Pressable accessibilityRole="button" onPress={openBooking} style={{ paddingVertical: 12 }}>
+            <Text style={{ color: colors.off, fontFamily: fonts.bodySemiBold }}>Quero contratar um artista · Em breve</Text>
+          </Pressable>
           <StatsCarousel>
             <StatCard
               icon={<NegotiationIcon size={14} color={colors.red} />}

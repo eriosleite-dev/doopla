@@ -79,8 +79,43 @@ export type ArtistProfile = {
   // beta. Ver get-professional-business-context.ts.
   what_you_do: string | null;
   where_you_serve: string | null;
+  // Beta "Busca, perfis e booking" (migration 0133) — independente de
+  // public_enabled (link público legado) e das preferências da
+  // Comunidade. Só passa a ter efeito quando a rede de descoberta for
+  // ativada; até lá alimenta só "Ver meu card".
+  discovery_enabled: boolean;
   created_at: string;
   updated_at: string;
+};
+
+// Beta "Busca, perfis e booking" (migration 0133) — galeria real do
+// artista, até 5 linhas por profile_id, position 1..5 (1 = capa).
+// Escrita só via add/reorder/replace/delete_artist_photo (SECURITY
+// DEFINER) — nunca INSERT/UPDATE/DELETE direto da tabela.
+export type ArtistProfilePhoto = {
+  id: string;
+  profile_id: string;
+  storage_path: string;
+  position: number;
+  created_at: string;
+};
+
+// Catálogo FICTÍCIO/demonstrativo da busca pública do beta (/encontrar,
+// app visitante) — nunca artistas reais. Leitura só via
+// search_booking_preview (SECURITY DEFINER).
+export type BookingPreviewProfile = {
+  id: string;
+  name: string;
+  profession_key: string;
+  match_terms: string[];
+  genre_label: string;
+  bio: string;
+  photo_kind: 'club' | 'live' | 'placeholder';
+  display_order: number;
+  verified: boolean;
+  rating: number | null;
+  review_count: number | null;
+  created_at: string;
 };
 
 // Profissão → tipos de trabalho, como dado no banco (migration 0037) —
@@ -1286,6 +1321,18 @@ export type Database = {
         Update: Partial<ArtistProfile>;
         Relationships: [];
       };
+      artist_profile_photos: {
+        Row: ArtistProfilePhoto;
+        Insert: Partial<ArtistProfilePhoto> & Pick<ArtistProfilePhoto, 'profile_id' | 'storage_path' | 'position'>;
+        Update: Partial<ArtistProfilePhoto>;
+        Relationships: [];
+      };
+      booking_preview_profiles: {
+        Row: BookingPreviewProfile;
+        Insert: Partial<BookingPreviewProfile> & Pick<BookingPreviewProfile, 'name' | 'profession_key' | 'match_terms' | 'genre_label' | 'bio' | 'display_order'>;
+        Update: Partial<BookingPreviewProfile>;
+        Relationships: [];
+      };
       professions: {
         Row: Profession;
         Insert: Profession;
@@ -2067,6 +2114,26 @@ export type Database = {
       };
       // Qualificação de agências (migration 0129) — formulário público
       // em etapas (Home) + gestão em Admin > Agências Parceiras.
+      search_booking_preview: {
+        Args: { p_query: string };
+        Returns: BookingPreviewProfile[];
+      };
+      add_artist_photo: {
+        Args: { p_storage_path: string };
+        Returns: { id: string; position: number }[];
+      };
+      reorder_artist_photos: {
+        Args: { p_photo_ids: string[] };
+        Returns: undefined;
+      };
+      replace_artist_photo: {
+        Args: { p_photo_id: string; p_new_storage_path: string };
+        Returns: { old_storage_path: string }[];
+      };
+      delete_artist_photo: {
+        Args: { p_photo_id: string };
+        Returns: { storage_path: string }[];
+      };
       submit_agency_application: {
         Args: {
           p_agency_name: string;
