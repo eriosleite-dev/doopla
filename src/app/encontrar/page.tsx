@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -32,8 +32,8 @@ const SHOW_DEMO_STOCK_PHOTOS = false;
 // de pessoa real — confirmado 01/12/2026 antes de usar) pros perfis
 // fictícios do catálogo demo (migration 0133/0135). Mapeadas por
 // `name` (não por id, pra sobreviver a um reseed do catálogo) — só
-// pras 4 que têm foto; "Traço Fino" (maquiador) fica no ícone de
-// profissão até ter uma foto condizente.
+// pras 4 que têm foto; "Traço Fino" (maquiador) reaproveita a mesma
+// foto do Canto Leste (achado da fundadora: "é só pra simular").
 const DEMO_ARTIST_PHOTOS: Record<string, string> = {
   'Sala 04': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Neon%20Nightclub%20DJ%20Set-3%20(1).png',
   'Pulso Baixo': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Curly-Haired%20Man%20in%20Urban%20Streetwear-1%20(1).png',
@@ -42,11 +42,12 @@ const DEMO_ARTIST_PHOTOS: Record<string, string> = {
   'Traço Fino': 'https://ysjzhirlhuujxoysbava.supabase.co/storage/v1/object/public/fotos/Moody%20Singer%20in%20a%20Warm%20Studio-2%20(1).png',
 };
 
-// Achado da fundadora: "é até 4 profissionais por enquanto" — teto de
-// densidade da referência visual (grade 2x2). O catálogo fictício
-// (migration 0133) continua com 5 linhas no banco; só a exibição é
-// limitada a 4 por enquanto, sem apagar dado nenhum.
-const MAX_VISIBLE_PROFILES = 4;
+// Achado da fundadora (revisão do painel de filtros, 01/12/2026): "não
+// limite as possibilidades de pesquisa aos dados fictícios atualmente
+// cadastrados" — o teto de 4 perfis vinha justamente de uma referência
+// de densidade visual (grade 2x2), mas ela já pediu em outro momento
+// pra não limitar artificialmente. Removido: mostra todo o catálogo
+// que a busca/filtro devolver.
 
 const PROFESSION_LABELS: Record<string, string> = {
   dj: 'DJ',
@@ -55,7 +56,12 @@ const PROFESSION_LABELS: Record<string, string> = {
   musico: 'Músico(a)',
 };
 
-type SortBy = 'relevant' | 'topRated';
+// Achado da fundadora (revisão do painel de filtros): só "mais
+// relevantes" e "melhores avaliações" dependem de dado que sempre
+// existe; "mais próximos" precisa de uma localização (pedida de forma
+// contextual quando ausente — nunca um campo desativado "Em breve") e
+// "novos talentos" usa created_at, que já existe na tabela real.
+type SortBy = 'relevant' | 'topRated' | 'closest' | 'newest';
 type SlideAnim = '' | 'outLeft' | 'outRight' | 'inLeft' | 'inRight';
 
 const FAVORITES_STORAGE_KEY = 'doopla_encontrar_favoritos_demo';
@@ -96,10 +102,17 @@ function useDemoFavorites() {
   return { ids, toggle };
 }
 
-function VerifiedBadge({ className, size = 12 }: { className: string; size?: number }) {
+// Selo de verificação — achado da fundadora (revisão desktop): "selo
+// azul de verificação ao lado do nome, conforme a referência".
+function VerifiedBadge({ className, size = 12 }: { className?: string; size?: number }) {
   return (
-    <span className={className} title="Perfil verificado" aria-label="Perfil verificado">
-      <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <span
+      className={[styles.verifiedBadge, className].filter(Boolean).join(' ')}
+      style={{ width: size + 6, height: size + 6 }}
+      title="Perfil verificado"
+      aria-label="Perfil verificado"
+    >
+      <svg viewBox="0 0 24 24" width={size * 0.62} height={size * 0.62} fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
         <path d="M5 13l4.5 4.5L19 7" />
       </svg>
     </span>
@@ -136,10 +149,14 @@ function BookingPreviewScreen() {
 
   const [input, setInput] = useState(initialQuery);
   const [brief, setBrief] = useState(initialQuery);
+  // Achado da fundadora (revisão do painel de filtros): "área de
+  // refinamento por linguagem natural" — texto complementar, nunca
+  // obrigatório, que entra na MESMA busca real (nunca um campo
+  // decorativo). Ver effectiveQuery abaixo.
+  const [refinement, setRefinement] = useState('');
   const [results, setResults] = useState<BookingPreviewProfile[]>([]);
   const [exampleResults, setExampleResults] = useState<BookingPreviewProfile[]>([]);
   const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(Boolean(initialQuery));
   const [index, setIndex] = useState(initialIndex);
   const [detailOpen, setDetailOpen] = useState(Boolean(initialQuery));
   const [slideAnim, setSlideAnim] = useState<SlideAnim>('');
@@ -151,13 +168,13 @@ function BookingPreviewScreen() {
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   // Achado da fundadora: "separe tecnicamente filtros de ordenação" —
   // dois estados distintos, nunca um "filtro" genérico misturando os
-  // dois.
+  // dois. Preferências/ordenação são as ÚNICAS opções do painel agora
+  // (revisão 01/12/2026) — sem categoria/cidade/estilo em dropdown.
   const [sortBy, setSortBy] = useState<SortBy>('relevant');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [cityFilter, setCityFilter] = useState('');
-  const [styleFilter, setStyleFilter] = useState('');
+  const [wellRatedOnly, setWellRatedOnly] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [savedListOpen, setSavedListOpen] = useState(false);
   const favorites = useDemoFavorites();
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const slideTimer = useRef<number | null>(null);
@@ -187,12 +204,11 @@ function BookingPreviewScreen() {
     return () => window.clearInterval(id);
   }, [focused, input, reducedMotion]);
 
-  // Achado da fundadora: a tela não podia abrir vazia esperando a 1ª
-  // busca — carrega o catálogo fictício inteiro (ver
-  // DEFAULT_CATALOG_EXAMPLE_QUERY) como exemplo ilustrativo assim que a
-  // página monta, só quando ninguém já chegou com uma busca pela URL.
+  // Catálogo fictício inteiro (ver DEFAULT_CATALOG_EXAMPLE_QUERY),
+  // buscado sempre (não só quando não há busca inicial) — é o que
+  // permite resolver "talentos salvos" por id independentemente de
+  // qual busca esteja ativa agora (ver savedProfiles abaixo).
   useEffect(() => {
-    if (initialQuery) return;
     let active = true;
     searchBookingPreviewAction(DEFAULT_CATALOG_EXAMPLE_QUERY).then((data) => {
       if (active) setExampleResults(data);
@@ -200,12 +216,21 @@ function BookingPreviewScreen() {
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Achado da fundadora (revisão do painel de filtros): o refinamento
+  // em linguagem natural "deve utilizar uma integração real de busca
+  // inteligente, sem simular capacidades inexistentes" — então entra
+  // na MESMA chamada real (search_booking_preview), nunca um filtro
+  // decorativo à parte. effectiveQuery é o texto de fato buscado;
+  // input/brief continuam refletindo só o que a pessoa digitou na
+  // barra principal.
+  const effectiveQuery = [brief, refinement].map((s) => s.trim()).filter(Boolean).join(' ');
+  const searched = Boolean(effectiveQuery);
 
   useEffect(() => {
     let active = true;
-    if (!brief) {
+    if (!effectiveQuery) {
       // setTimeout(.., 0) — mesmo padrão de notifications-context.tsx,
       // nunca setState síncrono direto no corpo do efeito.
       const timer = setTimeout(() => {
@@ -219,7 +244,7 @@ function BookingPreviewScreen() {
       };
     }
     setTimeout(() => active && setLoading(true), 0);
-    searchBookingPreviewAction(brief).then((data) => {
+    searchBookingPreviewAction(effectiveQuery).then((data) => {
       if (!active) return;
       setResults(data);
       setLoading(false);
@@ -227,7 +252,7 @@ function BookingPreviewScreen() {
     return () => {
       active = false;
     };
-  }, [brief]);
+  }, [effectiveQuery]);
 
   // Mantém texto do pedido + posição na seleção NA URL — é o que
   // garante "ao voltar de um perfil, mantenha o texto e a posição",
@@ -271,14 +296,29 @@ function BookingPreviewScreen() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [filterSheetOpen]);
 
+  useEffect(() => {
+    if (!savedListOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSavedListOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [savedListOpen]);
+
   function runSearch(text: string) {
     const trimmed = text.trim();
     setInput(trimmed);
     setBrief(trimmed);
-    setSearched(Boolean(trimmed));
     setIndex(0);
     setConsultSummary(null);
     setGalleryOpen(false);
+  }
+
+  function resetFilters() {
+    setVerifiedOnly(false);
+    setWellRatedOnly(false);
+    setSortBy('relevant');
+    setRefinement('');
   }
 
   // Antes da 1ª busca real, o "palco" mostra o catálogo fictício
@@ -287,25 +327,40 @@ function BookingPreviewScreen() {
   // misturados.
   const displayResults = searched ? results : exampleResults;
 
-  // Cidades e estilos pro filtro vêm do próprio catálogo devolvido
-  // (nunca uma lista inventada à parte) — acompanha automaticamente o
-  // que existir em booking_preview_profiles.
-  const availableCities = useMemo(() => [...new Set(displayResults.map((p) => p.city).filter((c): c is string => Boolean(c)))].sort(), [displayResults]);
-  const availableStyles = useMemo(
-    () => [...new Set(displayResults.filter((p) => !categoryFilter || p.profession_key === categoryFilter).flatMap((p) => p.style_tags))].sort(),
-    [displayResults, categoryFilter],
-  );
+  // Localização considerada pra "mais próximos" e pro texto de status —
+  // vem do que a pessoa escreveu (barra principal + refinamento),
+  // nunca de geolocalização do navegador (achado da fundadora: "sem
+  // exigir acesso à localização pessoal").
+  const eventDate = effectiveQuery ? parseEventDate(effectiveQuery) : null;
+  const location = effectiveQuery ? parseLocation(effectiveQuery) : null;
 
   const visibleResults = displayResults
     .filter((p) => !verifiedOnly || p.verified)
-    .filter((p) => !categoryFilter || p.profession_key === categoryFilter)
-    .filter((p) => !cityFilter || p.city === cityFilter)
-    .filter((p) => !styleFilter || p.style_tags.includes(styleFilter))
+    .filter((p) => !wellRatedOnly || (p.rating ?? 0) >= 4.5)
     .slice()
-    .sort((a, b) => (sortBy === 'topRated' ? (b.rating ?? 0) - (a.rating ?? 0) : 0))
-    .slice(0, MAX_VISIBLE_PROFILES);
+    .sort((a, b) => {
+      if (sortBy === 'topRated') return (b.rating ?? 0) - (a.rating ?? 0);
+      if (sortBy === 'newest') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      if (sortBy === 'closest' && location) {
+        // Achado: sem geocodificação real, "mais próximos" compara o
+        // texto da cidade informada contra a cidade do perfil — não é
+        // distância geográfica de verdade, é o que dá pra fazer
+        // honestamente com o dado que existe hoje.
+        const needle = location.toLowerCase();
+        const aMatch = (a.city ?? '').toLowerCase().includes(needle) ? 0 : 1;
+        const bMatch = (b.city ?? '').toLowerCase().includes(needle) ? 0 : 1;
+        return aMatch - bMatch;
+      }
+      return 0;
+    });
 
-  const activeFilterCount = [verifiedOnly, categoryFilter, cityFilter, styleFilter, sortBy !== 'relevant'].filter(Boolean).length;
+  const activeFilterCount = [verifiedOnly, wellRatedOnly, sortBy !== 'relevant', Boolean(refinement.trim())].filter(Boolean).length;
+
+  // Talentos salvos — resolvidos contra o catálogo inteiro
+  // (exampleResults), não contra visibleResults (que reflete a busca
+  // ATUAL, que pode não incluir um perfil salvo antes). Achado da
+  // fundadora: "acesso intuitivo aos talentos salvos".
+  const savedProfiles = exampleResults.filter((p) => favorites.ids.has(p.id));
 
   function openDetail(i: number) {
     setIndex(i);
@@ -353,8 +408,6 @@ function BookingPreviewScreen() {
   }, [visibleResults.length, galleryOpen, index, detailOpen]);
 
   const artist = visibleResults[index];
-  const eventDate = brief ? parseEventDate(brief) : null;
-  const location = brief ? parseLocation(brief) : null;
   const artistPhoto = artist ? DEMO_ARTIST_PHOTOS[artist.name] : undefined;
   const hasRealPhoto = Boolean(artistPhoto) || (SHOW_DEMO_STOCK_PHOTOS && artist && artist.photo_kind !== 'placeholder');
 
@@ -419,7 +472,28 @@ function BookingPreviewScreen() {
             </svg>
           </Link>
           <EyeLogo className={styles.brand} />
-          <span aria-hidden="true" />
+          {/* Achado da fundadora (revisão desktop): "reorganize o
+              header para desktop, incluindo acesso à conta e aos
+              talentos salvos" — mesmos botões em qualquer largura. */}
+          <div className={styles.topBarActions}>
+            <button
+              type="button"
+              className={styles.topBarIconButton}
+              aria-label="Talentos salvos"
+              onClick={() => setSavedListOpen(true)}
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+              </svg>
+              {favorites.ids.size > 0 && <span className={styles.topBarBadge}>{favorites.ids.size}</span>}
+            </button>
+            <Link href="/login" className={styles.topBarIconButton} aria-label="Entrar ou criar conta">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="3.4" />
+                <path d="M4.5 20c1.3-3.6 4.2-5.5 7.5-5.5s6.2 1.9 7.5 5.5" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -433,10 +507,16 @@ function BookingPreviewScreen() {
             runSearch(input);
           }}
         >
-          <svg className={styles.searchPillIcon} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.3-4.3" />
-          </svg>
+          {/* Achado da fundadora (revisão desktop): "garanta que exista
+              uma forma evidente de enviar a pesquisa, tanto pelo
+              teclado quanto pelo ícone de busca" — o ícone agora
+              também é um botão de verdade, não só decorativo. */}
+          <button type="submit" className={styles.searchPillIcon} aria-label="Buscar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+          </button>
           <input
             id="brief"
             type="text"
@@ -464,9 +544,9 @@ function BookingPreviewScreen() {
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="4" y1="7" x2="20" y2="7" />
-              <circle cx="9" cy="7" r="2" fill="#242425" stroke="currentColor" />
+              <circle cx="9" cy="7" r="2" fill="#fbf9f2" stroke="currentColor" />
               <line x1="4" y1="17" x2="20" y2="17" />
-              <circle cx="16" cy="17" r="2" fill="#242425" stroke="currentColor" />
+              <circle cx="16" cy="17" r="2" fill="#fbf9f2" stroke="currentColor" />
             </svg>
             {activeFilterCount > 0 && <span className={styles.filterDot} aria-hidden="true" />}
           </button>
@@ -479,18 +559,13 @@ function BookingPreviewScreen() {
               <path d="M21 21l-4.3-4.3" />
             </svg>
             <p className={styles.emptyStateTitle}>Nenhum resultado encontrado</p>
-            <p className={styles.emptyStateText}>Tenta ajustar os filtros ou explorar outras categorias.</p>
-            <button
-              type="button"
-              className={styles.emptyStateButton}
-              onClick={() => {
-                setVerifiedOnly(false);
-                setCategoryFilter('');
-                setCityFilter('');
-                setStyleFilter('');
-                setSortBy('relevant');
-              }}
-            >
+            <p className={styles.emptyStateText}>
+              {/* Achado da fundadora: "não impeça a pessoa de pesquisar" —
+                  ausência de resultado pra uma busca específica nunca
+                  é apresentada como limite da plataforma. */}
+              Ainda não encontrei um talento assim no catálogo de demonstração. Tenta ajustar os filtros ou descrever de outro jeito.
+            </p>
+            <button type="button" className={styles.emptyStateButton} onClick={resetFilters}>
               Limpar filtros
             </button>
           </div>
@@ -499,14 +574,48 @@ function BookingPreviewScreen() {
             {visibleResults.map((profile, i) => {
               const profilePhoto = DEMO_ARTIST_PHOTOS[profile.name];
               const profileHasPhoto = Boolean(profilePhoto) || (SHOW_DEMO_STOCK_PHOTOS && profile.photo_kind !== 'placeholder');
+              const isFavorite = favorites.ids.has(profile.id);
               return (
-                <button type="button" key={profile.id} className={styles.gridCard} onClick={() => openDetail(i)}>
+                // <div role="button"> porque o coração dentro é um <button> de
+                // verdade — HTML não permite <button> dentro de <button>
+                // (achado no log de hidratação); onKeyDown cobre o teclado.
+                <div
+                  key={profile.id}
+                  role="button"
+                  tabIndex={0}
+                  className={styles.gridCard}
+                  onClick={() => openDetail(i)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      openDetail(i);
+                    }
+                  }}
+                >
                   <div className={styles.gridPhoto}>
                     {profileHasPhoto ? (
-                      <Image alt="" src={profilePhoto ?? PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 880px) 46vw, 220px" className={styles.photo} />
+                      <Image alt="" src={profilePhoto ?? PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw" className={styles.photo} />
                     ) : (
                       <BrandPlaceholderTile professionKey={profile.profession_key} />
                     )}
+                    {/* Achado da fundadora (revisão desktop): "coração
+                        discreto no canto superior direito de cada
+                        card". stopPropagation pra não abrir o detalhe
+                        ao favoritar direto da grade. */}
+                    <button
+                      type="button"
+                      className={`${styles.gridHeart} ${isFavorite ? styles.gridHeartActive : ''}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        favorites.toggle(profile.id);
+                      }}
+                      aria-pressed={isFavorite}
+                      aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
+                        <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+                      </svg>
+                    </button>
                     <div className={styles.gridOverlay}>
                       <div className={styles.gridTopRow}>
                         <p className={styles.gridName}>
@@ -526,7 +635,7 @@ function BookingPreviewScreen() {
                       {profile.city && <p className={styles.gridCity}>{profile.city}</p>}
                     </div>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -537,108 +646,170 @@ function BookingPreviewScreen() {
 
       {filterSheetOpen && (
         <div className={styles.sheetOverlay} onClick={(event) => event.target === event.currentTarget && setFilterSheetOpen(false)}>
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Filtrar e ordenar">
+          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Filtros">
             <div className={styles.sheetHandle} aria-hidden="true" />
             <div className={styles.sheetHeader}>
-              <h2 className={styles.sheetTitle}>Filtrar e ordenar</h2>
-              <button
-                type="button"
-                className={styles.sheetClearLink}
-                onClick={() => {
-                  setVerifiedOnly(false);
-                  setCategoryFilter('');
-                  setCityFilter('');
-                  setStyleFilter('');
-                  setSortBy('relevant');
-                }}
-              >
+              <h2 className={styles.sheetTitle}>Filtros</h2>
+              <button type="button" className={styles.sheetClearLink} onClick={resetFilters}>
                 Limpar
               </button>
             </div>
 
             <div className={styles.sheetBody}>
-              <label className={styles.sheetField}>
-                <span className={styles.sheetFieldLabel}>Categoria profissional</span>
-                <select
-                  className={styles.sheetSelect}
-                  value={categoryFilter}
-                  onChange={(event) => {
-                    setCategoryFilter(event.target.value);
-                    setStyleFilter('');
-                  }}
-                >
-                  <option value="">Qualquer categoria</option>
-                  {Object.entries(PROFESSION_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.sheetField}>
-                <span className={styles.sheetFieldLabel}>Localização</span>
-                <select className={styles.sheetSelect} value={cityFilter} onChange={(event) => setCityFilter(event.target.value)}>
-                  <option value="">Qualquer cidade</option>
-                  {availableCities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {/* Achado da fundadora: data do trabalho, disponibilidade e
-                  faixa de orçamento também foram pedidos aqui — ainda
-                  sem dado real pra filtrar de verdade (agenda/preço não
-                  existem neste catálogo fictício). Mostrados desativados
-                  em vez de fingir que funcionam (ver resposta, Fase 2). */}
-              <div className={styles.sheetField}>
-                <span className={styles.sheetFieldLabel}>Data do trabalho</span>
-                <div className={styles.sheetSelectDisabled}>Em breve</div>
-              </div>
-              <div className={styles.sheetField}>
-                <span className={styles.sheetFieldLabel}>Faixa de orçamento</span>
-                <div className={styles.sheetSelectDisabled}>Em breve</div>
+              {/* Achado da fundadora (revisão do painel de filtros,
+                  01/12/2026): "o painel deve conter exclusivamente"
+                  preferências + ordenação + refinamento livre — sem
+                  categoria/cidade/estilo/data/orçamento em campo
+                  separado. A Doopla atende qualquer cidade/categoria;
+                  o catálogo de demonstração não define a capacidade da
+                  plataforma. */}
+              <div className={styles.filterSection}>
+                <label className={styles.switchRow}>
+                  <span className={styles.switchLabel}>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#1c8ffb" strokeWidth="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M8.5 12.3l2.2 2.2 4.8-4.8" />
+                    </svg>
+                    Apenas perfis verificados
+                  </span>
+                  <span className={styles.switchTrack}>
+                    <input type="checkbox" className={styles.switchInput} checked={verifiedOnly} onChange={(event) => setVerifiedOnly(event.target.checked)} />
+                    <span className={styles.switchThumb} aria-hidden="true" />
+                  </span>
+                </label>
+                <label className={styles.switchRow}>
+                  <span className={styles.switchLabel}>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#121110" strokeWidth="1.8" strokeLinejoin="round">
+                      <path d="M12 3.5l2.47 5.4 5.93.6-4.46 3.98 1.27 5.82L12 16.4l-5.21 2.4 1.27-5.82-4.46-3.98 5.93-.6L12 3.5Z" />
+                    </svg>
+                    Profissionais bem avaliados
+                  </span>
+                  <span className={styles.switchTrack}>
+                    <input type="checkbox" className={styles.switchInput} checked={wellRatedOnly} onChange={(event) => setWellRatedOnly(event.target.checked)} />
+                    <span className={styles.switchThumb} aria-hidden="true" />
+                  </span>
+                </label>
               </div>
 
-              {availableStyles.length > 0 && (
-                <div className={styles.sheetField}>
-                  <span className={styles.sheetFieldLabel}>Estilos e especialidades</span>
-                  <div className={styles.sheetChips}>
-                    {availableStyles.map((style) => (
-                      <button
-                        type="button"
-                        key={style}
-                        className={`${styles.sheetChip} ${styleFilter === style ? styles.sheetChipActive : ''}`}
-                        onClick={() => setStyleFilter((current) => (current === style ? '' : style))}
-                      >
-                        {style}
-                      </button>
-                    ))}
-                  </div>
+              <div className={styles.filterSection}>
+                <h3 className={styles.filterSectionTitle}>Ordenar por</h3>
+                {(
+                  [
+                    { value: 'relevant', label: 'Mais relevantes' },
+                    { value: 'topRated', label: 'Melhores avaliações' },
+                    { value: 'closest', label: 'Mais próximos' },
+                    { value: 'newest', label: 'Novos talentos' },
+                  ] as const
+                ).map((option) => (
+                  <label className={styles.sortRow} key={option.value}>
+                    <span>{option.label}</span>
+                    <span className={styles.radioOuter}>
+                      <input
+                        type="radio"
+                        name="sortBy"
+                        className={styles.radioInput}
+                        checked={sortBy === option.value}
+                        onChange={() => setSortBy(option.value)}
+                      />
+                      <span className={styles.radioDot} aria-hidden="true" />
+                    </span>
+                  </label>
+                ))}
+                {sortBy === 'closest' && !location && (
+                  <p className={styles.filterContextualHint}>Me diga sua cidade ou região aqui embaixo pra eu ordenar por proximidade.</p>
+                )}
+              </div>
+
+              <div className={styles.filterSection}>
+                <div className={styles.refineHeader}>
+                  <span className={styles.refineIcon} aria-hidden="true">
+                    <span />
+                    <span />
+                  </span>
+                  <h3 className={styles.filterSectionTitle}>Tem algo específico em mente?</h3>
                 </div>
-              )}
-
-              <label className={styles.sheetToggleRow}>
-                <span className={styles.sheetFieldLabel}>Apenas perfis verificados</span>
-                <input type="checkbox" className={styles.sheetToggle} checked={verifiedOnly} onChange={(event) => setVerifiedOnly(event.target.checked)} />
-              </label>
-
-              <label className={styles.sheetField}>
-                <span className={styles.sheetFieldLabel}>Ordenar por</span>
-                <select className={styles.sheetSelect} value={sortBy} onChange={(event) => setSortBy(event.target.value as SortBy)}>
-                  <option value="relevant">Mais relevantes</option>
-                  <option value="topRated">Melhores avaliados</option>
-                </select>
-              </label>
+                <p className={styles.refineDescription}>Me conte um pouco mais sobre o que você procura. Vou encontrar os talentos que mais combinam com você.</p>
+                <textarea
+                  className={styles.refineTextarea}
+                  value={refinement}
+                  onChange={(event) => setRefinement(event.target.value)}
+                  placeholder="Cidade, data, horário, orçamento, estilo ou qualquer outro detalhe..."
+                  rows={3}
+                  maxLength={300}
+                />
+              </div>
             </div>
 
             <div className={styles.sheetFooter}>
               <button type="button" className={styles.sheetApplyButton} onClick={() => setFilterSheetOpen(false)}>
-                Ver {visibleResults.length} {visibleResults.length === 1 ? 'resultado' : 'resultados'}
+                Aplicar filtros
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {savedListOpen && (
+        <div className={styles.sheetOverlay} onClick={(event) => event.target === event.currentTarget && setSavedListOpen(false)}>
+          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Talentos salvos">
+            <div className={styles.sheetHandle} aria-hidden="true" />
+            <div className={styles.sheetHeader}>
+              <h2 className={styles.sheetTitle}>Talentos salvos</h2>
+              <button type="button" className={styles.sheetClearLink} onClick={() => setSavedListOpen(false)}>
+                Fechar
+              </button>
+            </div>
+
+            <div className={styles.sheetBody}>
+              {savedProfiles.length === 0 ? (
+                <p className={styles.savedEmpty}>Você ainda não salvou nenhum talento. Toque no coração de um perfil pra salvar aqui.</p>
+              ) : (
+                savedProfiles.map((profile) => {
+                  const profilePhoto = DEMO_ARTIST_PHOTOS[profile.name];
+                  return (
+                    <div key={profile.id} className={styles.savedRow}>
+                      <div className={styles.savedRowPhoto}>
+                        {profilePhoto ? (
+                          <Image alt="" src={profilePhoto} fill sizes="52px" className={styles.photo} />
+                        ) : (
+                          <BrandPlaceholderTile professionKey={profile.profession_key} />
+                        )}
+                      </div>
+                      <div className={styles.savedRowInfo}>
+                        <p className={styles.savedRowName}>
+                          {profile.name}
+                          {profile.verified && <VerifiedBadge className={styles.gridVerified} size={11} />}
+                        </p>
+                        <p className={styles.savedRowMeta}>
+                          {PROFESSION_LABELS[profile.profession_key] ?? profile.profession_key}
+                          {profile.style_tags[0] && ` · ${profile.style_tags[0]}`}
+                          {profile.city && ` · ${profile.city}`}
+                        </p>
+                      </div>
+                      <button type="button" className={styles.savedRowRemove} onClick={() => favorites.toggle(profile.id)} aria-label="Remover dos favoritos">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" strokeWidth="2">
+                          <path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" />
+                        </svg>
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {savedProfiles.length >= 2 && (
+              <div className={styles.sheetFooter}>
+                {/* Achado da fundadora (ADR 0014 §6, inteligência
+                    consultiva): "só disponibilize essas ações quando
+                    estiverem realmente funcionais" — a comparação
+                    ainda não está ligada a este catálogo, então fica
+                    visível mas desativada, nunca escondida nem
+                    fingindo funcionar. */}
+                <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
+                  Comparar talentos
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -665,7 +836,7 @@ function BookingPreviewScreen() {
               <div className={styles.photoArea}>
                 {hasRealPhoto ? (
                   <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                    <Image alt="" src={artistPhoto ?? PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 480px" className={styles.photo} priority />
+                    <Image alt="" src={artistPhoto ?? PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 1024px) 100vw, 46vw" className={styles.photo} priority />
                   </button>
                 ) : (
                   <BrandPlaceholderTile professionKey={artist.profession_key} />
@@ -674,9 +845,13 @@ function BookingPreviewScreen() {
                 <button type="button" className={styles.detailClose} onClick={() => setDetailOpen(false)} aria-label="Fechar perfil">
                   ×
                 </button>
-                <span className={styles.detailPositionChip}>
-                  {index + 1} de {visibleResults.length} · {artist.name}
-                </span>
+                {/* Achado da fundadora (redesign do perfil expandido):
+                    "remova o texto 'X de Y · Nome' do topo — não
+                    precisamos informar constantemente a posição
+                    dentro dos resultados". Navegação entre artistas
+                    continua existindo (swipe/setas do teclado), só
+                    não precisa de rótulo numérico — os pontos de
+                    paginação embaixo já indicam posição. */}
                 <div className={styles.detailTopRightActions}>
                   <button type="button" className={styles.iconButton} onClick={shareArtist} aria-label="Compartilhar perfil">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -717,19 +892,38 @@ function BookingPreviewScreen() {
                     </p>
                   )}
                 </div>
-                <p className={styles.bodyMeta}>
-                  {PROFESSION_LABELS[artist.profession_key] ?? artist.profession_key}
-                  {artist.style_tags[0] && ` · ${artist.style_tags[0]}`}
-                  {artist.city && ` · ${artist.city}`}
-                </p>
+                {/* Achado da fundadora (redesign do perfil expandido):
+                    "evite colocar profissão, especialidade e
+                    localização em uma única linha longa" — cada uma
+                    na sua própria linha; especialidades já têm seção
+                    própria em chips logo abaixo. */}
+                <p className={styles.bodyCategory}>{PROFESSION_LABELS[artist.profession_key] ?? artist.profession_key}</p>
+                {artist.city && (
+                  <p className={styles.bodyLocation}>
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" />
+                      <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                    {artist.city}
+                  </p>
+                )}
                 <p className={styles.bodyBio}>{artist.bio}</p>
+                {/* Seções com dado real — nunca uma seção vazia
+                    fingindo existir (achado da fundadora: "não exiba
+                    seções vazias ou funcionalidades indisponíveis").
+                    Portfólio/trabalhos anteriores/vídeos ainda não têm
+                    dado nenhum no catálogo fictício, então não
+                    aparecem aqui até existir conteúdo de verdade. */}
                 {artist.style_tags.length > 0 && (
-                  <div className={styles.channelsPreview}>
-                    {artist.style_tags.map((tag) => (
-                      <span key={tag} className={styles.styleChip}>
-                        {tag}
-                      </span>
-                    ))}
+                  <div className={styles.profileSection}>
+                    <h3 className={styles.profileSectionTitle}>Especialidades</h3>
+                    <div className={styles.channelsPreview}>
+                      {artist.style_tags.map((tag) => (
+                        <span key={tag} className={styles.styleChip}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
                 {/* Nunca um link de verdade pro Instagram/site/e-mail do
@@ -747,9 +941,12 @@ function BookingPreviewScreen() {
               </div>
             </article>
           </div>
-          {/* Achado da fundadora: "mantenha o botão principal
-              'Solicitar orçamento' facilmente acessível, preferencialmente
-              fixo na parte inferior" — fixo fora da área rolável. */}
+          {/* Achado da fundadora (redesign do perfil expandido): "pode
+              permanecer fixo, mas nunca deve sobrepor ou cortar o
+              conteúdo" — irmão da área de scroll (não um filho dela),
+              então nunca sobrepõe: o próprio flex column do
+              .detailOverlay reserva o espaço dele, e .body já tem
+              padding-bottom reservado pra essa altura. */}
           <div className={styles.detailCta}>
             <button type="button" className={styles.detailCtaButton} onClick={simulateConsult} disabled={Boolean(consultSummary)}>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
