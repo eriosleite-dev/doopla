@@ -7,8 +7,8 @@ import type { Viewport } from 'next';
 // destoar do off-white desta feature. Escopado só a /encontrar (layout
 // próprio) pra não mudar o theme-color do resto do site sem pedido.
 export const viewport: Viewport = {
-  themeColor: '#121110',
-  colorScheme: 'light',
+  themeColor: '#e2291c',
+  colorScheme: 'dark',
 };
 
 export default function EncontrarLayout({ children }: { children: React.ReactNode }) {
