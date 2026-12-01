@@ -20,6 +20,26 @@ const PHOTO_SRC: Record<string, string> = {
   live: '/encontrar/live.jpg',
 };
 
+type SlideAnim = '' | 'outLeft' | 'outRight' | 'inLeft' | 'inRight';
+type ResultFilter = 'all' | 'verified' | 'topRated' | 'withPhoto';
+
+const RESULT_FILTERS: { key: ResultFilter; label: string }[] = [
+  { key: 'all', label: 'Todos' },
+  { key: 'verified', label: 'Verificados' },
+  { key: 'topRated', label: 'Mais bem avaliados' },
+  { key: 'withPhoto', label: 'Com foto' },
+];
+
+function VerifiedBadge({ className }: { className: string }) {
+  return (
+    <span className={className} title="Perfil verificado" aria-label="Perfil verificado">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 13l4.5 4.5L19 7" />
+      </svg>
+    </span>
+  );
+}
+
 // Beta "Busca, perfis e booking" — prévia pública demonstrativa
 // (/encontrar). Lê só booking_preview_profiles (catálogo fictício, via
 // searchBookingPreviewAction) — nunca artist_profiles. `q`/`i` na URL
@@ -47,12 +67,18 @@ function BookingPreviewScreen() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(Boolean(initialQuery));
   const [index, setIndex] = useState(initialIndex);
+  const [detailOpen, setDetailOpen] = useState(Boolean(initialQuery));
+  const [slideAnim, setSlideAnim] = useState<SlideAnim>('');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [consultSummary, setConsultSummary] = useState<string | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
   const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const slideTimer = useRef<number | null>(null);
+  const shareFeedbackTimer = useRef<number | null>(null);
 
   // Mesma rotação de exemplos da barra da Home (HomeBookingSearchBar) —
   // pausa com o campo focado ou preenchido, nunca envia um exemplo
@@ -132,6 +158,24 @@ function BookingPreviewScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brief, index]);
 
+  useEffect(() => {
+    return () => {
+      if (slideTimer.current) window.clearTimeout(slideTimer.current);
+      if (shareFeedbackTimer.current) window.clearTimeout(shareFeedbackTimer.current);
+    };
+  }, []);
+
+  // Fecha o modal do artista com Esc (achado da fundadora: "o card
+  // cresce como um modal" — então fecha como um modal também).
+  useEffect(() => {
+    if (!detailOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setDetailOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [detailOpen]);
+
   function runSearch(text: string) {
     const trimmed = text.trim();
     setInput(trimmed);
@@ -148,13 +192,51 @@ function BookingPreviewScreen() {
   // misturados.
   const displayResults = searched ? results : exampleResults;
 
-  function move(step: number) {
-    setIndex((i) => Math.max(0, Math.min(displayResults.length - 1, i + step)));
+  // Achado da fundadora: filtros em cima da grade ("apenas
+  // verificados", "mais bem avaliados" etc.) — nunca mudam o que a
+  // busca encontrou, só como esses resultados aparecem ordenados/
+  // filtrados. "Mais bem avaliados" ordena (não esconde ninguém sem
+  // nota); os outros dois filtram de verdade.
+  const visibleResults =
+    resultFilter === 'all'
+      ? displayResults
+      : resultFilter === 'topRated'
+        ? [...displayResults].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+        : displayResults.filter((p) => (resultFilter === 'verified' ? p.verified : p.photo_kind !== 'placeholder'));
+
+  function openDetail(i: number) {
+    setIndex(i);
     setConsultSummary(null);
     setGalleryOpen(false);
+    setDetailOpen(true);
+  }
+
+  // Achado da fundadora: trocar de perfil (dentro do modal) tem que
+  // parecer o Tinder — o card sai pro lado e o próximo entra do lado
+  // oposto, nunca uma troca instantânea de conteúdo. Sem animação sob
+  // prefers-reduced-motion (mesma regra do resto da página).
+  function move(step: number) {
+    const nextIndex = Math.max(0, Math.min(visibleResults.length - 1, index + step));
+    if (nextIndex === index) return;
+    setConsultSummary(null);
+    setGalleryOpen(false);
+    if (reducedMotion) {
+      setIndex(nextIndex);
+      return;
+    }
+    if (slideTimer.current) window.clearTimeout(slideTimer.current);
+    setSlideAnim(step > 0 ? 'outLeft' : 'outRight');
+    slideTimer.current = window.setTimeout(() => {
+      setIndex(nextIndex);
+      setSlideAnim(step > 0 ? 'inRight' : 'inLeft');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setSlideAnim(''));
+      });
+    }, 200);
   }
 
   useEffect(() => {
+    if (!detailOpen) return;
     function onKeyDown(event: KeyboardEvent) {
       if (galleryOpen) return;
       const target = event.target as HTMLElement | null;
@@ -165,9 +247,9 @@ function BookingPreviewScreen() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayResults.length, galleryOpen]);
+  }, [visibleResults.length, galleryOpen, index, detailOpen]);
 
-  const artist = displayResults[index];
+  const artist = visibleResults[index];
   const eventDate = brief ? parseEventDate(brief) : null;
   const location = brief ? parseLocation(brief) : null;
   const hasRealPhoto = artist && artist.photo_kind !== 'placeholder';
@@ -182,155 +264,214 @@ function BookingPreviewScreen() {
     setConsultSummary(parts.join(' '));
   }
 
+  // Achado da fundadora ("gostei da opção de share a página do
+  // artista", referência: Bumble) — compartilha a URL atual, que já
+  // carrega q/i (texto do pedido + posição) pelos efeitos acima, então
+  // quem recebe o link abre direto nesse mesmo perfil. Web Share API
+  // quando existe (celular); clipboard como fallback (desktop).
+  async function shareArtist() {
+    if (!artist) return;
+    const url = window.location.href;
+    const shareData = { title: `${artist.name} · Doopla`, text: `Dá uma olhada no perfil de ${artist.name} na Doopla.`, url };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch {
+        // pessoa cancelou o share nativo — não é erro, não faz nada.
+      }
+      return;
+    }
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+      setShareFeedback('Link copiado!');
+      if (shareFeedbackTimer.current) window.clearTimeout(shareFeedbackTimer.current);
+      shareFeedbackTimer.current = window.setTimeout(() => setShareFeedback(null), 1800);
+    }
+  }
+
+  const statusText = loading
+    ? 'Buscando...'
+    : searched
+      ? results.length > 0
+        ? `A Doopla encontrou ${results.length > 1 ? `${results.length} perfis` : 'alguém'} pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou. Quanto mais detalhes você der, melhor a Doopla refina a busca.`
+        : `Não encontramos ninguém pra esse pedido${eventDate ? ` em ${formatEventDate(eventDate)}` : ''} ainda. Tenta DJ, fotógrafo, maquiador ou banda.`
+      : 'A Doopla representa você: atende, prospecta, negocia e acompanha cada booking.';
+
   return (
     <main className={styles.screen}>
       <div className={styles.layout}>
-        <article
-          className={styles.card}
-          aria-live="polite"
-          onTouchStart={(event) => {
-            const touch = event.touches[0];
-            touchRef.current = { x: touch.clientX, y: touch.clientY };
-          }}
-          onTouchEnd={(event) => {
-            if (!touchRef.current) return;
-            const touch = event.changedTouches[0];
-            const dx = touch.clientX - touchRef.current.x;
-            const dy = touch.clientY - touchRef.current.y;
-            if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
-            touchRef.current = null;
+        <div className={styles.topBar}>
+          <Link href="/" aria-label="Voltar ao site da Doopla" className={styles.backButton}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 19l-7-7 7-7" />
+            </svg>
+          </Link>
+          <EyeLogo className={styles.brand} />
+          <span aria-hidden="true" />
+        </div>
+
+        <p className={styles.statusCaption}>{statusText}</p>
+
+        <form
+          className={styles.searchPill}
+          onSubmit={(event) => {
+            event.preventDefault();
+            runSearch(input);
           }}
         >
-          <div className={styles.cardHeader}>
-            <Link href="/" aria-label="Voltar ao site da Doopla">
-              <EyeLogo className={styles.brand} />
-            </Link>
-            <p className={styles.label}>Booking · Em breve</p>
+          <input
+            id="brief"
+            type="text"
+            aria-label="Descreva quem você procura, para quando e onde"
+            maxLength={600}
+            value={input}
+            placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          <button type="submit" aria-label="Buscar" disabled={!input.trim()}>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+          </button>
+        </form>
 
-            {!searched ? (
-              <>
-                <h1>Encontre seu artista</h1>
-                <p className={styles.intro}>
-                  Descreva o que você precisa: tipo de artista, estilo, data, cidade. Quanto mais detalhes, melhor a Doopla encontra
-                  o profissional certo pra você. Gostou do perfil? A Doopla entra em contato com o artista.
-                </p>
-              </>
-            ) : (
-              <p className={styles.foundIntro}>
-                {loading
-                  ? 'Buscando...'
-                  : results.length > 0
-                    ? `A Doopla encontrou alguém pra você${eventDate ? ` para ${formatEventDate(eventDate)}` : ''}${location ? `, em ${location}` : ''}, dentro do que você buscou. Quanto mais detalhes você der, melhor a Doopla refina a busca.`
-                    : `Não encontramos ninguém pra esse pedido${eventDate ? ` em ${formatEventDate(eventDate)}` : ''} ainda. Tenta DJ, fotógrafo, maquiador ou banda.`}
-              </p>
-            )}
-
-            <form
-              className={styles.refineForm}
-              onSubmit={(event) => {
-                event.preventDefault();
-                runSearch(input);
+        {/* Achado da fundadora ("filtros em cima dos mini cards, tipo
+            'apenas verificados', 'melhores avaliados'") — nunca refaz a
+            busca, só reordena/filtra o que ela já encontrou. */}
+        <div className={styles.filterRow} role="group" aria-label="Filtrar resultados">
+          {RESULT_FILTERS.map((f) => (
+            <button
+              type="button"
+              key={f.key}
+              className={`${styles.filterChip} ${resultFilter === f.key ? styles.filterChipActive : ''}`}
+              aria-pressed={resultFilter === f.key}
+              onClick={() => {
+                setResultFilter(f.key);
+                setIndex(0);
               }}
             >
-              {searched && (
-                <label htmlFor="brief" className={styles.refineLabel}>
-                  Quer dar mais detalhes pra Doopla? Escreva aqui:
-                </label>
-              )}
-              <textarea
-                id="brief"
-                aria-label="Descreva quem você procura, para quando e onde"
-                rows={2}
-                maxLength={600}
-                value={input}
-                placeholder={BOOKING_PREVIEW_EXAMPLES[placeholderIndex]}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                onChange={(event) => setInput(event.target.value)}
-              />
-              <div className={styles.actions}>
-                <button type="submit" disabled={!input.trim()}>
-                  {searched ? 'Atualizar busca' : 'Buscar'}
-                </button>
-              </div>
-            </form>
-          </div>
+              {f.label}
+            </button>
+          ))}
+        </div>
 
-          {artist && (
-            <>
-              <div className={styles.photoArea}>
-                {hasRealPhoto ? (
-                  <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
-                    <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 70vw" className={styles.photo} priority />
-                  </button>
+        <div className={styles.resultsGrid}>
+          {visibleResults.map((profile, i) => (
+            <button type="button" key={profile.id} className={styles.gridCard} onClick={() => openDetail(i)}>
+              <div className={styles.gridPhoto}>
+                {profile.photo_kind !== 'placeholder' ? (
+                  <Image alt="" src={PHOTO_SRC[profile.photo_kind]} fill sizes="(max-width: 880px) 46vw, 220px" className={styles.photo} />
                 ) : (
-                  <BrandPlaceholderTile professionKey={artist.profession_key} />
+                  <BrandPlaceholderTile professionKey={profile.profession_key} />
                 )}
-                {displayResults.length > 1 && (
-                  <>
-                    <button type="button" className={styles.carouselArrow} onClick={() => move(-1)} disabled={index === 0} aria-label="Perfil anterior">
-                      ‹
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
-                      onClick={() => move(1)}
-                      disabled={index + 1 === displayResults.length}
-                      aria-label="Próximo perfil"
-                    >
-                      ›
-                    </button>
-                  </>
-                )}
-                {artist.verified && (
-                  <span className={styles.verifiedBadge} title="Perfil verificado" aria-label="Perfil verificado">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 13l4.5 4.5L19 7" />
-                    </svg>
-                  </span>
-                )}
+                {profile.verified && <VerifiedBadge className={styles.gridVerified} />}
               </div>
-              <div className={styles.body}>
-                <div className={styles.metaRow}>
-                  <p className={styles.label}>
-                    {index + 1} de {displayResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
-                  </p>
-                  {artist.rating != null && (
-                    <p className={styles.rating}>
-                      ★ {artist.rating.toFixed(1)}
-                      {artist.review_count != null && ` · ${artist.review_count}`}
-                    </p>
-                  )}
-                </div>
-                <h2>{artist.name}</h2>
-                <strong>{artist.genre_label}</strong>
-                <p>{artist.bio}</p>
-                {/* Nunca um link de verdade pro Instagram/site/e-mail do
-                    artista — mesmo em simulação (achado da fundadora,
-                    30/11/2026): se a pessoa pudesse sair direto pro
-                    Instagram, ela pularia a Doopla, que é quem
-                    representa o artista no contato. Só emblemas
-                    informativos; o único botão de ação continua
-                    "Entre em contato". */}
-                <div className={styles.channelsPreview}>
-                  <span className={styles.channelChip}>📷 Instagram</span>
-                  <span className={styles.channelChip}>🔗 portfólio</span>
-                  <span className={styles.channelChip}>✉️ e-mail</span>
-                </div>
-                <div className={styles.actions}>
-                  <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
-                    Entre em contato
-                  </button>
-                </div>
-                {consultSummary && <p role="status">{consultSummary}</p>}
-                <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
-              </div>
-            </>
-          )}
-        </article>
+              <p className={styles.gridName}>{profile.name}</p>
+              <p className={styles.gridMeta}>
+                {profile.genre_label}
+                {profile.rating != null && <span className={styles.gridRating}> · ★ {profile.rating.toFixed(1)}</span>}
+              </p>
+            </button>
+          ))}
+        </div>
 
         <MascotEyes />
       </div>
+
+      {detailOpen && artist && (
+        <div className={styles.detailOverlay} onClick={(event) => event.target === event.currentTarget && setDetailOpen(false)}>
+          <button type="button" className={styles.detailClose} onClick={() => setDetailOpen(false)} aria-label="Fechar perfil">
+            ×
+          </button>
+          <article
+            className={[styles.card, slideAnim && styles[slideAnim]].filter(Boolean).join(' ')}
+            aria-live="polite"
+            onTouchStart={(event) => {
+              const touch = event.touches[0];
+              touchRef.current = { x: touch.clientX, y: touch.clientY };
+            }}
+            onTouchEnd={(event) => {
+              if (!touchRef.current) return;
+              const touch = event.changedTouches[0];
+              const dx = touch.clientX - touchRef.current.x;
+              const dy = touch.clientY - touchRef.current.y;
+              if (Math.abs(dx) > 55 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
+              touchRef.current = null;
+            }}
+          >
+            <div className={styles.photoArea}>
+              {hasRealPhoto ? (
+                <button type="button" className={styles.photoButton} onClick={() => setGalleryOpen(true)} aria-label="Ver foto em tamanho maior">
+                  <Image alt="" src={PHOTO_SRC[artist.photo_kind]} fill sizes="(max-width: 880px) 100vw, 480px" className={styles.photo} priority />
+                </button>
+              ) : (
+                <BrandPlaceholderTile professionKey={artist.profession_key} />
+              )}
+              {visibleResults.length > 1 && (
+                <>
+                  <button type="button" className={styles.carouselArrow} onClick={() => move(-1)} disabled={index === 0} aria-label="Perfil anterior">
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
+                    onClick={() => move(1)}
+                    disabled={index + 1 === visibleResults.length}
+                    aria-label="Próximo perfil"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
+              {artist.verified && <VerifiedBadge className={styles.verifiedBadge} />}
+              <button type="button" className={styles.shareButton} onClick={shareArtist} aria-label="Compartilhar perfil">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 16V4M7 8l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+                </svg>
+              </button>
+              {shareFeedback && <span className={styles.shareFeedback}>{shareFeedback}</span>}
+            </div>
+            <div className={styles.body}>
+              <div className={styles.metaRow}>
+                <p className={styles.label}>
+                  {index + 1} de {visibleResults.length} · {searched ? 'Perfil ilustrativo' : 'Exemplo ilustrativo'}
+                </p>
+                {artist.rating != null && (
+                  <p className={styles.rating}>
+                    ★ {artist.rating.toFixed(1)}
+                    {artist.review_count != null && ` · ${artist.review_count}`}
+                  </p>
+                )}
+              </div>
+              <h2>{artist.name}</h2>
+              <strong>{artist.genre_label}</strong>
+              <p>{artist.bio}</p>
+              {/* Nunca um link de verdade pro Instagram/site/e-mail do
+                  artista — mesmo em simulação (achado da fundadora,
+                  30/11/2026): se a pessoa pudesse sair direto pro
+                  Instagram, ela pularia a Doopla, que é quem
+                  representa o artista no contato. Só emblemas
+                  informativos; o único botão de ação continua
+                  "Entre em contato". */}
+              <div className={styles.channelsPreview}>
+                <span className={styles.channelChip}>📷 Instagram</span>
+                <span className={styles.channelChip}>🔗 portfólio</span>
+                <span className={styles.channelChip}>✉️ e-mail</span>
+              </div>
+              <div className={styles.actions}>
+                <button onClick={simulateConsult} disabled={Boolean(consultSummary)}>
+                  Entre em contato
+                </button>
+              </div>
+              {consultSummary && <p role="status">{consultSummary}</p>}
+              <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
+            </div>
+          </article>
+        </div>
+      )}
 
       {galleryOpen && artist && hasRealPhoto && (
         <PhotoGallery photos={[{ src: PHOTO_SRC[artist.photo_kind], alt: `${artist.name}, perfil ilustrativo` }]} onClose={() => setGalleryOpen(false)} />

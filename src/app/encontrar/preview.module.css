@@ -1,78 +1,106 @@
 /* Redesenho (achado da fundadora, 01/12/2026, revisando pelo celular):
-   "tem que parecer o Tinder" — um card único (header de busca + foto +
-   dados do artista), não mais duas colunas separadas (busca de um
-   lado, artista do outro). O header (busca/status, compacto, fundo
-   preto) e o corpo do artista (fundo vermelho da marca) ficam dentro
-   do MESMO card, com a foto entre os dois. Em telas largas o card
-   reflui pra duas colunas (header vira a coluna esquerda, foto/corpo
-   a direita) — mesma ideia de antes, só que agora é uma única peça
-   visual, nunca duas soltas. */
-.screen { min-height:100vh; background:#e2291c; color:#121110; padding:32px 16px 64px; font-family:Inter,Arial,sans-serif }
-.layout { display:flex; flex-direction:column; align-items:center; gap:32px; max-width:1040px; margin:0 auto; width:100% }
+   texto explicando + barra de busca sempre visíveis no topo, embaixo
+   uma grade de mini cards (nunca um card único de cara) — cada mini
+   card abre o perfil completo "como um modal que cresce" por cima da
+   tela. Logo centralizado no topo, botão de voltar pra Home à
+   esquerda — layout de app (Bumble/Tinder), não duas colunas de site. */
+.screen { min-height:100vh; background:#e2291c; color:#121110; padding:28px 16px 56px; font-family:Inter,Arial,sans-serif }
+.layout { display:flex; flex-direction:column; align-items:center; gap:16px; max-width:480px; margin:0 auto; width:100% }
 @media (min-width:880px){
-  .screen { padding:56px 28px 96px }
-  .layout { gap:40px }
+  .screen { padding:48px 28px 80px }
+  .layout { max-width:640px }
 }
 
-.card { width:100%; overflow:hidden; border-radius:20px; display:grid; grid-template-columns:1fr; grid-template-areas:"header" "photo" "body" }
-@media (min-width:880px){
-  .card { grid-template-columns:340px 1fr; grid-template-rows:auto 1fr; grid-template-areas:"header photo" "header body" }
+/* Topo — achado da fundadora: "como no Bumble/Tinder, o logo vai
+   centralizado". Três colunas (grid) garantem o logo sempre no centro
+   de verdade; botão de voltar pra Home à esquerda, 3ª coluna vazia só
+   pra manter o logo centralizado de verdade (mesmo peso dos 2 lados). */
+.topBar { width:100%; display:grid; grid-template-columns:40px 1fr 40px; align-items:center; gap:8px }
+.backButton {
+  width:40px; height:40px; border-radius:50%; border:0; background:rgba(18,17,16,.08); color:#121110;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
 }
-
-/* Header (busca + status) — fundo preto, sempre compacto (achado da
-   fundadora: "o box de procura tem que estar no topo de forma mais
-   compacta, pro usuário já ver que tem um card"). Mesma lógica de
-   logo/olhos em fundo escuro já usada em .pro-shell (dot=creme,
-   pupila=preta — invertido do logo em fundo vermelho). */
-.cardHeader { grid-area:header; background:#121110; padding:24px 22px 26px; display:flex; flex-direction:column }
-@media (min-width:880px){
-  /* Achado de design: em telas largas essa coluna estica pra
-     acompanhar a altura da foto+corpo do lado — sem centralizar, o
-     conteúdo (curto) ficava pregado no topo com um vão vazio embaixo. */
-  .cardHeader { justify-content:center }
-}
-.brand { display:inline-flex; align-self:flex-start; align-items:center; font:700 19px 'Familjen Grotesk',sans-serif; letter-spacing:-1px; color:#fbf9f2 }
+.brand { display:inline-flex; justify-self:center; align-items:center; font:700 20px 'Familjen Grotesk',sans-serif; letter-spacing:-1px; color:#121110 }
 .brand :global(.dot) {
-  width:.62em; height:.62em; border-radius:50%; background:#fbf9f2;
+  width:.62em; height:.62em; border-radius:50%; background:#121110;
   display:inline-flex; align-items:center; justify-content:center; margin:0 .03em; position:relative; top:-.03em;
 }
-.brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#121110 }
+.brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#fbf9f2 }
 
-.label { color:#ff796c; font:600 11px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.1em; margin:18px 0 8px }
-.screen h1 { font:400 clamp(22px,4.5vw,28px)/1.1 Anton,Impact,sans-serif; letter-spacing:-.02em; color:#fbf9f2; margin:4px 0 10px }
-.intro { color:rgba(251,249,242,.8); font-size:13.5px; line-height:1.5; margin:0 0 16px; max-width:40ch }
-.foundIntro { font:600 15px/1.4 'Familjen Grotesk',sans-serif; color:#fbf9f2; margin:4px 0 14px; max-width:40ch }
+.statusCaption { width:100%; font-size:13px; line-height:1.45; color:rgba(18,17,16,.75); margin:0; text-align:center }
 
-.refineForm { margin:0 }
-.refineLabel { display:block; font-size:12px; color:rgba(251,249,242,.65); margin-bottom:6px }
-.screen textarea {
-  display:block; width:100%; min-height:0; margin:0 0 10px; resize:vertical;
-  background:rgba(255,255,255,.08); color:#fbf9f2; border:1.5px solid rgba(255,255,255,.28);
-  border-radius:12px; padding:12px 14px; font:inherit; font-size:13.5px; line-height:1.4;
+.searchPill { display:flex; align-items:center; gap:8px; width:100%; background:#fbf9f2; border-radius:999px; padding:6px 6px 6px 18px; box-shadow:0 2px 10px rgba(0,0,0,.18) }
+.searchPill input { flex:1; min-width:0; border:0; background:transparent; outline:none; font:inherit; font-size:14.5px; color:#121110 }
+.searchPill input::placeholder { color:rgba(18,17,16,.5) }
+.searchPill button { flex:none; width:38px; height:38px; border-radius:50%; background:#121110; color:#fbf9f2; border:0; display:flex; align-items:center; justify-content:center; cursor:pointer }
+.searchPill button:disabled { opacity:.4; cursor:default }
+
+/* Filtros em cima da grade (achado da fundadora: "verificados",
+   "melhores avaliados" etc.) — pílulas de uma linha só, nunca mudam a
+   busca em si, só a ordem/o recorte do que já foi encontrado. */
+.filterRow { width:100%; display:flex; gap:8px; overflow-x:auto; padding-bottom:2px }
+.filterChip {
+  flex:none; background:rgba(18,17,16,.08); color:#121110; border:0; border-radius:999px;
+  padding:8px 14px; font:600 12.5px Inter,sans-serif; white-space:nowrap; cursor:pointer;
 }
-.screen textarea::placeholder { color:rgba(255,255,255,.5) }
-.actions { display:flex; flex-wrap:wrap; gap:10px; margin:0 }
-.actions button { background:#fbf9f2; color:#181715; border:0; padding:11px 20px; border-radius:24px; font:600 13.5px Inter,sans-serif; cursor:pointer }
-.actions button:disabled { opacity:.45; cursor:default }
+.filterChipActive { background:#121110; color:#fbf9f2 }
 
-/* Foto — altura por largura do card (vw) no mobile, onde o card é a
-   tela inteira; por altura real da tela (vh) a partir de 880px, onde
-   o card volta a dividir espaço com o header do lado. */
-.photoArea { grid-area:photo; position:relative; height:clamp(240px,72vw,420px); background:#181614 }
-@media (min-width:880px){
-  .photoArea { height:clamp(220px,42vh,480px) }
+/* Grade de mini cards — achado da fundadora: "o texto, a barra e
+   embaixo até 4 cards pequenos, melhor jeito". Cada um abre o perfil
+   completo (.detailOverlay) ao ser clicado. */
+.resultsGrid { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.gridCard { background:#22201e; border:0; border-radius:16px; overflow:hidden; padding:0 0 10px; text-align:left; cursor:pointer }
+.gridPhoto { position:relative; width:100%; aspect-ratio:1; background:#181614 }
+.gridVerified {
+  position:absolute; top:8px; right:8px; width:20px; height:20px; border-radius:50%;
+  background:#3897f0; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.35);
 }
+.gridName { color:#fbf9f2; font:700 14px 'Familjen Grotesk',sans-serif; margin:8px 10px 0 }
+.gridMeta { color:#b9b3ab; font-size:12px; margin:2px 10px 0 }
+.gridRating { color:#f5c76a; font-weight:700 }
+
+/* Modal do artista (achado da fundadora: "se clicar num mini card,
+   esse card cresce como um modal com o card do artista") — por cima
+   de tudo, fundo vermelho da marca como scrim (nunca preto puro, pra
+   continuar parecendo Doopla mesmo em cima da grade). */
+.detailOverlay {
+  position:fixed; inset:0; z-index:150; background:rgba(226,41,28,.94);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  animation:detailIn 180ms ease;
+}
+@keyframes detailIn { from { opacity:0 } to { opacity:1 } }
+.detailClose {
+  position:absolute; top:18px; right:18px; width:40px; height:40px; border-radius:50%; border:0;
+  background:rgba(18,17,16,.5); color:#fbf9f2; font-size:24px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* Card do artista dentro do modal — peça única e escura (o card
+   aprovado antes desta rodada de testes). */
+.card {
+  width:100%; max-width:420px; max-height:88vh; overflow:hidden auto; border-radius:20px;
+  background:#22201e; color:#fbf9f2; touch-action:pan-y;
+  transition:transform 220ms ease, opacity 220ms ease;
+}
+.outLeft { transform:translateX(-115%) rotate(-7deg); opacity:0 }
+.outRight { transform:translateX(115%) rotate(7deg); opacity:0 }
+.inLeft { transform:translateX(-115%) rotate(-7deg); opacity:0; transition:none }
+.inRight { transform:translateX(115%) rotate(7deg); opacity:0; transition:none }
+
+.photoArea { position:relative; height:clamp(240px,60vh,420px); background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
 
-/* Corpo do artista — fundo vermelho da marca (achado da fundadora:
-   "pode deixar o card do artista fundo vermelho"), tinta preta. */
-.body { grid-area:body; background:#e2291c; color:#121110; padding:22px 24px 28px }
-.body .label { color:rgba(18,17,16,.65); margin:0 }
-.body h2 { font:700 clamp(26px,3vw,36px) 'Familjen Grotesk',sans-serif; margin:10px 0 2px }
+.body { padding:22px 24px 28px }
+.label { color:#ff796c; font:600 11px 'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.1em; margin:0 }
+.body h2 { font:700 clamp(26px,3vw,32px) 'Familjen Grotesk',sans-serif; margin:10px 0 2px }
 .body p { margin:9px 0; max-width:640px }
 .metaRow { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 6px }
-.rating { color:#121110; font:700 14px Inter,sans-serif; margin:0; white-space:nowrap }
+.rating { color:#f5c76a; font:700 14px Inter,sans-serif; margin:0; white-space:nowrap }
+
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0 }
+.actions button { background:#fbf9f2; color:#181715; border:0; padding:12px 20px; border-radius:24px; font:600 14px Inter,sans-serif; cursor:pointer }
+.actions button:disabled { opacity:.45; cursor:default }
 
 /* Selo de verificado — azul, check em SVG, igual Instagram. */
 .verifiedBadge {
@@ -81,10 +109,23 @@
   box-shadow:0 1px 4px rgba(0,0,0,.35);
 }
 
+/* Compartilhar o perfil (achado da fundadora: "gostei da opção de
+   share a página do artista", referência Bumble) — canto oposto ao
+   selo de verificado, mesmo tratamento visual das setas (círculo
+   creme sólido). A URL compartilhada já carrega q/i, então quem
+   recebe o link abre direto nesse perfil. */
+.shareButton {
+  position:absolute; top:14px; left:14px; width:34px; height:34px; border-radius:50%; border:0;
+  background:#fbf9f2; color:#121110; box-shadow:0 1px 6px rgba(0,0,0,.35);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.shareFeedback {
+  position:absolute; top:52px; left:14px; background:#121110; color:#fbf9f2;
+  font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; white-space:nowrap;
+}
+
 /* Setas sobre a foto — achado da fundadora: "tem que estar mais em
-   evidência". Círculo creme sólido + sombra, nunca mais o círculo
-   escuro semitransparente de antes (baixo contraste sobre fotos
-   claras). */
+   evidência". Círculo creme sólido + sombra. */
 .carouselArrow {
   position:absolute; top:50%; left:14px; transform:translateY(-50%);
   width:46px; height:46px; border-radius:50%; border:0;
@@ -100,12 +141,11 @@
 .placeholderEye { width:22px; height:22px; border-radius:50%; border:2.5px solid #ff796c }
 
 .channelsPreview { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px }
-.channelChip { background:#121110; border:0; border-radius:999px; padding:6px 12px; font-size:13px; color:#fbf9f2 }
-.channelsNote { color:rgba(18,17,16,.6); font-size:12.5px; font-style:italic; margin:9px 0 0 }
+.channelChip { background:#2c2a27; border:1px solid #403c37; border-radius:999px; padding:6px 12px; font-size:13px; color:#e8e3dd }
+.channelsNote { color:#8a8580; font-size:12.5px; font-style:italic; margin:9px 0 0 }
 
-/* Olhos do mascote — embaixo do card inteiro (achado da fundadora),
-   sobre o fundo vermelho da página (nunca dentro do card). */
-.mascotEyes { display:flex; justify-content:center; gap:22px }
+/* Olhos do mascote — embaixo da grade, sobre o fundo vermelho. */
+.mascotEyes { display:flex; justify-content:center; gap:22px; margin-top:8px }
 .mascotEye { width:92px; height:92px; border-radius:50%; background:#121110; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0 }
 .mascotPupil { width:34px; height:34px; border-radius:50%; background:#fbf9f2 }
 
