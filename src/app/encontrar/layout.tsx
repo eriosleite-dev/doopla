@@ -7,7 +7,7 @@ import type { Viewport } from 'next';
 // destoar do off-white desta feature. Escopado só a /encontrar (layout
 // próprio) pra não mudar o theme-color do resto do site sem pedido.
 export const viewport: Viewport = {
-  themeColor: '#fbf9f2',
+  themeColor: '#121110',
   colorScheme: 'light',
 };
 

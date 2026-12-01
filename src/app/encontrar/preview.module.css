@@ -18,26 +18,29 @@
    alinhar no mesmo eixo horizontal, como pedido ("alinhar o título
    Explore talentos, os filtros e o grid no mesmo eixo"). */
 
-/* Header — sem faixa colorida em nenhuma largura; só uma linha
-   discreta de separação. Mesmo espaçamento lateral do .layout, pra
-   logo/ícones alinharem com o resto do conteúdo. */
-.topBarWrap { width:100%; background:#fbf9f2; padding:14px 16px; border-bottom:1px solid rgba(18,17,16,.08) }
+/* Header — achado da fundadora (simplificação, 01/12/2026): "header
+   onde tem o logo vermelho doopla e o resto preto, pronto". Fundo
+   preto (#121110, a mesma tinta usada nos botões primários da
+   página), logo em vermelho de marca (#e2291c) — não mais off-white
+   com logo preto, não mais faixa vermelha. Mesmo espaçamento lateral
+   do .layout, pra logo/ícones alinharem com o resto do conteúdo. */
+.topBarWrap { width:100%; background:#121110; padding:14px 16px }
 @media (min-width:640px){ .topBarWrap { padding:14px 20px } }
 @media (min-width:1024px){ .topBarWrap { padding:16px clamp(24px, 3vw, 40px) } }
 .topBar { width:100%; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px }
 .backButton {
-  width:36px; height:36px; flex:none; border-radius:50%; border:0; background:rgba(18,17,16,.06); color:#121110;
+  width:36px; height:36px; flex:none; border-radius:50%; border:0; background:rgba(251,249,242,.12); color:#fbf9f2;
   display:flex; align-items:center; justify-content:center; cursor:pointer;
 }
 /* Achado da fundadora: "aumente o logo em aproximadamente 30%"; no
    desktop, "aumente discretamente o logo original" de novo. */
-.brand { display:inline-flex; flex:1; justify-content:center; align-items:center; font:700 26px 'Familjen Grotesk',sans-serif; letter-spacing:-1px; color:#121110 }
+.brand { display:inline-flex; flex:1; justify-content:center; align-items:center; font:700 26px 'Familjen Grotesk',sans-serif; letter-spacing:-1px; color:#e2291c }
 @media (min-width:1024px){ .brand { font-size:29px } }
 .brand :global(.dot) {
-  width:.62em; height:.62em; border-radius:50%; background:#121110;
+  width:.62em; height:.62em; border-radius:50%; background:#e2291c;
   display:inline-flex; align-items:center; justify-content:center; margin:0 .03em; position:relative; top:-.03em;
 }
-.brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#fbf9f2 }
+.brand :global(.dot) :global(.pupil) { width:34%; height:34%; border-radius:50%; background:#121110 }
 
 /* Acesso a talentos salvos + conta — achado da fundadora (revisão
    desktop): "reorganize o header para desktop, incluindo acesso à
@@ -45,7 +48,7 @@
    (não é feature exclusiva de desktop, só ganha mais espaço lá). */
 .topBarActions { display:flex; align-items:center; gap:6px; flex:none }
 .topBarIconButton {
-  position:relative; width:34px; height:34px; border-radius:50%; border:0; background:rgba(18,17,16,.06); color:#121110;
+  position:relative; width:34px; height:34px; border-radius:50%; border:0; background:rgba(251,249,242,.12); color:#fbf9f2;
   display:flex; align-items:center; justify-content:center; cursor:pointer; text-decoration:none;
 }
 .topBarBadge {
@@ -225,8 +228,8 @@
 .detailOverlay { position:fixed; inset:0; z-index:150; background:#fbf9f2; display:flex; flex-direction:column; animation:detailIn 180ms ease }
 @keyframes detailIn { from { opacity:0 } to { opacity:1 } }
 .detailHeader {
-  flex:none; width:100%; padding:calc(14px + env(safe-area-inset-top)) 16px 14px; background:#fbf9f2;
-  border-bottom:1px solid rgba(18,17,16,.08); display:flex; align-items:center; justify-content:center;
+  flex:none; width:100%; padding:calc(14px + env(safe-area-inset-top)) 16px 14px; background:#121110;
+  display:flex; align-items:center; justify-content:center;
 }
 @media (min-width:640px){ .detailHeader { padding-left:20px; padding-right:20px } }
 @media (min-width:1024px){ .detailHeader { padding-left:clamp(24px, 3vw, 40px); padding-right:clamp(24px, 3vw, 40px) } }
