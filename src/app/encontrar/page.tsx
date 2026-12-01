@@ -155,6 +155,14 @@ function BookingPreviewScreen() {
   const [refinement, setRefinement] = useState('');
   const [results, setResults] = useState<BookingPreviewProfile[]>([]);
   const [exampleResults, setExampleResults] = useState<BookingPreviewProfile[]>([]);
+  // Achado da fundadora: "a primeira página que aparece rápida é 'não
+  // encontramos ninguém'... tira isso" — bug real, não só percepção:
+  // no primeiro render exampleResults ainda é [] (a busca do catálogo
+  // é assíncrona), e `loading` (controlado pelo efeito de busca REAL,
+  // que nem roda sem query) já começa false — então noResults dava
+  // true por um instante, antes do catálogo chegar. catalogLoading é
+  // um estado SEPARADO, só pra essa primeira carga.
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [index, setIndex] = useState(initialIndex);
   const [detailOpen, setDetailOpen] = useState(Boolean(initialQuery));
@@ -218,7 +226,9 @@ function BookingPreviewScreen() {
   useEffect(() => {
     let active = true;
     searchBookingPreviewAction(DEFAULT_CATALOG_EXAMPLE_QUERY).then((data) => {
-      if (active) setExampleResults(data);
+      if (!active) return;
+      setExampleResults(data);
+      setCatalogLoading(false);
     });
     return () => {
       active = false;
@@ -525,7 +535,7 @@ function BookingPreviewScreen() {
         : null
       : null;
 
-  const noResults = !loading && visibleResults.length === 0;
+  const noResults = !loading && !catalogLoading && visibleResults.length === 0;
 
   return (
     <main className={styles.screen}>
