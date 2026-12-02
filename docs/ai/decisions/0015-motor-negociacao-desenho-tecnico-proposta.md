@@ -1,7 +1,7 @@
 # ADR 0015 — Motor de negociação (bilateral, multi-artista): desenho técnico proposto
 
 - **Data:** 2026-12-01
-- **Status:** PROPOSTA PENDENTE DE APROVAÇÃO. Documento/arquitetura apenas — nenhuma migration, nenhuma ferramenta de escrita, nenhum código de produção foi tocado pra escrever isto. Nada aqui deve ser implementado antes da fundadora aprovar e do ChatGPT (Head of AI) revisar. **Rodada 2 (02/12/2026):** fundadora revisou este ADR cruzado com o Doopla App Master Plan e revogou a recomendação de adiar `casting_projects` — ver seção "Rodada 2" ao final; projeto multiartista precisa de estrutura formal mínima desde já, faseável, nunca tag informal. Resto do desenho original inalterado.
+- **Status:** PROPOSTA PENDENTE DE APROVAÇÃO. Documento/arquitetura apenas — nenhuma migration, nenhuma ferramenta de escrita, nenhum código de produção foi tocado pra escrever isto. Nada aqui deve ser implementado antes da fundadora aprovar e do ChatGPT (Head of AI) revisar. **Rodada 2 (02/12/2026):** fundadora revisou este ADR cruzado com o Doopla App Master Plan e revogou a recomendação de adiar `casting_projects` — ver seção "Rodada 2"; projeto multiartista precisa de estrutura formal mínima desde já, faseável, nunca tag informal. **Rodada 3 (02/12/2026, pós-revisão com ChatGPT):** 9 lacunas técnicas corrigidas — `accepted_pending_booking` harmonizado no enum e promovido a ponto único de atomicidade/anti dupla-contratação; checagem determinística de orçamento agregado; moeda/precedência `role_budget_cents`/`global_budget_cents` unificada (elimina `max_budget`); integridade referencial projeto→booking; invalidação de autorização por versão; reconciliação de mensagem externa já enviada; limites de rodada/retry/escalonamento; Booking Ativo desenhado pra alimentar o mesmo motor sem duplicação. Ver seção "Rodada 3" ao final. Ainda nenhum schema tocado.
 - **Autor:** Claude Code (Principal AI Engineer), a pedido explícito da fundadora, pra uso na revisão do ChatGPT e na definição de escopo do futuro engenheiro de IA da Doopla.
 - **Branch/commit em que a auditoria foi feita:** `feature/previa-booking-contratante` @ `12d29d0`.
 - **Relacionado:** `docs/ai/AI_ENGINEERING_CHARTER.md` (Fase 1 memória, Fase 3 execução agêntica); ADR 0004 (fundação de memória/preferências); ADR 0012 (padrão de supersessão, reaproveitado aqui); ADR 0014 (auditoria que originou esta proposta).
@@ -136,3 +136,85 @@ Em vez de reabrir o desenho inteiro, a revisão é cirúrgica — exatamente o n
 **Consequência para a tabela da seção 10 (divisão de responsabilidades):** a decisão (a) da linha "Decisão de arquitetura pendente" está resolvida — `hiring_projects` nasce completa, não nullable-sem-FK. As decisões (b) `hirer_memories` espelhada, (c) `negotiation_events` tabela nova, e (d) reservas temporárias continuam como estavam (nenhuma delas foi revisada por esta rodada). A pergunta de (d) — se `bookings` tem algum estado de retenção/hold — já foi respondida independentemente pelo Checkpoint 0 (seção 2, ID 09): o enum real é `proposta_enviada/aceita/recusada/aguardando_pagamento/concluida/cancelada`, sem estado de hold — confirma que a hipótese de fallback original (`negotiations.status='accepted_pending_booking'` cobrir o papel sem reserva formal em `bookings`) é a leitura correta.
 
 Nenhum schema foi tocado para escrever esta revisão — mesma regra da seção 1 original: aguardando aprovação final (fundadora + ChatGPT) antes de qualquer migration.
+
+---
+
+# Rodada 3 (02/12/2026) — Harmonização completa da máquina de estados, pós-revisão com ChatGPT
+
+A fundadora aprovou conceitualmente a Rodada 2 (estrutura formal de projetos multiartista, isolamento bilateral, versionamento de proposta, reuso de bookings), mas identificou — com o ChatGPT — 9 lacunas técnicas reais antes de aprovação definitiva. Resposta ponto a ponto, todas como **revisão de desenho, nenhum schema tocado**.
+
+## 3.1 — `accepted_pending_booking` ausente do enum (harmonização)
+
+Achado correto: a seção 1 original já citava `negotiations.status = 'accepted_pending_booking'` como hipótese de trabalho pra "reservas temporárias", mas o enum da seção 2 nunca o incluía — inconsistência real entre duas partes do mesmo documento, não só um detalhe de nomenclatura. Corrigido, e o estado ganha um papel estrutural que a Rodada 1 não previa (ver 3.2/3.3 abaixo, onde ele deixa de ser só uma reserva e passa a ser o ponto de atomicidade do sistema inteiro):
+
+**Enum revisado:** `candidate → availability_check_pending → (available | unavailable) → proposal_requested → proposal_received ⇄ counter_proposing → accepted_by_hirer → accepted_pending_booking → confirmed` | `declined_by_artist` | `withdrawn` | `expired` | `failed`
+
+- `accepted_by_hirer`: o contratante aceitou a proposta vigente. Confirmação do artista/representante ainda pendente (negociação é bilateral — aceite de um lado não é aceite dos dois).
+- `accepted_pending_booking` (estado novo, antes só mencionado): os DOIS lados confirmaram. É um estado transitório, nunca durável — existe só pelo tempo de uma transação (ver 3.2). Nunca deveria ficar "parado" aqui por mais que o tempo de uma chamada; se ficar, é sinal de falha a reconciliar (fila de retry, mesmo padrão do charter).
+
+## 3.2 — Anti dupla-contratação e atomicidade (pontos 2 e 3 da fundadora, resolvidos pelo MESMO mecanismo)
+
+A fundadora está certa: "um estado de negociação sozinho não garante reserva exclusiva". A exclusividade real nunca pode morar num campo de status comparado em dois passos separados (ler status → decidir → escrever status) — isso é exatamente a janela onde duas negociações simultâneas (inclusive de canais diferentes: uma por WhatsApp, outra pelo app, ou futuramente uma vinda do Booking Ativo) podem colidir.
+
+**Desenho: uma única function/RPC atômica, `confirm_negotiation_and_create_booking(negotiation_id, idempotency_key)`**, chamada só na transição `accepted_by_hirer → accepted_pending_booking → confirmed`, que faz tudo abaixo **dentro da mesma transação de banco**, nunca em passos separados de aplicação:
+
+1. `pg_advisory_xact_lock` com chave derivada de `(professional_id, data/horário do evento)` — trava real, não um campo lido e comparado; a segunda negociação concorrente pro MESMO artista e MESMA janela de tempo espera ou falha, nunca passa despercebida.
+2. Checagem, dentro da mesma transação, contra a fonte canônica (`bookings` já confirmados daquele artista naquela janela) — nunca só contra outras `negotiations`. É a tabela de bookings que define "o artista está livre", não o status de uma negociação irmã.
+3. Se passo 2 encontra conflito: a transação inteira é abortada, `negotiations.status` permanece `accepted_by_hirer` (nunca fica "preso" em `accepted_pending_booking` por um erro), e dispara um evento de conflito pro responsável autorizado resolver — nunca decide sozinho qual negociação vence.
+4. Se passo 2 não encontra conflito: cria o `booking`, grava `negotiations.booking_id`, atualiza `negotiations.status = 'confirmed'`, e transiciona toda negociação IRMÃ do mesmo `hiring_need` (ainda não terminal) pra `withdrawn`, dentro da MESMA transação.
+5. Tudo isso com `idempotency_key` único (mesmo padrão de `outbound.ts`/`inbound_events` que o charter já exige) — reexecutar a mesma chamada (retry de rede, por exemplo) nunca duplica booking nem reprocessa a withdrawal das irmãs.
+
+Isto resolve os pontos 2 e 3 da fundadora com o MESMO mecanismo, de propósito: exclusividade e atomicidade são a mesma garantia vista de dois ângulos — se a transação é atômica e a trava é real, "dois lugares ao mesmo tempo" deixa de ser possível por construção, não por disciplina de código em múltiplos pontos.
+
+**"Cross-canal" (parte explícita do ponto 2):** como a trava e a checagem de conflito são sobre `(professional_id, janela de tempo)` e a fonte de verdade é a tabela `bookings` em si — nunca importa se a negociação concorrente veio de WhatsApp, do app, de um fluxo futuro de Booking Ativo (seção 1 da revisão da fundadora) ou de qualquer canal ainda não imaginado. Todo caminho pra confirmar um booking passa por esta MESMA function — não há "atalho" por canal.
+
+## 3.3 — Orçamento: soma das negociações não pode ultrapassar o teto do projeto (ponto 4)
+
+Checagem determinística, dentro da MESMA transação do item 3.2 (ou antes, na transição `accepted_by_hirer`, pra falhar cedo sem nem chegar a pedir confirmação do artista): soma de `negotiation_proposals.payload->>'amount_cents'` de toda negociação **já aceita ou confirmada** sob o mesmo `hiring_projects.id` não pode exceder `hiring_projects.global_budget_cents`. Cálculo é agregação SQL pura (`sum()` + comparação), nunca o model julgando "isso cabe no orçamento". Se violar: transição falha com `budget_exceeded`, escalada pro contratante pra autorização explícita (aumentar orçamento ou recusar um dos papéis) — nunca ajuste silencioso.
+
+## 3.4 — Moeda, unidades e precedência entre os três campos de orçamento (ponto 5)
+
+Achado real ao revisar: a seção 2 original (Rodada 1) usa `hiring_needs.max_budget`; a Rodada 2 introduziu `hiring_needs.role_budget_cents` e `hiring_projects.global_budget_cents` — dois nomes pro mesmo conceito, inconsistência real entre as duas rodadas, não intencional. **Correção: `max_budget` é eliminado, `role_budget_cents` é o nome único e definitivo** (bate com a convenção `_cents` de `global_budget_cents`, nunca float).
+
+- `hiring_projects`: `global_budget_cents integer`, `currency text` (ISO 4217, ex. `'BRL'`), não nulo.
+- `hiring_needs`: `role_budget_cents integer` nullable (teto individual, quando o contratante define um pro papel específico) — **sem coluna de moeda própria**: toda `hiring_need` sob o mesmo projeto herda a moeda do projeto (constraint: nenhum projeto mistura moeda entre papéis, pré-requisito pra soma do item 3.3 fazer sentido).
+- **Precedência:** `role_budget_cents`, quando definido, é o teto individual daquele papel especificamente. Quando nulo, o papel não tem teto próprio mas continua sujeito à checagem coletiva do item 3.3 contra `global_budget_cents` junto com os demais papéis do mesmo projeto.
+
+## 3.5 — Integridade referencial de ponta a ponta (ponto 6)
+
+`hiring_projects.hirer_id` (not null) → `hiring_needs.project_id` (nullable, FK real desde a Rodada 2) → `negotiations.hiring_need_id` (not null, FK) → `negotiation_proposals.negotiation_id` (not null, FK) → `bookings` ganha coluna nova `originated_from_negotiation_id uuid references negotiations(id)`, **unique** (1 booking por negociação, 1 negociação por booking).
+
+Invariante garantida por constraint/trigger, não só por disciplina de código (defesa em profundidade, mesmo princípio do resto do projeto): `negotiations.status = 'confirmed'` se e somente se `negotiations.booking_id is not null` E o `booking` apontado tem `originated_from_negotiation_id` apontando de volta pra esta mesma negociação. Nunca um booking "órfão" de negociação, nunca uma negociação confirmada sem booking real.
+
+## 3.6 — Invalidação de autorização quando a proposta muda (ponto 7)
+
+Reaproveita o padrão de versionamento que `approval_records` já tem em produção (`(professional_id, commercial_root_id, decision_category, subject_key, version)`, "última versão vence"). Regra: cada novo `negotiation_proposals.version` (disparado por mudança de preço/data/escopo/condição) exige uma aprovação NOVA pra aquela versão específica — a transição `accepted_by_hirer`/`accepted_pending_booking` só avança se a aprovação registrada bate exatamente com a versão ATUAL da proposta, nunca uma versão anterior. Isso invalida autorizações antigas **estruturalmente** (por não-correspondência de versão), nunca por um passo manual de "lembrar de revogar".
+
+## 3.7 — Ações internas reversíveis vs. mensagem externa já enviada (ponto 8)
+
+Distinção explícita, nunca misturada: estado interno (`negotiations`, `negotiation_proposals`) é sempre compensável (update, nova versão, rollback de transação). Uma mensagem já entregue a um humano (WhatsApp, notificação) é fato histórico permanente — nunca "desenviada".
+
+**Desenho:** todo `negotiation_events` que corresponde a uma mensagem de saída carrega `channel_message_id` (rastreável até o envio real). Se algo precisa ser corrigido DEPOIS de uma mensagem já ter saído (ex.: o orçamento falhou no item 3.3 depois do contratante já ter recebido uma confirmação), a compensação é um `negotiation_event` NOVO (`kind = 'correction_sent'`, referenciando o evento original) que dispara uma mensagem de correção real pro destinatário — nunca um rollback silencioso de banco que deixa um humano com informação desatualizada sem saber.
+
+## 3.8 — Limites de rodada, custo, retry e escalonamento humano (ponto 9)
+
+- `negotiations.counter_round_count` (incrementa a cada contraproposta), teto configurável `max_counter_rounds` (proposta: 3) — ao exceder, nunca decide sozinho: dispara o mesmo padrão de pendência (`needs_attention`) já usado em outros pontos do projeto, escalando pro responsável autorizado.
+- Retry/backoff: reaproveita o padrão de fila durável já exigido pelo charter (ADR 0002) pra `inbound_events` — nenhum mecanismo de retry novo.
+- Custo: toda chamada de model desta arquitetura instrumentada em `logAiUsageEvent`/`/admin/ia-custo` desde o primeiro commit (já afirmado na seção 7 original, reafirmado aqui porque a fundadora pediu explicitamente).
+
+## 3.9 — Booking Ativo (prospecção) alimentando o mesmo motor, sem duplicação
+
+A fundadora pediu, na mesma revisão, que a futura inteligência de prospecção ativa (Booking Ativo) possa "alimentar o mesmo motor comercial futuramente, sem duplicação". Resposta de desenho (sem implementar nada agora): `hiring_needs` ganha uma coluna `source` (`inbound_request` | `active_prospecting` | `community_marketplace`, extensível) distinguindo só a ORIGEM, nunca um motor diferente. Uma oportunidade que o Booking Ativo identifica vira uma `hiring_need` normal sob um `hiring_project` cujo `hirer_id` é o cliente/marca sendo prospectado (usando a MESMA identidade unificada da seção 0.1/item 2 do Checkpoint 0 — mesmo um contato ainda não-cliente ganha um registro na mesma tabela de identidade, nunca uma tabela paralela). Dali em diante, é a mesma `negotiation`/`negotiation_proposal`/`negotiation_events` de sempre — só a origem registrada muda.
+
+## 3.10 — Resumo de mudanças de schema propostas (ainda NADA implementado)
+
+| Tabela | Mudança |
+|---|---|
+| `hiring_projects` | `global_budget_cents integer not null`, `currency text not null` |
+| `hiring_needs` | `role_budget_cents integer` (substitui `max_budget`), `source text` (novo, ver 3.9) |
+| `negotiations` | `status` ganha `accepted_pending_booking` no enum; `counter_round_count integer default 0`; `booking_id uuid references bookings(id)` |
+| `bookings` | `originated_from_negotiation_id uuid references negotiations(id) unique` (novo) |
+| `negotiation_events` | `channel_message_id text` (novo, quando aplicável) |
+| Function nova | `confirm_negotiation_and_create_booking(negotiation_id, idempotency_key)` — RPC atômica única pra toda a seção 3.2/3.3/3.5 |
+
+Como sempre: proposta pronta pra revisão técnica final da fundadora e do ChatGPT. Nenhum schema tocado, nenhuma migration escrita.
