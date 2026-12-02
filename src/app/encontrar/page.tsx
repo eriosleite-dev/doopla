@@ -275,13 +275,6 @@ function BookingPreviewScreen() {
   const [bioExpanded, setBioExpanded] = useState(false);
   const [bioOverflows, setBioOverflows] = useState(false);
   const bioRef = useRef<HTMLParagraphElement>(null);
-  // Direção visual aprovada 02/12/2026 (ver DISCOVERY_PRODUCT_SPEC.md
-  // §10): perfil mobile vira full-bleed com informação sobreposta à
-  // foto — separado de bioExpanded (que só controla o texto da bio em
-  // si, sem mudança nenhuma): este estado controla a seção "Ver perfil
-  // completo" (especialidades/canais/comparar/nota de IA), sempre
-  // disponível mesmo quando a bio é curta e nunca transborda.
-  const [profileExpanded, setProfileExpanded] = useState(false);
   const favorites = useDemoFavorites();
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const slideTimer = useRef<number | null>(null);
@@ -572,7 +565,6 @@ function BookingPreviewScreen() {
     // nunca setState síncrono direto no corpo do efeito.
     const timer = setTimeout(() => {
       setBioExpanded(false);
-      setProfileExpanded(false);
       const el = bioRef.current;
       setBioOverflows(el ? el.scrollHeight > el.clientHeight + 1 : false);
     }, 0);
@@ -581,24 +573,41 @@ function BookingPreviewScreen() {
 
   // IA contextual discreta (ADR 0014 §6 — só consultiva: "explicação
   // de relevância"/"sugestões contextuais", nunca ação operacional).
-  // Com busca real: só mostra o motivo quando há uma palavra CONCRETA
-  // da busca que bate com profissão/cidade/especialidade do perfil —
-  // nunca uma % ou justificativa inventada. Sem busca (exploração
-  // livre): aponta pro CTA real que já existe, nunca promete
-  // "negociar"/"consultar disponibilidade" como se já funcionasse.
+  // Achado da fundadora (02/12/2026, rodada 3): "você mencionou DJ —
+  // por isso Pulso Baixo apareceu" não acrescenta informação relevante
+  // (é só ecoar a própria busca da pessoa) — "a Doopla deve explicar a
+  // compatibilidade... considerando estilo, experiência, especialidade
+  // e necessidades do evento... se não houver informação relevante,
+  // não é necessário exibir nenhuma intervenção". Por isso: profissão
+  // sozinha batendo NUNCA é motivo suficiente (é o próprio critério de
+  // busca, não uma explicação); só dispara com um sinal mais específico
+  // e REAL — especialidade (style_tags) ou cidade — e, quando dispara,
+  // soma prova social real (nota/avaliações) quando existe, em vez de
+  // só repetir o termo buscado. matchesWord cobre a variação singular/
+  // plural mais comum ("casamento" buscado vs. tag "Casamentos") sem
+  // virar um matching fuzzy de verdade.
   const aiNote = (() => {
     if (!artist) return null;
     if (searched && effectiveQuery) {
       const q = effectiveQuery.toLowerCase();
-      const matches: string[] = [];
-      const profLabel = PROFESSION_LABELS[artist.profession_key] ?? artist.profession_key;
-      if (q.includes(profLabel.toLowerCase()) || q.includes(artist.profession_key)) matches.push(profLabel.toLowerCase());
-      const cityFirstPart = artist.city?.split(',')[0]?.trim().toLowerCase();
-      if (cityFirstPart && q.includes(cityFirstPart)) matches.push(artist.city as string);
-      const matchedTag = artist.style_tags.find((tag) => q.includes(tag.toLowerCase()));
-      if (matchedTag && !matches.includes(matchedTag)) matches.push(matchedTag);
-      if (matches.length === 0) return null;
-      return `Você mencionou ${matches.join(' e ')} — por isso ${artist.name} apareceu na sua busca.`;
+      const stem = (s: string) => s.toLowerCase().replace(/s$/, '');
+      const matchesWord = (word: string) => q.includes(stem(word)) || stem(q).includes(stem(word));
+
+      const matchedTag = artist.style_tags.find((tag) => matchesWord(tag));
+      const hasCredibility = artist.rating != null && artist.rating >= 4.5 && (artist.review_count ?? 0) >= 10;
+      if (matchedTag) {
+        const credibility = hasCredibility ? `, com nota ${artist.rating!.toFixed(1)} em ${artist.review_count} avaliações` : '';
+        return `${artist.name} tem ${matchedTag} como especialidade${credibility} — compatível com o que você busca.`;
+      }
+
+      const cityFirstPart = artist.city?.split(',')[0]?.trim();
+      if (cityFirstPart && matchesWord(cityFirstPart)) {
+        return `${artist.name} atua em ${artist.city}, dentro da região que você busca.`;
+      }
+
+      // Profissão sozinha batendo (sem especialidade/cidade) não é
+      // informação nova — a pessoa já sabe que buscou "DJ" e viu um DJ.
+      return null;
     }
     return `Explorando sem uma busca específica? Posso ajudar a consultar disponibilidade ou solicitar uma proposta para ${artist.name} — é só tocar no botão abaixo.`;
   })();
@@ -1201,41 +1210,43 @@ function BookingPreviewScreen() {
                     {artist.city}
                   </p>
                 )}
-                {/* Achado da fundadora: "prévia da biografia... opção
-                    'Ler biografia completa', expandindo o texto na
-                    própria tela" — nunca uma página separada. O botão
-                    só aparece quando bioOverflows (medido em runtime)
-                    é true — com as bios fictícias de hoje (1 frase),
-                    nunca transborda 3 linhas, então ele corretamente
-                    não aparece. */}
+                {/* Achado da fundadora: "exibir inicialmente até três
+                    linhas; caso ultrapasse, apresentar 'Ler mais'; ao
+                    expandir, apresentar 'Ler menos'; se a bio for
+                    curta, não exibir nenhuma dessas ações" — bioOverflows
+                    (medido em runtime via scrollHeight/clientHeight) é
+                    exatamente esse terceiro caso: só true quando o
+                    texto realmente transborda 3 linhas, nunca um botão
+                    decorativo que não revela nada a mais. Um botão só,
+                    alternando rótulo/ação (não dois botões distintos). */}
                 <p ref={bioRef} className={bioExpanded ? styles.bodyBio : `${styles.bodyBio} ${styles.bodyBioClamped}`}>
                   {artist.bio}
                 </p>
-                {bioOverflows && !bioExpanded && (
-                  <button type="button" className={styles.bioExpandButton} onClick={() => setBioExpanded(true)}>
-                    Ler biografia completa
+                {bioOverflows && (
+                  <button
+                    type="button"
+                    className={styles.bioExpandButton}
+                    onClick={() => setBioExpanded((v) => !v)}
+                    aria-expanded={bioExpanded}
+                  >
+                    {bioExpanded ? 'Ler menos' : 'Ler mais'}
                   </button>
                 )}
-                {/* "Possibilidade de expandir a bio E consultar o
-                    perfil completo" (direção visual 02/12/2026) — duas
-                    coisas distintas, nunca a mesma mecânica: expandir a
-                    bio (acima) só aparece quando o texto realmente
-                    transborda; "Ver perfil completo" abaixo é SEMPRE
-                    disponível, independente do tamanho da bio, porque
-                    especialidades/canais/comparar/nota de IA são
-                    funcionalidade real que não pode ficar inacessível só
-                    porque a bio de hoje é curta (catálogo fictício). */}
-                <button
-                  type="button"
-                  className={styles.profileExpandButton}
-                  onClick={() => setProfileExpanded((v) => !v)}
-                  aria-expanded={profileExpanded}
-                >
-                  {profileExpanded ? 'Ver menos' : 'Ver perfil completo'}
-                </button>
-                {profileExpanded && (
-                  <>
-                    {/* Seções com dado real — nunca uma seção vazia
+                {/* Achado da fundadora (02/12/2026, rodada 3): "perfil
+                    sempre mostrar, só a bio que usuário abre pra ler
+                    mais se tiver [transbordo real]" — removido o toggle
+                    "Ver perfil completo"/profileExpanded: especialidades,
+                    canais e a nota de IA agora sempre renderizam, nunca
+                    atrás de um segundo clique. Único mecanismo de
+                    expandir que resta é o da bio acima (bioOverflows),
+                    exatamente como pedido. "Visual padrão" independente
+                    do tamanho do texto: a bio tem seu próprio clamp de 3
+                    linhas (.bodyBioClamped) antes de expandir — é esse
+                    clamp que evita o painel desalinhar com textos
+                    grandes, não um teto nas seções abaixo (especialidade/
+                    canal são curtos por natureza, sempre quebram linha
+                    via flex-wrap em vez de esticar o layout). */}
+                {/* Seções com dado real — nunca uma seção vazia
                         fingindo existir (achado da fundadora: "não exiba
                         seções vazias ou funcionalidades indisponíveis").
                         Portfólio/trabalhos anteriores/vídeos ainda não têm
@@ -1319,8 +1330,6 @@ function BookingPreviewScreen() {
                     )}
                     {consultSummary && <p role="status">{consultSummary}</p>}
                     <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
-                  </>
-                )}
                 {/* Achado da fundadora: "remover o botão gigante
                     centralizado no rodapé de toda a página" — o CTA
                     deixa de ser um rodapé full-width por cima das
