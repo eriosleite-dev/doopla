@@ -330,7 +330,14 @@
    bug clássico do Safari iOS que o aspect-ratio anterior evitava de
    outra forma; dvh já soma/subtrai a barra de endereço retrátil
    sozinho. Desktop INALTERADO (min-height:auto reseta o novo valor). */
-.photoArea { position:relative; margin:0; border-radius:0; overflow:hidden; min-height:100vh; min-height:100dvh; background:#181614 }
+/* Correção de bug real (não um problema de carregamento): min-height
+   sozinho NÃO dá altura "definida" pro CSS, então .photoButton
+   (height:100%) e a <Image fill> dentro dele colapsavam pra 0px de
+   altura — a foto carregava (dado/bitmap ok) mas renderizava
+   invisível. height (não min-height) resolve: já era assim no
+   desktop (ver abaixo, height:calc(100vh - 64px)), por isso só o
+   mobile tinha o bug. */
+.photoArea { position:relative; margin:0; border-radius:0; overflow:hidden; height:100vh; height:100dvh; background:#181614 }
 @media (min-width:1024px){
   .photoArea { flex:0 0 50%; min-height:auto; aspect-ratio:auto; height:calc(100vh - 64px); position:sticky; top:0 }
 }
@@ -351,12 +358,18 @@
   .artistNavRight { left:auto; right:16px }
 }
 
-/* Mobile: sobe pro topo da foto (direção 02/12/2026 move a informação
-   pro rodapé via .body sobreposto — os pontos ficariam escondidos
-   atrás dela se continuassem embaixo). Desktop: inalterado, continua
-   embaixo (nunca houve sobreposição ali, .body não é overlay lá). */
-.dotPagination { position:absolute; left:0; right:0; top:calc(14px + env(safe-area-inset-top) + 44px); display:flex; justify-content:center; gap:5px }
-@media (min-width:1024px){ .dotPagination { top:auto; bottom:14px } }
+/* Correção (achado da fundadora, rodada 2 — 02/12/2026): "não quero
+   elementos soltos abaixo do logo" — tinha ido pro topo da foto por
+   engano numa tentativa anterior. Referência mostra os indicadores
+   próximos à parte INFERIOR da fotografia; aqui ficam ancorados ao
+   fundo de .photoArea (não de .body — índice de ARTISTA entre
+   visibleResults, não de foto dentro do perfil; ver nota no JSX),
+   numa faixa que cai dentro da zona do degradê onde já há contraste
+   suficiente mesmo no estado recolhido (ver .body acima). Desktop:
+   inalterado, sempre esteve embaixo (nunca houve sobreposição ali,
+   .body não é overlay lá). */
+.dotPagination { position:absolute; left:0; right:0; bottom:calc(40% + 16px); display:flex; justify-content:center; gap:5px }
+@media (min-width:1024px){ .dotPagination { bottom:14px } }
 .dot { width:5px; height:5px; border-radius:50%; background:rgba(251,249,242,.45) }
 .dotActive { background:#fbf9f2; width:14px; border-radius:3px }
 
@@ -383,7 +396,14 @@
 .body {
   position:absolute; left:0; right:0; bottom:0; min-height:40%;
   padding:24px 20px 110px;
-  background:linear-gradient(to top, #0c0b0b 0%, #0c0b0b 55%, transparent 100%);
+  background:linear-gradient(to top,
+    #0c0b0b 0%,
+    rgba(12,11,11,.96) 18%,
+    rgba(12,11,11,.86) 36%,
+    rgba(12,11,11,.64) 55%,
+    rgba(12,11,11,.36) 74%,
+    rgba(12,11,11,.12) 90%,
+    transparent 100%);
 }
 @media (min-width:1024px){
   .body {
@@ -476,12 +496,16 @@
     background:linear-gradient(to top, #121110 65%, transparent);
   }
 }
+/* Achado da fundadora (rodada 2 — 02/12/2026): "deve ser vermelho
+   Doopla, com texto e ícone brancos... não utilizar botão branco ou
+   off-white" — vale pra direção visual nova (mobile); desktop fica
+   INALTERADO nesta rodada (reset explícito abaixo, cor antiga). */
 .detailCtaButton {
   width:100%; max-width:480px; margin:0 auto; display:flex; align-items:center; justify-content:center; gap:8px;
-  background:#fbf9f2; color:#121110; border:0; border-radius:12px; padding:16px; font:700 15px Inter,sans-serif; cursor:pointer;
+  background:#e2291c; color:#fbf9f2; border:0; border-radius:12px; padding:16px; font:700 15px Inter,sans-serif; cursor:pointer;
 }
 @media (min-width:640px){ .detailCtaButton { max-width:560px } }
-@media (min-width:1024px){ .detailCtaButton { max-width:none } }
+@media (min-width:1024px){ .detailCtaButton { max-width:none; background:#fbf9f2; color:#121110 } }
 .detailCtaButton:disabled { opacity:.6; cursor:default }
 
 .placeholderTile { height:100%; display:flex; align-items:center; justify-content:center; gap:8px; color:#ff796c; background:linear-gradient(135deg,#2a1210,#181110) }

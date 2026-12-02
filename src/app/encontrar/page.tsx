@@ -1079,7 +1079,16 @@ function BookingPreviewScreen() {
                   </button>
                 )}
 
-                {visibleResults.length > 1 && (
+                {/* Discreto de verdade (achado da fundadora) só funciona
+                    até um número pequeno de pontos — acima disso uma
+                    fileira de 1 ponto por resultado deixa de ser um
+                    indicador e passa a ser ruído visual (o catálogo
+                    hoje tem 23 perfis). Por isso o teto: com busca
+                    ampla/sem filtro, escondemos em vez de mostrar algo
+                    que não ficaria discreto (mesmo princípio já usado
+                    em .galleryThumbs — nunca forçar um elemento que não
+                    cabe no espírito do pedido). */}
+                {visibleResults.length > 1 && visibleResults.length <= 8 && (
                   <div className={styles.dotPagination} role="tablist" aria-label="Perfis">
                     {visibleResults.map((p, i) => (
                       <span key={p.id} className={`${styles.dot} ${i === index ? styles.dotActive : ''}`} aria-hidden="true" />
