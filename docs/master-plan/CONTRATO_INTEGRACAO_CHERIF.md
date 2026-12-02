@@ -14,6 +14,8 @@
 
 Este documento **não é uma autorização de implementação**. É a proposta de contrato a ser revisada e alinhada antes de qualquer migration ou código estrutural novo — mesma regra do Checkpoint 0.
 
+> **Pendência registrada em 02/12/2026 (ainda não desenvolvida neste documento — ver Task #25 da sessão):** a fundadora pediu que a ação "Comparar com outros talentos" (estrelinhas, perfil individual de `/encontrar` — ver `docs/ai/decisions/0016-principio-ux-ia-reduz-interface-manual.md` §8), incluindo sua camada operacional (consultar disponibilidade, negociar condições, apresentar propostas), seja alinhada com a arquitetura de inteligência do Cherif. Isto não é uma decisão de engenharia unilateral — já está coberto, em princípio, pelas linhas `negotiation`/`availability`/`recommendation` da matriz da seção 1 abaixo (todas apontando pra ADR 0015), mas precisa de uma seção própria quando este contrato for atualizado com o pilar "Booking Ativo", pra deixar explícito que o "Comparar" do contratante é a mesma peça de arquitetura, não uma funcionalidade paralela.
+
 ---
 
 ## 1. O que já está desenhado e não deve ser reproposto

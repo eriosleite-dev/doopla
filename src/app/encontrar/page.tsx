@@ -172,6 +172,19 @@ function AiEyes() {
   );
 }
 
+// Linguagem visual de IA em toda a plataforma (achado da fundadora,
+// 02/12/2026 — ver ADR 0016 §8): estrelinhas = ação inteligente
+// iniciada pelo usuário (este ícone); olhinhos (AiEyes acima) =
+// intervenção espontânea da IA. Nunca o mesmo ícone pros dois.
+function SparklesIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M11 2.5c.18 2.29 1.9 4.01 4.19 4.19a.31.31 0 0 1 0 .62c-2.29.18-4.01 1.9-4.19 4.19a.31.31 0 0 1-.62 0c-.18-2.29-1.9-4.01-4.19-4.19a.31.31 0 0 1 0-.62c2.29-.18 4.01-1.9 4.19-4.19a.31.31 0 0 1 .62 0Z" />
+      <path d="M18.3 13.2c.11 1.37 1.14 2.4 2.51 2.51a.19.19 0 0 1 0 .38c-1.37.11-2.4 1.14-2.51 2.51a.19.19 0 0 1-.38 0c-.11-1.37-1.14-2.4-2.51-2.51a.19.19 0 0 1 0-.38c1.37-.11 2.4-1.14 2.51-2.51a.19.19 0 0 1 .38 0Z" />
+    </svg>
+  );
+}
+
 function StarIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true">
@@ -235,6 +248,12 @@ function BookingPreviewScreen() {
   const [slideAnim, setSlideAnim] = useState<SlideAnim>('');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [consultSummary, setConsultSummary] = useState<string | null>(null);
+  // Achado da fundadora (02/12/2026): "estrelinhas = ação inteligente
+  // iniciada pelo usuário" (ver ADR 0016 §8) — compareSummary é o
+  // resultado dessa ação (botão "Comparar com outros talentos"),
+  // sempre invalidado junto de consultSummary (mesmos 3 pontos:
+  // nova busca, abrir outro perfil, navegar entre artistas).
+  const [compareSummary, setCompareSummary] = useState<string | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -421,6 +440,7 @@ function BookingPreviewScreen() {
     setBrief(trimmed);
     setIndex(0);
     setConsultSummary(null);
+    setCompareSummary(null);
     setGalleryOpen(false);
   }
 
@@ -475,6 +495,7 @@ function BookingPreviewScreen() {
   function openDetail(i: number) {
     setIndex(i);
     setConsultSummary(null);
+    setCompareSummary(null);
     setGalleryOpen(false);
     setDetailOpen(true);
   }
@@ -487,6 +508,7 @@ function BookingPreviewScreen() {
     const nextIndex = Math.max(0, Math.min(visibleResults.length - 1, index + step));
     if (nextIndex === index) return;
     setConsultSummary(null);
+    setCompareSummary(null);
     setGalleryOpen(false);
     if (reducedMotion) {
       setIndex(nextIndex);
@@ -589,6 +611,28 @@ function BookingPreviewScreen() {
     parts.push('No lançamento, a Doopla consultará o artista pelo WhatsApp após sua autorização.');
     parts.push('Nenhuma mensagem foi enviada.');
     setConsultSummary(parts.join(' '));
+  }
+
+  // Achado da fundadora (02/12/2026): "Comparar com outros talentos"
+  // (estrelinhas — ação do usuário, não sugestão espontânea da IA; ver
+  // ADR 0016 §8). Mesma disciplina de simulateConsult: nunca inventa
+  // um resultado de análise (ADR 0014 §1.4 proíbe % de compatibilidade
+  // fictícia), só confirma o pedido e diz honestamente que a análise
+  // em si — perfil, especialidades, portfólio, avaliações, adequação
+  // ao evento, direto na conversa com a Doopla — ainda não existe.
+  // Contexto vem da busca/favoritos atuais, nunca de uma lista
+  // montada manualmente (achado explícito).
+  function simulateCompare() {
+    if (!artist) return;
+    const others = savedProfiles.filter((p) => p.id !== artist.id);
+    const parts = [
+      others.length > 0
+        ? `Comparando ${artist.name} com ${others.length === 1 ? others[0].name : `os outros ${others.length} talentos favoritados`} nesta busca.`
+        : `Comparando ${artist.name} com outros talentos relevantes para esta busca.`,
+    ];
+    parts.push('No lançamento, a Doopla vai analisar perfil, especialidades, portfólio, avaliações e adequação ao evento direto na conversa — sem precisar montar uma lista manualmente.');
+    parts.push('Nenhuma análise foi realizada ainda.');
+    setCompareSummary(parts.join(' '));
   }
 
   // Achado da fundadora ("gostei da opção de share a página do
@@ -1286,6 +1330,27 @@ function BookingPreviewScreen() {
                     aninhado aqui, porque fixed ignora o pai; sticky-ao-
                     fundo-da-coluna só no desktop). */}
                 <div className={styles.detailCta}>
+                  {/* Achado da fundadora (02/12/2026): "Comparar com
+                      outros talentos", ícone de estrelinhas, acima do
+                      CTA vermelho, texto branco centralizado sem
+                      borda/fundo — ver referência anexada. Estrelinhas
+                      = ação INICIADA PELO USUÁRIO (ADR 0016 §8),
+                      nunca confundir com os olhinhos do .aiNote acima
+                      (sugestão espontânea da IA). simulateCompare só
+                      confirma o pedido com a mesma honestidade de
+                      simulateConsult — nenhuma análise de verdade
+                      acontece ainda (depende de conversa com a Doopla,
+                      ainda não construída). */}
+                  <button
+                    type="button"
+                    className={styles.compareAction}
+                    onClick={simulateCompare}
+                    disabled={Boolean(compareSummary)}
+                  >
+                    <SparklesIcon />
+                    Comparar com outros talentos
+                  </button>
+                  {compareSummary && <p role="status" className={styles.compareActionSummary}>{compareSummary}</p>}
                   <button type="button" className={styles.detailCtaButton} onClick={simulateConsult} disabled={Boolean(consultSummary)}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="5" width="18" height="16" rx="2" />

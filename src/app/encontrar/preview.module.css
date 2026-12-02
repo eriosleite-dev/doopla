@@ -468,6 +468,21 @@
 .aiNoteEyePupil { width:5px; height:5px; border-radius:50%; background:#121110 }
 .aiNoteText { color:rgba(251,249,242,.8); font-size:13px; line-height:1.5; margin:0 }
 
+/* "Comparar com outros talentos" (achado da fundadora, 02/12/2026) —
+   estrelinhas = ação iniciada pelo usuário (ADR 0016 §8), sempre
+   dentro do MESMO painel do CTA vermelho, nunca um card/fundo
+   próprio: "sem borda ou fundo adicional", texto branco centralizado,
+   acima do botão vermelho. compareActionSummary usa a mesma
+   discrição visual de .channelsNote (itálico, menor, sem destaque) —
+   é só a confirmação honesta do pedido, nunca o resultado de uma
+   análise que não aconteceu de verdade. */
+.compareAction {
+  display:flex; align-items:center; justify-content:center; gap:6px; width:100%;
+  background:none; border:0; margin:0 0 14px; padding:0; color:#fbf9f2; font:700 14px Inter,sans-serif; cursor:pointer;
+}
+.compareAction:disabled { opacity:.6; cursor:default }
+.compareActionSummary { margin:-6px 0 14px; color:rgba(251,249,242,.7); font-size:12.5px; line-height:1.5; text-align:center }
+
 /* CTA. Mobile: fixo no rodapé da TELA (position:fixed — funciona
    mesmo estando aninhado dentro de .body agora, porque fixed ignora
    o pai), nunca sobrepõe conteúdo (.body reserva o espaço no seu
