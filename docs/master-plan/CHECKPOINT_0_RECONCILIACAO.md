@@ -41,6 +41,10 @@ A fundadora revisou a versão de 01/12 deste documento com o ChatGPT e aprovou a
 
 ---
 
+## 0.2 Nova direção visual aprovada (02/12/2026) — perfil individual e grid, estilo editorial/Tinder
+
+A fundadora aprovou uma referência visual oficial (mockup, não componente real) pra unificar a linguagem do perfil individual com a do grid de descoberta — foto full-bleed com toda informação sobreposta via degradê, nunca em bloco separado. Especificação completa, histórico e status de implementação em `docs/product/DISCOVERY_PRODUCT_SPEC.md`, seção 10 (entrada de 02/12/2026) — esse documento continua sendo a referência oficial de interface desta feature, registrado aqui só como ponteiro para não duplicar conteúdo. **Nota sobre "Roadmap Mestre":** a fundadora pediu o registro também no "Roadmap Mestre" — não localizei esse documento no repositório (o ADR 0015 já tinha perguntado isso sem resposta); por ora o registro vive nos dois documentos citados acima. Implementação em andamento, branch separada, sem deploy em produção sem aprovação explícita.
+
 ## 1. Estado real de branch, commit e divergência
 
 **Requisito do plano (item 1 do "Primeiro checkpoint"):** confirmar branch e commit realmente implantados vs. o que a auditoria de 30/11 examinou (`claude/categoria-b-supabase-env-qsbdq9` @ `07d3c5d`), sem presumir o branch antigo `claude/doopla-backend-login-db-fj5j3y` (parado desde 25/08).

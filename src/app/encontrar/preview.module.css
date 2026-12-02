@@ -255,12 +255,47 @@
    Ícones de fechar/favoritar/compartilhar deixam de flutuar soltos
    sobre a foto — achado (mobile): "botão voltar, favorito e
    compartilhamento" pertencem ao header, não à imagem. */
+/* Direção visual 02/12/2026: "logo sobreposta à fotografia, centralizada
+   na parte superior... botões de voltar, favoritar e compartilhar
+   sobrepostos à imagem" — no mobile o header deixa de ser uma faixa
+   vermelha sólida empurrando a foto pra baixo e passa a flutuar SOBRE
+   ela (position:absolute, fora do fluxo de .detailOverlay — por isso
+   .detailScroll, o outro filho flex, naturalmente ocupa a tela
+   inteira). Degradê sutil (não vermelho sólido) só pra garantir
+   contraste dos ícones/logo contra qualquer foto. Desktop INALTERADO:
+   reseta pro header vermelho sólido em fluxo normal de sempre. */
 .detailHeader {
-  position:relative; flex:none; width:100%; background:#e2291c; display:flex; align-items:center;
+  position:absolute; top:0; left:0; right:0; z-index:5; width:100%; display:flex; align-items:center;
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(to bottom, rgba(12,11,11,.55), transparent);
 }
 @media (min-width:640px){ .detailHeader { padding-left:20px; padding-right:20px } }
-@media (min-width:1024px){ .detailHeader { padding:0 24px; height:64px } }
+@media (min-width:1024px){ .detailHeader { position:relative; top:auto; background:#e2291c; padding:0 24px; height:64px } }
+
+/* Ícones/logo escuros (calibrados pro fundo vermelho sólido) viram
+   claros aqui dentro — SOMENTE dentro de .detailHeader (seletor
+   descendente escopado neste arquivo), nunca a regra base de
+   .backButton/.topBarIconButton/.brand usada no header principal da
+   grade, que continua vermelho+preto como sempre. Olhos do wordmark
+   (.dot/.pupil) INVERTEM mantendo a mesma relação lógica de sempre
+   (fundo do "o" = cor da letra, pupila = oposto) — nunca uma
+   simplificação do mascote oficial, só o mesmo par de cores trocado de
+   contexto (mesmo princípio que já existia entre header vermelho e
+   corpo escuro). Desktop reseta pras cores originais. */
+.detailHeader .backButton,
+.detailHeader .topBarIconButton {
+  background:rgba(18,17,16,.45); color:#fbf9f2;
+}
+.detailHeader .brand { color:#fbf9f2 }
+.detailHeader .brand :global(.dot) { background:#fbf9f2 }
+.detailHeader .brand :global(.dot) :global(.pupil) { background:#121110 }
+@media (min-width:1024px){
+  .detailHeader .backButton,
+  .detailHeader .topBarIconButton { background:rgba(18,17,16,.12); color:#121110 }
+  .detailHeader .brand { color:#121110 }
+  .detailHeader .brand :global(.dot) { background:#121110 }
+  .detailHeader .brand :global(.dot) :global(.pupil) { background:#fbf9f2 }
+}
 .shareFeedback {
   position:absolute; top:100%; right:16px; margin-top:8px; background:#fbf9f2; color:#121110;
   font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; white-space:nowrap; z-index:1;
@@ -272,7 +307,7 @@
    perfil "excessivamente centralizado" com sobra vazia nas laterais.
    Mobile/tablet: 1 coluna (foto em cima, full-bleed; info abaixo).
    Desktop: 2 colunas ocupando a tela inteira, lado a lado. */
-.card { width:100%; touch-action:pan-y; transition:transform 220ms ease, opacity 220ms ease }
+.card { position:relative; width:100%; touch-action:pan-y; transition:transform 220ms ease, opacity 220ms ease }
 @media (min-width:1024px){ .card { display:flex; align-items:flex-start } }
 .outLeft { transform:translateX(-115%) rotate(-7deg); opacity:0 }
 .outRight { transform:translateX(115%) rotate(7deg); opacity:0 }
@@ -288,9 +323,16 @@
    (100vh menos os 64px do header), sticky — permanece visível
    enquanto a coluna de informação rola ao lado (achado: "manter a
    fotografia visível enquanto o usuário explora as informações"). */
-.photoArea { position:relative; margin:0; border-radius:0; overflow:hidden; aspect-ratio:4/5; background:#181614 }
+/* Direção visual 02/12/2026 (DISCOVERY_PRODUCT_SPEC.md §10): no
+   mobile a foto deixa de ter uma proporção fixa (4:5) e passa a ocupar
+   literalmente toda a altura da tela — min-height DUPLICADO (100vh de
+   fallback, 100dvh de verdade) é o jeito correto de resolver o mesmo
+   bug clássico do Safari iOS que o aspect-ratio anterior evitava de
+   outra forma; dvh já soma/subtrai a barra de endereço retrátil
+   sozinho. Desktop INALTERADO (min-height:auto reseta o novo valor). */
+.photoArea { position:relative; margin:0; border-radius:0; overflow:hidden; min-height:100vh; min-height:100dvh; background:#181614 }
 @media (min-width:1024px){
-  .photoArea { flex:0 0 50%; aspect-ratio:auto; height:calc(100vh - 64px); position:sticky; top:0 }
+  .photoArea { flex:0 0 50%; min-height:auto; aspect-ratio:auto; height:calc(100vh - 64px); position:sticky; top:0 }
 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
 .photo { object-fit:cover }
@@ -309,7 +351,12 @@
   .artistNavRight { left:auto; right:16px }
 }
 
-.dotPagination { position:absolute; left:0; right:0; bottom:14px; display:flex; justify-content:center; gap:5px }
+/* Mobile: sobe pro topo da foto (direção 02/12/2026 move a informação
+   pro rodapé via .body sobreposto — os pontos ficariam escondidos
+   atrás dela se continuassem embaixo). Desktop: inalterado, continua
+   embaixo (nunca houve sobreposição ali, .body não é overlay lá). */
+.dotPagination { position:absolute; left:0; right:0; top:calc(14px + env(safe-area-inset-top) + 44px); display:flex; justify-content:center; gap:5px }
+@media (min-width:1024px){ .dotPagination { top:auto; bottom:14px } }
 .dot { width:5px; height:5px; border-radius:50%; background:rgba(251,249,242,.45) }
 .dotActive { background:#fbf9f2; width:14px; border-radius:3px }
 
@@ -318,27 +365,58 @@
    .detailCta abaixo) poder ficar sticky no fundo da PRÓPRIA coluna
    mesmo com bio curta — nunca mais o "botão gigante centralizado no
    rodapé de toda a página" (que antes atravessava as duas colunas). */
-.body { padding:20px 20px 110px }
+/* Direção visual 02/12/2026: no mobile, a informação deixa de ser uma
+   seção em fluxo normal ABAIXO da foto e passa a ficar SOBREPOSTA a
+   ela — position:absolute ancorado no fundo de .card (que agora é
+   position:relative), com um degradê escuro garantindo legibilidade
+   sem nunca virar um bloco sólido separando foto de texto (pedido
+   explícito: "sem separar a foto das informações em um bloco
+   sólido"). min-height (não height fixo) é só um piso — bio expandida
+   ou "Ver perfil completo" aberto crescem o painel pra cima
+   naturalmente, nunca cortam conteúdo atrás de scroll interno. Os
+   stops do degradê ficam sólidos já a 55% da altura do próprio painel
+   (não da tela) — a maior parte do texto sempre cai na zona já escura;
+   text-shadow nos elementos de texto (ver .bodyName etc.) é a segunda
+   camada de segurança pra legibilidade sobre foto clara. Desktop
+   INALTERADO: reseta position/background/min-height pros valores de
+   sempre (coluna de informação em fluxo normal ao lado da foto). */
+.body {
+  position:absolute; left:0; right:0; bottom:0; min-height:40%;
+  padding:24px 20px 110px;
+  background:linear-gradient(to top, #0c0b0b 0%, #0c0b0b 55%, transparent 100%);
+}
 @media (min-width:1024px){
-  .body { flex:1; min-width:0; display:flex; flex-direction:column; min-height:calc(100vh - 64px); padding:40px 48px 0 }
+  .body {
+    position:static; min-height:calc(100vh - 64px); background:none;
+    flex:1; min-width:0; display:flex; flex-direction:column; padding:40px 48px 0;
+  }
 }
 .bodyTopRow { display:flex; align-items:center; justify-content:space-between; gap:10px }
 /* "o nome artístico deve ter maior destaque" — bem maior que antes
    (20-24px → 26-40px), principal elemento tipográfico da tela. */
-.bodyName { display:flex; align-items:center; gap:8px; font:700 clamp(26px,4vw,40px) 'Familjen Grotesk',sans-serif; margin:0; min-width:0; letter-spacing:-0.01em }
+/* text-shadow — segunda camada de legibilidade (depois do degradê de
+   .body) pra texto sobre foto variável; sem efeito perceptível sobre o
+   fundo sólido do desktop (nunca removido lá, custo zero). */
+.bodyName { display:flex; align-items:center; gap:8px; font:700 clamp(26px,4vw,40px) 'Familjen Grotesk',sans-serif; margin:0; min-width:0; letter-spacing:-0.01em; text-shadow:0 1px 10px rgba(0,0,0,.5) }
 .bodyVerified { flex:none }
-.bodyRating { flex:none; display:flex; align-items:center; gap:4px; font:700 15px Inter,sans-serif; margin:0; color:#fbf9f2 }
+.bodyRating { flex:none; display:flex; align-items:center; gap:4px; font:700 15px Inter,sans-serif; margin:0; color:#fbf9f2; text-shadow:0 1px 10px rgba(0,0,0,.5) }
 .bodyRatingStar { color:#fbf9f2 }
 .bodyRatingCount { font-weight:500; color:rgba(251,249,242,.55) }
-.bodyCategory { color:rgba(251,249,242,.65); font:600 14.5px Inter,sans-serif; margin:8px 0 0 }
-.bodyLocation { display:flex; align-items:center; gap:4px; color:rgba(251,249,242,.6); font-size:13px; margin:4px 0 0 }
-.bodyBio { color:#fbf9f2; font-size:15px; line-height:1.65; margin:20px 0 0; max-width:640px }
+.bodyCategory { color:rgba(251,249,242,.65); font:600 14.5px Inter,sans-serif; margin:8px 0 0; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+.bodyLocation { display:flex; align-items:center; gap:4px; color:rgba(251,249,242,.6); font-size:13px; margin:4px 0 0; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+.bodyBio { color:#fbf9f2; font-size:15px; line-height:1.65; margin:20px 0 0; max-width:640px; text-shadow:0 1px 8px rgba(0,0,0,.5) }
 /* "Ler biografia completa" — só aparece quando o texto realmente
    transborda 3 linhas (medido em runtime, ver page.tsx); com o dado
    fictício de hoje (bios de 1 frase) isso nunca acontece, de
    propósito: nunca um botão "ler mais" que não revela nada a mais. */
 .bodyBioClamped { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
 .bioExpandButton { display:block; margin:8px 0 0; padding:0; background:none; border:0; color:#fbf9f2; font:700 13px Inter,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:left }
+
+/* "Ver perfil completo" — mesmo tratamento visual do botão de bio
+   acima (mesmo princípio: texto sublinhado, nunca mais um botão-cápsula),
+   mas SEMPRE visível (ver nota no JSX) — margem maior porque, ao
+   contrário do botão de bio, nunca fica logo colado ao parágrafo. */
+.profileExpandButton { display:block; margin:16px 0 0; padding:0; background:none; border:0; color:#fbf9f2; font:700 13px Inter,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; text-align:left; text-shadow:0 1px 8px rgba(0,0,0,.5) }
 
 .profileSection { margin:24px 0 0 }
 .profileSectionTitle { font:700 12.5px 'Familjen Grotesk',sans-serif; text-transform:uppercase; letter-spacing:.04em; color:rgba(251,249,242,.5); margin:0 0 8px }

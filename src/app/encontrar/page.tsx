@@ -237,6 +237,13 @@ function BookingPreviewScreen() {
   const [bioExpanded, setBioExpanded] = useState(false);
   const [bioOverflows, setBioOverflows] = useState(false);
   const bioRef = useRef<HTMLParagraphElement>(null);
+  // Direção visual aprovada 02/12/2026 (ver DISCOVERY_PRODUCT_SPEC.md
+  // §10): perfil mobile vira full-bleed com informação sobreposta à
+  // foto — separado de bioExpanded (que só controla o texto da bio em
+  // si, sem mudança nenhuma): este estado controla a seção "Ver perfil
+  // completo" (especialidades/canais/comparar/nota de IA), sempre
+  // disponível mesmo quando a bio é curta e nunca transborda.
+  const [profileExpanded, setProfileExpanded] = useState(false);
   const favorites = useDemoFavorites();
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const slideTimer = useRef<number | null>(null);
@@ -524,6 +531,7 @@ function BookingPreviewScreen() {
     // nunca setState síncrono direto no corpo do efeito.
     const timer = setTimeout(() => {
       setBioExpanded(false);
+      setProfileExpanded(false);
       const el = bioRef.current;
       setBioOverflows(el ? el.scrollHeight > el.clientHeight + 1 : false);
     }, 0);
@@ -1125,87 +1133,108 @@ function BookingPreviewScreen() {
                     Ler biografia completa
                   </button>
                 )}
-                {/* Seções com dado real — nunca uma seção vazia
-                    fingindo existir (achado da fundadora: "não exiba
-                    seções vazias ou funcionalidades indisponíveis").
-                    Portfólio/trabalhos anteriores/vídeos ainda não têm
-                    dado nenhum no catálogo fictício, então não
-                    aparecem aqui até existir conteúdo de verdade. */}
-                {artist.style_tags.length > 0 && (
-                  <div className={styles.profileSection}>
-                    <h3 className={styles.profileSectionTitle}>Especialidades</h3>
-                    <div className={styles.channelsPreview}>
-                      {artist.style_tags.map((tag) => (
-                        <span key={tag} className={styles.styleChip}>
-                          {tag}
-                        </span>
-                      ))}
+                {/* "Possibilidade de expandir a bio E consultar o
+                    perfil completo" (direção visual 02/12/2026) — duas
+                    coisas distintas, nunca a mesma mecânica: expandir a
+                    bio (acima) só aparece quando o texto realmente
+                    transborda; "Ver perfil completo" abaixo é SEMPRE
+                    disponível, independente do tamanho da bio, porque
+                    especialidades/canais/comparar/nota de IA são
+                    funcionalidade real que não pode ficar inacessível só
+                    porque a bio de hoje é curta (catálogo fictício). */}
+                <button
+                  type="button"
+                  className={styles.profileExpandButton}
+                  onClick={() => setProfileExpanded((v) => !v)}
+                  aria-expanded={profileExpanded}
+                >
+                  {profileExpanded ? 'Ver menos' : 'Ver perfil completo'}
+                </button>
+                {profileExpanded && (
+                  <>
+                    {/* Seções com dado real — nunca uma seção vazia
+                        fingindo existir (achado da fundadora: "não exiba
+                        seções vazias ou funcionalidades indisponíveis").
+                        Portfólio/trabalhos anteriores/vídeos ainda não têm
+                        dado nenhum no catálogo fictício, então não
+                        aparecem aqui até existir conteúdo de verdade. */}
+                    {artist.style_tags.length > 0 && (
+                      <div className={styles.profileSection}>
+                        <h3 className={styles.profileSectionTitle}>Especialidades</h3>
+                        <div className={styles.channelsPreview}>
+                          {artist.style_tags.map((tag) => (
+                            <span key={tag} className={styles.styleChip}>
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* Nunca um link de verdade pro Instagram/site/e-mail do
+                        artista — mesmo em simulação (achado da fundadora,
+                        30/11/2026): se a pessoa pudesse sair direto pro
+                        Instagram, ela pularia a Doopla, que é quem
+                        representa o artista no contato. Ícones (não
+                        emoji) — achado: "não utilizar emojis como ícones
+                        de interface". */}
+                    <div className={styles.channelsRow}>
+                      <span className={styles.channelItem}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none" />
+                        </svg>
+                        Instagram
+                      </span>
+                      <span className={styles.channelItem}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M10 13a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.4 1.4" />
+                          <path d="M14 11a4 4 0 0 0-5.66 0L5.5 13.83a4 4 0 0 0 5.66 5.66l1.4-1.4" />
+                        </svg>
+                        portfólio
+                      </span>
+                      <span className={styles.channelItem}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <path d="M3 7l9 6 9-6" />
+                        </svg>
+                        e-mail
+                      </span>
                     </div>
-                  </div>
+                    {/* "Adicionar à comparação" — mesmo padrão já aprovado
+                        (ADR 0014 §6, reusado da lista de salvos): visível,
+                        mas desativado até compare-public-profiles estar de
+                        fato ligada a este catálogo fictício. Nunca
+                        escondido, nunca fingindo funcionar. */}
+                    <div className={styles.compareButton}>
+                      <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
+                        Adicionar à comparação
+                      </button>
+                    </div>
+                    {/* IA contextual discreta — só aparece com uma
+                        interação real (perfil aberto), nunca solta na
+                        tela (achado: "a identidade da inteligência
+                        artificial deve aparecer de forma discreta e
+                        contextual"). Ver cálculo de aiNote: explica
+                        relevância real quando vem de busca, nunca um
+                        percentual ou justificativa inventada. */}
+                    {aiNote && (
+                      <div className={styles.aiNote}>
+                        <span className={styles.aiNoteEyes} aria-hidden="true">
+                          <span className={styles.aiNoteEye}>
+                            <span className={styles.aiNoteEyePupil} />
+                          </span>
+                          <span className={styles.aiNoteEye}>
+                            <span className={styles.aiNoteEyePupil} />
+                          </span>
+                        </span>
+                        <p className={styles.aiNoteText}>{aiNote}</p>
+                      </div>
+                    )}
+                    {consultSummary && <p role="status">{consultSummary}</p>}
+                    <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
+                  </>
                 )}
-                {/* Nunca um link de verdade pro Instagram/site/e-mail do
-                    artista — mesmo em simulação (achado da fundadora,
-                    30/11/2026): se a pessoa pudesse sair direto pro
-                    Instagram, ela pularia a Doopla, que é quem
-                    representa o artista no contato. Ícones (não
-                    emoji) — achado: "não utilizar emojis como ícones
-                    de interface". */}
-                <div className={styles.channelsRow}>
-                  <span className={styles.channelItem}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="5" />
-                      <circle cx="12" cy="12" r="4" />
-                      <circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none" />
-                    </svg>
-                    Instagram
-                  </span>
-                  <span className={styles.channelItem}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M10 13a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.4 1.4" />
-                      <path d="M14 11a4 4 0 0 0-5.66 0L5.5 13.83a4 4 0 0 0 5.66 5.66l1.4-1.4" />
-                    </svg>
-                    portfólio
-                  </span>
-                  <span className={styles.channelItem}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="5" width="18" height="14" rx="2" />
-                      <path d="M3 7l9 6 9-6" />
-                    </svg>
-                    e-mail
-                  </span>
-                </div>
-                {/* "Adicionar à comparação" — mesmo padrão já aprovado
-                    (ADR 0014 §6, reusado da lista de salvos): visível,
-                    mas desativado até compare-public-profiles estar de
-                    fato ligada a este catálogo fictício. Nunca
-                    escondido, nunca fingindo funcionar. */}
-                <div className={styles.compareButton}>
-                  <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
-                    Adicionar à comparação
-                  </button>
-                </div>
-                {/* IA contextual discreta — só aparece com uma
-                    interação real (perfil aberto), nunca solta na
-                    tela (achado: "a identidade da inteligência
-                    artificial deve aparecer de forma discreta e
-                    contextual"). Ver cálculo de aiNote: explica
-                    relevância real quando vem de busca, nunca um
-                    percentual ou justificativa inventada. */}
-                {aiNote && (
-                  <div className={styles.aiNote}>
-                    <span className={styles.aiNoteEyes} aria-hidden="true">
-                      <span className={styles.aiNoteEye}>
-                        <span className={styles.aiNoteEyePupil} />
-                      </span>
-                      <span className={styles.aiNoteEye}>
-                        <span className={styles.aiNoteEyePupil} />
-                      </span>
-                    </span>
-                    <p className={styles.aiNoteText}>{aiNote}</p>
-                  </div>
-                )}
-                {consultSummary && <p role="status">{consultSummary}</p>}
-                <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
                 {/* Achado da fundadora: "remover o botão gigante
                     centralizado no rodapé de toda a página" — o CTA
                     deixa de ser um rodapé full-width por cima das
