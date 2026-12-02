@@ -1,7 +1,7 @@
 # ADR 0015 — Motor de negociação (bilateral, multi-artista): desenho técnico proposto
 
 - **Data:** 2026-12-01
-- **Status:** PROPOSTA PENDENTE DE APROVAÇÃO. Documento/arquitetura apenas — nenhuma migration, nenhuma ferramenta de escrita, nenhum código de produção foi tocado pra escrever isto. Nada aqui deve ser implementado antes da fundadora aprovar e do ChatGPT (Head of AI) revisar.
+- **Status:** PROPOSTA PENDENTE DE APROVAÇÃO. Documento/arquitetura apenas — nenhuma migration, nenhuma ferramenta de escrita, nenhum código de produção foi tocado pra escrever isto. Nada aqui deve ser implementado antes da fundadora aprovar e do ChatGPT (Head of AI) revisar. **Rodada 2 (02/12/2026):** fundadora revisou este ADR cruzado com o Doopla App Master Plan e revogou a recomendação de adiar `casting_projects` — ver seção "Rodada 2" ao final; projeto multiartista precisa de estrutura formal mínima desde já, faseável, nunca tag informal. Resto do desenho original inalterado.
 - **Autor:** Claude Code (Principal AI Engineer), a pedido explícito da fundadora, pra uso na revisão do ChatGPT e na definição de escopo do futuro engenheiro de IA da Doopla.
 - **Branch/commit em que a auditoria foi feita:** `feature/previa-booking-contratante` @ `12d29d0`.
 - **Relacionado:** `docs/ai/AI_ENGINEERING_CHARTER.md` (Fase 1 memória, Fase 3 execução agêntica); ADR 0004 (fundação de memória/preferências); ADR 0012 (padrão de supersessão, reaproveitado aqui); ADR 0014 (auditoria que originou esta proposta).
@@ -108,3 +108,31 @@ negociação individual; negociação simultânea (3+ artistas, 1 vaga); preserv
 **Roadmap Mestre:** esta proposta ainda não foi conferida contra o Roadmap Mestre da Doopla — não encontrei esse documento durante a auditoria (pode estar fora do repositório, ou eu não sei o nome/local exato do arquivo). Antes da aprovação final, preciso que você aponte onde ele vive (arquivo no repo, ou outro lugar) pra eu confirmar que esta sequência não conflita com prioridades já definidas lá — ou, se preferir, isso fica como item de revisão do ChatGPT.
 
 Fico no aguardo da sua aprovação (e da revisão do ChatGPT) antes de tocar em qualquer schema ou ferramenta daqui.
+
+---
+
+# Rodada 2 (02/12/2026) — Decisão da fundadora: projeto multiartista precisa de estrutura formal mínima, não tags informais
+
+Checkpoint 0 do Doopla App Master Plan (`docs/master-plan/CHECKPOINT_0_RECONCILIACAO.md`) citou a seção 1 deste ADR ao cruzá-lo com o Master Plan — achado que a seção 1 original não tinha como antecipar, porque este ADR foi escrito antes do pacote do Master Plan existir. A fundadora revisou os dois documentos com o ChatGPT e decidiu:
+
+> Não aprovo a utilização de tags informais como solução estrutural para projetos multiartistas. Essa funcionalidade não é hipotética: faz parte da estratégia de contratação, Network Intelligence, comunidade e B2B da Doopla. Podemos fasear a implementação, mas precisamos de uma estrutura mínima formal de projetos, requisitos por função e negociações relacionadas, preparada para orçamentos globais e individuais, comparação de candidatos e múltiplos bookings.
+
+**Isto revoga a linha "Projeto" da tabela da seção 1** ("Não criar `casting_projects` agora... `hiring_needs.project_id` fica como `uuid` nullable e sem FK ainda") e a entrada correspondente na tabela da seção 10 ("(a) `hiring_needs`/`project_id` nullable agora vs. `casting_projects` completo já — recomendo nullable agora"). Nenhuma outra parte deste ADR muda — negociação bilateral, versionamento de proposta, isolamento estrutural, framework de ferramentas e memória do contratante continuam exatamente como desenhados na seção 1.
+
+## 1R. Projeto — revisão mínima e proporcional (substitui a linha "Projeto" da seção 1)
+
+Em vez de reabrir o desenho inteiro, a revisão é cirúrgica — exatamente o necessário pra sair de "tag informal" pra "estrutura formal", sem construir um sistema de gestão de projetos que a fundadora não pediu:
+
+| Item | Desenho original (seção 1) | Revisão (esta rodada) |
+|---|---|---|
+| Tabela de projeto | Não criar agora | **Criar `hiring_projects`** (nova): `id`, `hirer_id`, `title` (texto curto, ex. "Campanha de verão"), `global_budget_cents` (nullable, moeda explícita), `status` (`open`/`in_progress`/`completed`/`cancelled`), `created_at` |
+| `hiring_needs.project_id` | `uuid` nullable, **sem FK** ("comentário no schema apontando a entidade futura") | **FK real** para `hiring_projects.id`, continua nullable — uma contratação avulsa de 1 papel não é obrigada a existir dentro de um projeto, mas quando há 2+ papéis pro mesmo objetivo, o vínculo agora é íntegro no banco, não um comentário |
+| Orçamento por papel | Implícito em `negotiation_proposals.payload` (preço negociado) | **Campo próprio em `hiring_needs`**: `role_budget_cents` (nullable) — orçamento TETO autorizado pelo contratante para aquele papel especificamente, existente ANTES de qualquer proposta chegar (é o que autoriza o agente a negociar, não o resultado da negociação) |
+| Comparação de candidatos | Já coberta — "é a existência de uma linha em `negotiations`" | **Sem mudança** — múltiplas `negotiations` sob o mesmo `hiring_need` já são a comparação; a revisão só dá a elas um `project_id` real pra agrupar visualmente quando há múltiplos papéis |
+| Múltiplos bookings | Já coberto — cada `negotiation.status='confirmed'` vira um `booking` | **Sem mudança de mecânica**, só ganha uma view/query nova: todos os `bookings` originados de `negotiations` cujo `hiring_need.project_id` é o mesmo — "ver o projeto inteiro" sem duplicar nenhum registro |
+
+**Por que isto continua pequeno e faseável, não um redesenho:** nenhuma tabela nova além de `hiring_projects` (uma tabela simples, ~5 colunas); nenhuma mudança em `negotiations`/`negotiation_proposals`/`negotiation_events`/isolamento bilateral/framework de ferramentas — tudo isso permanece como já desenhado. A fundadora pediu explicitamente para não tratar isto como hipotético, e a revisão responde com o mínimo que faz "projeto" parar de ser uma tag e virar um registro real com FK, sem inventar gestão de tarefas, cronograma ou qualquer outra funcionalidade de projeto que ninguém pediu.
+
+**Consequência para a tabela da seção 10 (divisão de responsabilidades):** a decisão (a) da linha "Decisão de arquitetura pendente" está resolvida — `hiring_projects` nasce completa, não nullable-sem-FK. As decisões (b) `hirer_memories` espelhada, (c) `negotiation_events` tabela nova, e (d) reservas temporárias continuam como estavam (nenhuma delas foi revisada por esta rodada). A pergunta de (d) — se `bookings` tem algum estado de retenção/hold — já foi respondida independentemente pelo Checkpoint 0 (seção 2, ID 09): o enum real é `proposta_enviada/aceita/recusada/aguardando_pagamento/concluida/cancelada`, sem estado de hold — confirma que a hipótese de fallback original (`negotiations.status='accepted_pending_booking'` cobrir o papel sem reserva formal em `bookings`) é a leitura correta.
+
+Nenhum schema foi tocado para escrever esta revisão — mesma regra da seção 1 original: aguardando aprovação final (fundadora + ChatGPT) antes de qualquer migration.

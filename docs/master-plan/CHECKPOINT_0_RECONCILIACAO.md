@@ -1,24 +1,43 @@
 # Checkpoint 0 — Reconciliação (Doopla Master Plan v1.1)
 
-- **Data:** 2026-12-01
-- **Branch:** `feature/previa-booking-contratante` · **HEAD no momento da redação:** `f5b7d822` (commit deste documento: `59edc66`)
+- **Data:** 2026-12-01 · **Atualizado em:** 2026-12-02, incorporando a revisão da fundadora com o ChatGPT
+- **Branch:** `feature/previa-booking-contratante` · **HEAD no momento da redação original:** `f5b7d822` (commit deste documento: `386863a`; revisão de 02/12: `<pendente>`)
 - **Autor:** Claude Code (Principal AI Engineer, per `docs/ai/AI_ENGINEERING_CHARTER.md`)
 - **Destinatária:** fundadora Doopla · **Revisão de arquitetura de IA:** ChatGPT (Head of AI), onde aplicável
+- **Status:** Etapa de reconciliação documental **APROVADA** pela fundadora em 02/12/2026, com 11 orientações/ajustes obrigatórios (seção 0.1) e lista explícita do que pode começar a ser implementado (seção 4). **Esta aprovação não autoriza deploy em produção, migration de produção, mudança estrutural de runtime, billing real ou o motor de negociação novo — cada um desses segue exigindo revisão específica.**
 - **Gate do Master Plan que este documento satisfaz:** Fase 0 "Reconciliação" — entrega *HEAD, matriz atual, contrato API/migração, ownership, baseline*; saída = "PR de documentação aprovado; não apagar produção".
-- **Metodologia:** leitura integral do pacote (`DOOPLA_APP_MASTER_PLAN.md` 243 linhas, `DOOPLA_AI_ENGINEERING_SCOPE.md` 67 linhas, auditoria `auditoria-painel-artista-doopla.md` 302 linhas), amostragem de 6 das 78 telas de referência, 5 verificações paralelas (read-only, sem alterar nenhum arquivo) contra o HEAD atual cruzando cada uma das 22 seções do plano com evidência de código real, mais spot-checks próprios sobre os achados de maior risco, mais releitura dos ADRs existentes relevantes (`docs/ai/decisions/0004`, `0012`, `0015`) antes de propor qualquer coisa nova.
+- **Metodologia:** leitura integral do pacote (`DOOPLA_APP_MASTER_PLAN.md` 243 linhas, `DOOPLA_AI_ENGINEERING_SCOPE.md` 67 linhas, auditoria `auditoria-painel-artista-doopla.md` 302 linhas), amostragem de 6 das 78 telas de referência, 5 verificações paralelas (read-only, sem alterar nenhum arquivo) contra o HEAD atual cruzando cada uma das 22 seções do plano com evidência de código real, spot-checks próprios sobre os achados de maior risco, releitura integral dos ADRs 0004/0012/0015, confirmação do commit em produção via API do GitHub/Vercel, e execução direta da suíte de testes atual (web + mobile) para a baseline reproduzível pedida pela fundadora.
 
 ---
 
 ## 0. Propósito e escopo deste documento
 
-Este é o Checkpoint 0 exigido pelo Master Plan antes de qualquer alteração de código fora do que já está explicitamente aprovado (o novo `/encontrar` e o perfil público full-bleed, construídos nesta sessão). Ele **não autoriza** nada além de si mesmo — nenhuma migration, nenhuma ferramenta de escrita nova, nenhuma mudança de arquitetura foi tocada para produzir este documento. Reafirmando por escrito as restrições vinculantes do próprio plano, porque este checkpoint depende delas:
+Este é o Checkpoint 0 exigido pelo Master Plan antes de qualquer alteração de código fora do que já está explicitamente aprovado. Ele **não autoriza** nada além de si mesmo e do que a seção 0.1/4 explicitamente listam — nenhuma migration, nenhuma ferramenta de escrita nova, nenhuma mudança de arquitetura foi tocada para produzir este documento. Reafirmando por escrito as restrições vinculantes do próprio plano, porque este checkpoint depende delas:
 
 - **Não é autorização para reescrita big-bang.** Não recomeçar o app do zero.
 - **Não substituir o backend sem alinhamento com o engenheiro de IA (Cherif/Slash AI).** Nenhum banco paralelo, nenhuma duplicação de dados.
 - **Nenhuma ação externa real, cobrança, envio ou publicação em loja durante testes.** Sandbox e contas de teste sempre.
-- **Preservar o que já funciona em produção.** O painel web autenticado (sidebar, mascote, olhos animados, identidade, tipografia, shell desktop) mantém paridade funcional + melhorias pontuais aprovadas — **não é redesign visual** — com a **exceção já aprovada**: o novo grid full-bleed de `/encontrar` e o layout de perfil público construídos nesta sessão ficam como estão, não revertem.
-- **Toda divergência técnica ou comercial é decisão da fundadora, nunca dedução silenciosa.** Este documento sinaliza cada uma encontrada (seção 5) com uma recomendação minha — recomendação nunca substitui a aprovação dela quando necessária (migration, runtime, push, deploy).
-- **As 78 telas de `03_VISUAL/` são reconstruções estáticas com dados fictícios e logo aproximado.** Usar sempre os componentes oficiais do repositório (`EyeLogo.tsx`, `Mascot`, `ProMascot`, `MascotBall.tsx`), nunca redesenhar o logo a partir das imagens, nunca tratar os dados mockados como produção.
+- **Preservar o que já funciona em produção.** O painel web autenticado do artista (sidebar, mascote, olhos animados, identidade, tipografia, shell desktop) mantém paridade funcional + melhorias pontuais aprovadas — **não é redesign visual** — com a **exceção já aprovada**: o novo grid full-bleed de `/encontrar` e o layout de perfil público construídos nesta sessão ficam como estão, não revertem.
+- **Toda divergência técnica ou comercial é decisão da fundadora, nunca dedução silenciosa.** Este documento sinaliza cada uma encontrada com uma recomendação minha — recomendação nunca substitui a aprovação dela quando necessária (migration, runtime, push, deploy).
+- **As 78 telas de `03_VISUAL/` são reconstruções estáticas com dados fictícios e logo aproximado.** Usar sempre os componentes oficiais do repositório, nunca redesenhar o logo a partir das imagens, nunca tratar os dados mockados como produção.
+
+## 0.1 Decisões da fundadora (02/12/2026, pós-revisão com ChatGPT)
+
+A fundadora revisou a versão de 01/12 deste documento com o ChatGPT e aprovou a etapa de reconciliação, com 11 orientações. Transcritas e com a atualização correspondente deste documento ao lado de cada uma — nenhuma foi simplificada ou respondida por mim sem marcação explícita de onde ainda falta trabalho técnico.
+
+| # | Decisão da fundadora | Onde este documento foi atualizado |
+|---|---|---|
+| 1 | Home institucional do site **preservada**; a abertura minimalista V01 é do **app mobile**, não da web. Painel web do artista mantém identidade/mascote/olhos (sem mudança da diretriz já vinculante). Painel do **booker** deve evoluir para a identidade atual da Doopla, abandonando a interface bege legada. | ID 01 e ID 18 (seção 2), pendência #1/#6 (seção 5) — de "aberto" para "decidido" |
+| 2 | Unificar perfil público + perfil de comunidade + perfil de `/encontrar`. Uma pessoa = uma identidade/conta, podendo exercer artista/contratante/booker por permissão — nunca cadastros/históricos separados por papel. Comunidade/descoberta seguem as regras padrão do plano. | ID 03, ID 04 (seção 2), pendência #2 (seção 5), plano de PRs (seção 4, item sobre unificação visual) |
+| 3 | **Não aprovado**: tags informais como estrutura de projeto multiartista. Precisa de estrutura mínima formal (projeto, requisitos por função, negociações relacionadas, orçamento global+por papel, comparação de candidatos, múltiplos bookings) — faseável, mas real. Revisar o ADR 0015. | **Feito**: `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md`, nova seção "Rodada 2 (02/12/2026)" — tabela `hiring_projects` nova + FK real em `hiring_needs.project_id` + orçamento por papel, substituindo a recomendação original de adiar. Refletido em ID 05 (seção 2) |
+| 4 | Aprovada infraestrutura de busca **compartilhada**: `/encontrar` real primeiro, depois reusada por Network Intelligence, comunidade, Career Intelligence e Talent Scouting de agências. Nenhum motor independente. Nenhum fluxo real de contratação vinculado a perfil fictício. | ID 02/ID 16 (seção 2), pendência #7 — resolvida (sequenciamento confirmado), seção 3 (interface `recommendation`) |
+| 5 | Aprovado o desenho da entidade canônica de clientes. Migração: sandbox, dedup conservadora, trilha de auditoria, revisão de casos ambíguos, backup e estratégia de recuperação. **Nenhuma migration em produção sem aprovação.** | ID 11 (seção 2) — requisitos adicionados explicitamente à linha, não só à narrativa; pendência #3 (seção 5) |
+| 6 | Memória: funcional, transparente, consultável, corrigível, removível. Diferenciar preferências/fatos/observações/contatos/autorizações. **Esclarecer o que dos ADRs 0004/0012 está conectado ao runtime vs. isolado.** Memória removida nunca influencia resposta futura; retenção legal é separada. | ID 19 (seção 2) — reescrita com achado de código novo (ver 1.5); pendência #4 (seção 5) |
+| 7 | Toda ação de IA respeita permissões de profissional/equipe/agência. **`billing_enabled` sozinho não pode conceder entitlement pago** — exige confirmação legítima de pagamento OU autorização administrativa auditada. Testes de acesso indevido diretamente nas APIs. | ID 20 (seção 2) — correção explícita da minha própria recomendação original; seção 4 (critério de teste) |
+| 8 | Continuidade app↔WhatsApp para artistas, contratantes **e equipes** (não só artistas). Deep link de volta à tela correspondente no app. Nunca presumir acesso a conversa/grupo fora da integração oficial. | ID 07/ID 17 (seção 2), seção 3 (interface `conversation`) |
+| 9 | Arquitetura com Cherif deve contemplar B2C, artistas com equipe própria, marketplace, comunidade, Network Intelligence, operações B2B multiartista. Nenhum backend paralelo/duplicação/implementação concorrente. Contrato de integração apresentado e alinhado com Cherif **antes** de mudança estrutural. | Seção 3 — agora também documento próprio `docs/master-plan/CONTRATO_INTEGRACAO_CHERIF.md`, para envio direto |
+| 10 | **Autorizado começar já**, em PRs pequenos separados: CI mobile (lint/typecheck/test/build dev); unificação **visual** dos componentes de perfil sem mexer no modelo de dados antes do alinhamento; Hub Carreira com funcionalidades reais existentes; planejamento da evolução visual do booker. **Não autorizado**: migration de produção, mudança estrutural de runtime, billing real, motor de negociação novo — sem revisão específica. | Seção 4 — reescrita para refletir exatamente esta lista |
+| 11 | Enviar documentos integrais dos ADRs 0015/0012/0004 + contrato Cherif + baseline reproduzível de testes + confirmação do commit em produção. Atualizar este Checkpoint 0. Preservar as 22 seções do plano integralmente, sinalizando toda divergência. Esta aprovação **não autoriza deploy em produção**. | Esta atualização inteira; seção 1.3/1.4 (commit em produção + baseline); arquivos enviados separadamente |
 
 ---
 
@@ -28,7 +47,7 @@ Este é o Checkpoint 0 exigido pelo Master Plan antes de qualquer alteração de
 
 ### 1.1 Correção de um achado anterior desta mesma sessão
 
-Uma verificação anterior, feita ainda durante a leitura inicial da auditoria, havia concluído "`feature/previa-booking-contratante` contém `claude/categoria-b-supabase-env-qsbdq9` como ancestral direto, 59 commits à frente, zero divergência". Essa checagem foi refeita agora, do zero, com o repositório convertido de clone raso (`shallow`) para clone completo (`git fetch --unshallow`) e cada comando validado por código de saída explícito — porque um clone raso pode produzir resultados de ancestralidade enganosos, e o número "59" não bateu na nova checagem. Registro da correção em vez de carregar a afirmação antiga adiante sem verificar:
+Uma verificação anterior, feita ainda durante a leitura inicial da auditoria, havia concluído "`feature/previa-booking-contratante` contém `claude/categoria-b-supabase-env-qsbdq9` como ancestral direto, 59 commits à frente, zero divergência". Essa checagem foi refeita do zero, com o repositório convertido de clone raso (`shallow`) para clone completo (`git fetch --unshallow`) e cada comando validado por código de saída explícito — porque um clone raso pode produzir resultados de ancestralidade enganosos, e o número "59" não bateu na nova checagem.
 
 | Comando | Resultado |
 |---|---|
@@ -38,17 +57,59 @@ Uma verificação anterior, feita ainda durante a leitura inicial da auditoria, 
 | `git merge-base origin/claude/categoria-b-supabase-env-qsbdq9 HEAD` | `269ee8e2eb27b2434d899691324ad8e55f3a4993` |
 | `git merge-base --is-ancestor 269ee8e... HEAD` | exit 0 → **confirmado ancestral de HEAD** |
 | `git diff --stat 269ee8e... 07d3c5d^2` | **vazio** → árvore de arquivos idêntica |
-| `git log --oneline 269ee8e...HEAD \| wc -l` | **36** commits |
+| `git log --oneline 269ee8e...HEAD \| wc -l` | **36** commits (no momento da redação original; cresce a cada push) |
 
 ### 1.2 O que isso significa, em português
 
-`07d3c5d` (o commit que a auditoria examinou) é, ele mesmo, um merge commit do GitHub: *"Merge pull request #14 from feature/previa-booking-contratante"*. Ou seja, em algum momento esta mesma branch, quando estava no commit `269ee8e`, foi mesclada de volta em `claude/categoria-b-supabase-env-qsbdq9` via PR — e foi esse estado que a auditoria de 30/11 leu. Desde então, `feature/previa-booking-contratante` seguiu em frente (nunca sofreu rebase/reset) e acumulou 36 commits novos — todo o trabalho de `/encontrar` desta sessão (grid full-bleed, perfil expandido, migrations 0133–0138, correções de bugs reportados). A única coisa "não ancestral" entre os dois branches é o próprio objeto de merge commit `07d3c5d` — inevitável topologicamente (uma branch nunca é ancestral de si mesma através de um merge que a recebeu), não uma perda de trabalho.
+`07d3c5d` (o commit que a auditoria examinou) é, ele mesmo, um merge commit do GitHub: *"Merge pull request #14 from feature/previa-booking-contratante"*. Em algum momento esta mesma branch, quando estava no commit `269ee8e`, foi mesclada de volta em `claude/categoria-b-supabase-env-qsbdq9` via PR — foi esse estado que a auditoria de 30/11 leu. Desde então, `feature/previa-booking-contratante` seguiu em frente (nunca sofreu rebase/reset) e acumulou commits novos — todo o trabalho de `/encontrar` desta sessão. A única coisa "não ancestral" entre os dois branches é o próprio objeto de merge commit `07d3c5d` — inevitável topologicamente, não uma perda de trabalho.
 
-**Conclusão (substância igual à checagem anterior, número corrigido):** zero código ou decisão que a auditoria de 30/11 examinou foi perdido, sobrescrito ou diverge do estado atual. Checkpoint 0 pode se apoiar com segurança na auditoria como linha de base, complementada pela verificação direta de código feita na seção 2.
+**Conclusão:** zero código ou decisão que a auditoria de 30/11 examinou foi perdido, sobrescrito ou diverge do estado atual. Como evidência adicional de continuidade: `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md`, escrito em 01/12 por uma sessão anterior do Claude Code dentro deste mesmo trabalho, audita o branch no commit `12d29d0` — também confirmado ancestral de HEAD. Mesma linha histórica, sem ramificação.
 
-Como evidência adicional de continuidade (não de outro commit avulso): `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md`, escrito hoje por uma sessão anterior do Claude Code dentro deste mesmo trabalho, audita o branch no commit `12d29d0` — confirmado também ancestral de HEAD, 29 commits atrás do HEAD atual. Mesma linha histórica, sem ramificação.
+### 1.3 Commit efetivamente implantado em produção (item 11 da fundadora)
 
-**Minha recomendação:** nenhuma ação necessária aqui — é puro registro. Ao citar "commits à frente" em qualquer comunicação futura (com Cherif, com ChatGPT), usar `269ee8e..HEAD` (36, crescendo) como base, não o número antigo.
+Importante separar duas perguntas diferentes, que não têm a mesma resposta:
+
+**(a) Qual código está servindo o site de produção agora?** Consultado via API de deployments do GitHub (que reflete os deploys reais do Vercel, não a configuração de "branch padrão" do GitHub — essa configuração, hoje apontando pro branch antigo `claude/doopla-backend-login-db-fj5j3y`, é só um metadado do repositório e **não** corresponde ao que está no ar; confirmado que os dois podem divergir, exatamente o tipo de confusão que o plano pediu pra nunca presumir):
+
+```
+gh api "repos/eriosleite-dev/doopla/deployments?environment=production&per_page=5"
+→ mais recente: sha 07d3c5d9486e9b98b9c52919c94809dd165bcdc0, 2026-12-01T01:13:27Z
+```
+
+**O commit em produção agora é exatamente `07d3c5d`** — o mesmo que a auditoria de 30/11 examinou. Nenhum dos 36+ commits desta sessão (grid full-bleed, perfil expandido, migrations 0133-0138, este próprio Checkpoint 0) chegou à produção — todos os deploys recentes (`386863a`, `59edc66`, `f5b7d82`, etc.) aparecem só como `"environment":"Preview"`. Confirma, com evidência direta de API em vez de suposição, que "preservar o que já funciona em produção" é hoje uma garantia automática: não há como a sessão ter regredido produção, porque produção está parada exatamente onde a auditoria a leu.
+
+**(b) Quais migrations foram de fato aplicadas no banco de produção?** **Isto eu não consigo verificar sozinho** — não tenho acesso de execução ao Postgres de produção (mesma limitação de sempre, por isso toda migration desta sessão foi entregue como SQL pra fundadora rodar e confirmar com "rodei"). Achado relevante da seção 1.5 abaixo: as migrations 0115/0116 (núcleo de memória de contatos, ADR 0004) **existem como arquivo `.sql` no repositório hoje**, mas os próprios ADRs que as descrevem terminam explicitamente com "nenhuma migration aplicada em staging/produção" — ou seja, estarem commitadas no branch não significa terem sido rodadas no banco real. **Preciso que a fundadora confirme** quais migrations (por número) já foram aplicadas no Supabase de produção, já que isso não aparece em nenhum lugar que eu possa consultar via git/GitHub.
+
+### 1.4 Baseline reproduzível de testes (item 11 da fundadora)
+
+Executado agora, nesta revisão, contra o HEAD atual — comandos reproduzíveis por qualquer pessoa com o repo clonado:
+
+| Alvo | Comando | Resultado |
+|---|---|---|
+| Web — typecheck | `npx tsc --noEmit` (raiz do repo) | **0 erros** |
+| Web — lint | `npm run lint` | **0 erros**, 2 warnings pré-existentes e não relacionados (`add-connection-modal.tsx` — diretiva eslint-disable não usada; `layout.tsx` — aviso de fonte customizada do Next) |
+| Web — testes | `npm test` | **495 testes passando / 495, 48 arquivos**, 5.38s. Uma linha de `stderr` aparece durante `observability.test.ts` ("log_ai_usage_event falhou... timeout após 5000ms") — é o próprio teste exercitando deliberadamente o caminho de falha best-effort de telemetria e confirmando que não derruba o ciclo principal; o teste passa |
+| Mobile — typecheck | `npx tsc --noEmit` (dentro de `mobile/`, **não existe script `typecheck` no `package.json`** — rodado direto) | **0 erros** |
+| Mobile — lint | — | **Não existe configuração de lint no mobile hoje** (nenhum `.eslintrc`/`eslint.config.*`) — confirma a auditoria ("sem CI mobile"); é literalmente o primeiro item do PR de CI mobile autorizado (seção 4) |
+| Mobile — testes | — | **Não existe nenhum arquivo de teste no mobile hoje** (`find` por `*.test.ts(x)`/`*.spec.ts` vazio) — mesmo achado acima |
+
+**Conclusão da baseline:** o lado web está em estado limpo e testado (0 erros em typecheck/lint, suíte inteira passando) — qualquer regressão futura é detectável. O lado mobile tem typecheck limpo mas **zero infraestrutura de lint/teste** — não é uma regressão a corrigir, é a lacuna que o PR de CI mobile (já autorizado) precisa preencher desde a base, não só adicionar um workflow do GitHub Actions em cima de scripts que não existem ainda.
+
+### 1.5 Esclarecimento sobre ADRs 0004/0012 — o que está conectado ao runtime, o que está isolado (item 6 da fundadora)
+
+Pedido explícito: "Esclarecer quais componentes dos ADRs 0004 e 0012 estão efetivamente conectados ao runtime e quais ainda estão isolados." Verificado por leitura de código agora, não por citação dos próprios ADRs (que descrevem o que foi verdade no momento em que foram escritos, 15/10):
+
+| Componente | Existe como código? | Conectado ao runtime real? |
+|---|---|---|
+| `memory-policy.ts` (funções puras: `proposeMemory`/`reviewMemory`/`revokeMemory`/`selectContextMemories`/`resolveMemorySupersessionCandidate`) | Sim | **Sim, importado em 7 arquivos reais do runtime**: `memory-confirmation-flow.ts`, `professional-memories.ts`, `concierge/pending-followups.ts`, `conversation-state/types.ts`, `tools/get-professional-learned-preferences.ts`, `learning/memory-confirmation-recognizer.ts`, `learning/preference-recognizer.ts`. Isto **contradiz e corrige** a linha da minha própria matriz original (seção 2, ID 19) que, citando só o comentário de cabeçalho do arquivo, dizia "módulo 100% isolado" — o comentário descrevia o estado de 15/10, não o atual |
+| Fluxo de confirmação de memória (`memory-confirmation-flow.ts`, Task #72/ADR 0012) | Sim, código real em produção | **Sim, mas atrás de uma flag desligada por padrão**: `app_settings.professional_memory_confirmation_enabled`. Migration `0125_professional_memory_confirmation.sql` a insere com valor `'false'` — comentário da própria migration: "nasce 'false'... até a fundadora ligar isto explicitamente, numa migration própria". Busquei em **todas** as 138 migrations: nenhuma outra referência a essa chave — nenhuma migration commitada a liga. Ou seja: o código está escrito, testado e no caminho real do `pipeline.ts`, mas funcionalmente inerte até essa flag ser ligada (por uma migration nova, ou manualmente no banco — o que eu não tenho como ver) |
+| `subject_key` em `professional_memories` (ADR 0012, item 4.2) | **Sim — implementado**: migrations `0126_professional_memories_subject_key.sql` e `0127_fix_propose_professional_memory_overload.sql` existem no repo, citando "Task #76 (4.2/ADR 0012)" explicitamente | Mesma flag acima — a coluna existe, mas sem a confirmação ligada (item 4.3 do ADR 0012), toda memória proposta nasce com `subject_key=null`, exatamente como o próprio comentário da migration 0126 antecipa |
+| `professional_contact_memories` (ADR 0004, Rodada 3 — memória de contato "fala com a Marina") | **Sim — migration `0115_professional_contact_memories.sql` existe no repo** | Código de wiring (`professional-contact-memories.ts`, lookup em `delegated-contact-flow.ts`) também existe. **Mas aplicação em produção é a pergunta em aberto da seção 1.3(b)** — o próprio ADR termina Rodada 3/5 dizendo "nenhuma migration aplicada em staging/produção"; como essas migrations acabaram commitadas no branch depois, não sei se também já rodaram no Postgres de produção |
+| `whatsapp_outreach_authorization`/blocklist (ADR 0004, Rodada 5 — proteção de opt-in) | **Sim — migration `0116_whatsapp_outreach_authorization.sql` existe no repo** | Mesma ressalva acima — código wired, aplicação em produção não confirmável por mim |
+| Canal de cartão de contato pelo WhatsApp (ADR 0004, Prioridade 2/Condição 4) | **Não existe** | `route.ts` só aceita `message.type === 'text'`, confirmado — nenhuma mudança desde que o ADR descreveu isso como pendente |
+| Memória de preferências — Nível 2 "restrição comercial obrigatória" (ADR 0004, Rodada 5, Decisão 2) | **Não existe** | Especificação completa, zero código — por instrução explícita da própria fundadora na época ("prepare a especificação final... mas não inicie implementação") |
+
+**Em uma frase, respondendo diretamente ao pedido:** a infraestrutura de memória (schema + funções puras + pontos de leitura/escrita no pipeline) está mais conectada ao código real do que minha matriz original registrava, mas está **funcionalmente desligada por uma flag que nasce falsa e nenhuma migration liga** — então o efeito prático hoje ("a Doopla usa isso pra se comportar diferente") é zero, mesmo com o código tecnicamente no caminho de execução. Isto também já responde, de fato, a exigência da fundadora no item 6 de que "uma memória removida não pode continuar influenciando respostas futuras": como a confirmação está desligada, nenhuma memória de preferência nova está sendo criada por este caminho hoje, então não há o que "continuar influenciando" — a garantia precisa ser reconfirmada quando a flag for ligada, não antes.
 
 ---
 
@@ -56,366 +117,306 @@ Como evidência adicional de continuidade (não de outro commit avulso): `docs/a
 
 **Requisito do plano (item 2):** inventariar cada seção ID 01–22 como existente / parcial / simulado / novo / dependência externa-ou-IA, com arquivo, evidência, lacuna, risco, teste e responsável.
 
-Construída por 5 verificações paralelas e independentes, cada uma lendo o código atual diretamente (nunca só a prosa da auditoria), com instrução explícita de sinalizar qualquer achado que **contradissesse** a auditoria de 30/11 em vez de só confirmá-la. Nenhuma linha chegou a precisar do escape "não verificado diretamente" — todas as 22 têm evidência de arquivo real por trás. Nenhum arquivo de produção foi alterado para produzir esta matriz.
+Construída por 5 verificações paralelas e independentes, cada uma lendo o código atual diretamente, com instrução explícita de sinalizar qualquer achado que **contradissesse** a auditoria de 30/11 em vez de só confirmá-la. Linhas marcadas "🔄 atualizado 02/12" incorporam decisão da fundadora ou achado adicional desta revisão.
 
-### 01 — Visão, identidade e abertura [V01–V03]
+### 01 — Visão, identidade e abertura [V01–V03] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** |
-| Evidência | `src/app/page.tsx:15-64` (Home real = `_home/home.html` estático); `_home/home.html:331-370` (seção `#planos` com preços); `src/app/auth/actions.ts:37,146,244,265` (`signInWithPassword`/`signUp`/`signOut` reais); `EyeLogo.tsx` reusado em 8 arquivos |
-| Lacuna | V01 pede tela minimalista (fundo escuro, olhos grandes, 1 headline, 2–3 CTAs, **sem** grid/preços); a Home real de produção é uma landing de marketing completa com seção de planos na mesma rota `/`. `/login`/`/cadastro` já usam auth real e estão mais perto do V02/V03 |
-| Risco | Reconstruir V01 do zero pode quebrar conversão já calibrada da home atual; não reconstruir deixa em aberto se V01 é rota nova ou substituição |
-| Teste proposto | Snapshot de `/` hoje vs. PNG V01; se a divergência for mantida, registrar decisão explícita da fundadora (ver seção 5) |
-| Responsável | Claude (proposta) + **Fundadora (decisão)** |
-
-**Achado novo (não estava na auditoria):** a divergência entre a Home de marketing real e o mock minimalista V01 não tinha sido flagrada antes — é conflito plano-vs-produção genuíno, não uma lacuna de implementação. Ver seção 5.
+| Evidência | `src/app/page.tsx:15-64` (Home real = `_home/home.html` estático); `auth/actions.ts:37,146,244,265` (`signInWithPassword`/`signUp`/`signOut` reais); `EyeLogo.tsx` reusado em 8 arquivos |
+| **Decisão da fundadora (02/12)** | **Resolvido.** Home institucional do site **preservada**, não substituir pela landing de marketing atual. A abertura minimalista V01 (fundo escuro, olhos grandes, 1 headline, CTAs) é do **app nativo**, não da web — deixa de ser uma divergência plano-vs-produção e passa a ser confirmação de que são duas telas diferentes para dois produtos diferentes |
+| Teste proposto | Quando o app mobile tiver sua tela de welcome implementada, comparar contra V01; a Home web (`/`) não precisa de teste de regressão visual contra V01 — não é o mesmo alvo |
+| Responsável | Claude (app mobile, quando chegar a essa fase) |
 
 ### 02 — Encontrar artistas [V04, V05, W01]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Simulado** (dados) + **parcial** (UI/UX, já aprovada como exceção) |
-| Evidência | `src/app/encontrar/actions.ts:11-19` (RPC `search_booking_preview` sobre `booking_preview_profiles`, nunca `artist_profiles`); `dashboard/perfil/gallery-actions.ts:142` (`discovery_enabled` gravado em `artist_profiles`, sem nenhum consumidor); `encontrar/page.tsx:104-129` (favoritos só `localStorage`) |
-| Lacuna | Grid/UX full-bleed já aprovada e implementada (exceção do plano), mas a fonte de dados é 100% fictícia; busca real sobre `discovery_enabled=true` não existe |
-| Risco | V05 exige explicitamente "sem dados de demo em produção" — risco de publicar a demo pensando que já é a funcionalidade real |
+| Evidência | `src/app/encontrar/actions.ts:11-19` (RPC `search_booking_preview` sobre `booking_preview_profiles`, nunca `artist_profiles`); `discovery_enabled` gravado em `artist_profiles`, sem consumidor |
+| **Decisão da fundadora (02/12)** | Aprovada infraestrutura de busca **compartilhada**: `/encontrar` real é a primeira aplicação, reusada depois por Network Intelligence/comunidade/Career Intelligence/Talent Scouting de agências. Nenhum motor independente. Nenhum fluxo real de contratação vinculado a perfil fictício enquanto o catálogo continuar demo |
 | Teste proposto | Popular 100+ `artist_profiles` de teste com `discovery_enabled=true`, trocar a RPC por uma função real equivalente, validar retorno completo + paginação sem perda de posição |
 | Responsável | Claude + Cherif |
 
-**Nota:** este achado confirma integralmente a classificação que a própria auditoria já dava à descoberta pública — não é surpresa, é a base sobre a qual todo o trabalho desta sessão foi construído conscientemente como demo aprovada.
-
-### 03 — Perfil profissional único [V06, V07, W02]
+### 03 — Perfil profissional único [V06, V07, W02] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Existente** (canônico, real) + **parcial** (não integrado ao catálogo demo) |
-| Evidência | `src/app/[slug]/page.tsx:25` (`.from('profiles')`) e `:38` (`.from('artist_profiles')`) — perfil público canônico real, **separado** do overlay construído em `encontrar/page.tsx` sobre `booking_preview_profiles` |
-| Lacuna | Duas implementações de "ver perfil de artista" coexistem hoje: `/[slug]` real vs. overlay demo de `/encontrar`. O plano exige um único componente/registro (seções 03 e 22) |
-| Risco | Manter as duas em paralelo além deste checkpoint gera UX divergente e manutenção duplicada |
-| Teste proposto | Feature-flag apontando o overlay de `/encontrar` para dados reais de um artista de teste (`discovery_enabled=true`), validar paridade de campos/visual com `/[slug]` |
-| Responsável | Claude |
+| Evidência | `src/app/[slug]/page.tsx:25,38` (`.from('profiles')`/`.from('artist_profiles')`) — perfil público canônico real, **separado** do overlay de `encontrar/page.tsx` sobre `booking_preview_profiles` |
+| **Decisão da fundadora (02/12)** | **Confirma e amplia a lacuna já identificada**: unificar perfil público + perfil de comunidade + perfil de `/encontrar` num só. Uma pessoa = uma identidade/conta, podendo exercer artista/contratante/booker por permissão — nunca cadastro/histórico separado por papel |
+| Risco | Unificação de **dados** (mesclar `/[slug]` real com o catálogo demo) depende de ID 02 (busca real) existir — por isso o PR autorizado agora (seção 4) é só a unificação **visual dos componentes**, sem tocar o modelo de dados |
+| Teste proposto | PR visual: o mesmo componente de card/detalhe de perfil renderiza corretamente tanto a partir de `artist_profiles` (via `/[slug]`) quanto de `booking_preview_profiles` (via `/encontrar`), cada um lendo sua própria fonte de dados por enquanto |
+| Responsável | Claude (unificação visual, autorizada já) + Cherif (unificação de dado/identidade multi-papel, após alinhamento) |
 
-### 04 — Acesso e conta de contratante [V08]
+### 04 — Acesso e conta de contratante [V08] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Novo** (não implementado) |
-| Evidência | `encontrar/page.tsx:633` (único elemento de auth é um ícone genérico `<Link href="/login">`, sem contexto); bloco `useDemoFavorites` (linhas 104-129) confirma favoritar funciona 100% sem login, sem nenhum intercept |
-| Lacuna | V08 exige cadastro contextual que preserva artista/projeto/filtros e retoma após login; não existe nenhum intercept hoje em favoritar/comparar/solicitar proposta |
-| Risco | Implementar o gate antes de resolver ID 02 (busca real) o acoplaria a dados fictícios, exigindo retrabalho |
-| Teste proposto | Anônimo favorita → clica "Solicitar proposta" → deveria ver V08 com retomada exata da intenção pós-signup; hoje falha na primeira etapa (gate inexistente) |
-| Responsável | Claude + **Fundadora** (decide se implementa já sobre a demo ou só após ID 02) |
+| Evidência | `encontrar/page.tsx:633` (único elemento de auth é um ícone genérico `<Link href="/login">`); `useDemoFavorites` confirma favoritar funciona sem login, sem intercept |
+| **Decisão da fundadora (02/12)** | **Importante para o desenho**: "contratante" nunca é um tipo de conta separado — é um **papel/permissão sobre a mesma identidade única** (ver ID 03). O cadastro gratuito contextual do plano (V08) cria/estende a MESMA conta, nunca uma conta nova de "tipo contratante" |
+| Risco | A versão original do meu plano de PRs (seção 4) tinha "papel contratante + schema mínimo de conta" como item isolado — corrigido aqui: não é uma tabela de conta nova, é extensão de permissão sobre `profiles`/identidade existente, decisão que precisa do alinhamento com Cherif antes de schema (fora do que está autorizado agora) |
+| Teste proposto | Anônimo favorita → clica "Solicitar proposta" → vê V08 com retomada exata da intenção pós-signup, usando a MESMA tabela de identidade que já existe para artistas |
+| Responsável | Cherif (schema de permissão/papel) + Claude (UI) — **não autorizado a começar ainda**, depende de alinhamento (seção 4) |
 
-**Cruzamento com ADR 0015 (seção 10 daquele documento):** esse mesmo ADR, escrito hoje por outra sessão, já atribui a Claude Code, "agora, sem esperar nada", exatamente este item — "cadastro gratuito do contratante, proteção de contato, perfil público compartilhável, controle de visibilidade". Ou seja, este gap já está endereçado como próximo passo meu em um documento paralelo aprovado para prosseguir sem bloqueio. Ver seção 4.
-
-### 05 — Contratação inteligente [V09–V13]
+### 05 — Contratação inteligente [V09–V13] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** (ciclo booker↔artista existente) + **novo** (fluxo contratante-facing V09–V13) |
-| Evidência | `src/lib/supabase/types.ts:5` (`UserRole = 'artista'\|'booker'\|'agencia'`, sem `contratante`); `:192-198` (`BookingStatus`: proposta_enviada/aceita/recusada/aguardando_pagamento/concluida); `dashboard/propor/propose-form.tsx:11-182` (proposta = booker escolhe artista próprio, sem projeto/papéis múltiplos); `dashboard/bookings/[id]/counter-form.tsx:7-40` (contraproposta = só % de comissão) |
-| Lacuna | Não existe papel/conta de contratante, comparação de candidatos (V10), comparação de propostas versionadas (V11) nem projeto/papéis múltiplos (V12) — zero `project_id` no schema atual |
-| Risco | Construir V09–V13 sem reconciliar com a máquina de estados atual de `BookingStatus` cria duas regras de negócio paralelas — proibido pelo plano (seção 0) |
-| Teste proposto | Projeto fictício em sandbox com 2 papéis (DJ+fotógrafo) para o mesmo cliente; confirmar 2 bookings vinculados a um projeto comum e comparação exibindo valores reais |
-| Responsável | Cherif (papel contratante, `project_id`, estados) + Claude (UI) + Fundadora (aprovar criação do papel) |
-
-**Isto já tem desenho técnico pendente de aprovação — não propor do zero.** `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md` (hoje, mesma branch, commit de auditoria `12d29d0`, 29 commits atrás do HEAD atual) já cobre exatamente este domínio: tabelas novas `hiring_needs`/`negotiations`/`negotiation_proposals`/`negotiation_events`, isolamento bilateral contratante↔artista estrutural (não por prompt), reuso do framework de ferramentas/approval/policy-gate existente. É **proposta, não implementação** — está explicitamente aguardando aprovação da fundadora e revisão do ChatGPT (Head of AI), e o próprio ADR registra que não foi conferido contra o Master Plan (que não existia quando foi escrito). Cruzamento feito agora, pela primeira vez:
-
-- **Alinhamento forte:** a divisão de responsabilidades do ADR 0015 (seção 10) — Claude = UI/descoberta/frontend; futuro engenheiro de IA = schema/máquina de estados/isolamento — bate com a do Master Plan (seção 22) e com `DOOPLA_AI_ENGINEERING_SCOPE.md`, escritos de forma independente. Convergência, não coincidência forçada.
-- **Pergunta em aberto do ADR 0015, respondida por esta verificação:** o ADR levanta como hipótese não confirmada se `bookings` já tem um estado tipo "hold"/tentativo que `negotiations` poderia reaproveitar para reservas temporárias. A verificação desta seção (ver ID 09 abaixo) confirma que **não** — o enum real de `bookings` é só proposta_enviada/aceita/recusada/aguardando_pagamento/concluida/cancelada, sem estado de retenção. A hipótese de fallback do próprio ADR 0015 (`negotiations.status='accepted_pending_booking'` cobrir o papel sem reserva formal em `bookings`) é a leitura correta dado o schema real.
-- **Ponto de tensão genuíno a levar à fundadora:** o ADR 0015 recomenda **não** criar `casting_projects` agora (`hiring_needs.project_id` fica nullable, sem tabela própria, por ser "complexidade prematura sem caso de uso real"). O V12 do Master Plan, porém, descreve projeto multiartista com papéis múltiplos e orçamento por papel como parte explícita do MVP de contratação. Não é contradição de fato — é uma escolha de sequenciamento que precisa ser confirmada à luz do plano agora disponível. **Minha recomendação:** manter a fase do ADR 0015 (nullable agora, tabela completa só quando houver uso real) — o próprio Anexo D do Master Plan pede trabalho faseado e desaconselha big-bang; o projeto multiartista pode nascer como "2+ negociações com o mesmo `hiring_need`/tag informal de projeto" sem a tabela dedicada, e evoluir depois.
-
-**Contradição vs. a prosa resumida da auditoria:** a frase "Bookings: Ciclo web real; mobile só leitura" é verdadeira mas descreve o fluxo booker→artista (comissão sobre booking já combinado), não o fluxo contratante-facing de descoberta→proposta→comparação que V09–V13 pede. Uma leitura rápida da auditoria pode subestimar quanto da seção 05 é, na prática, `novo`.
+| Evidência | `src/lib/supabase/types.ts:5` (`UserRole` sem `contratante`); `BookingStatus`: proposta_enviada/aceita/recusada/aguardando_pagamento/concluida(+cancelada); `dashboard/propor/propose-form.tsx` (proposta sem projeto/papéis múltiplos) |
+| Já tem desenho técnico — não propor do zero | `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md`: tabelas `hiring_needs`/`negotiations`/`negotiation_proposals`/`negotiation_events`, isolamento bilateral estrutural, reuso do framework de approval/policy-gate |
+| **Decisão da fundadora (02/12) — RESOLVE o ponto de tensão que esta matriz tinha sinalizado em 01/12** | A fundadora **não aprovou** a recomendação original do ADR 0015 de adiar `casting_projects`/manter `project_id` nullable-sem-FK. Instrução: estrutura formal mínima de projeto é necessária desde já (faseável). **ADR 0015 já revisado** (nova seção "Rodada 2", 02/12): tabela `hiring_projects` real + FK real em `hiring_needs.project_id` + orçamento por papel, mantendo o resto do desenho original (negociação/proposta/isolamento) intocado |
+| Teste proposto | Projeto em sandbox com 2 papéis (DJ+fotógrafo), orçamento global + por papel, 2 bookings vinculados ao mesmo `hiring_project`, comparação de candidatos por papel |
+| Responsável | Cherif (schema `hiring_projects`/`negotiations`, após aprovação final do ADR 0015 revisado) + Claude (UI) |
 
 ### 06 — Onboarding do artista [V14–V17]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** |
-| Evidência | `cadastro/preparar/PrepareForm.tsx:9-19` (correção de 15/09/2026 documentada no próprio código: etapa de canal removida, `SUBSTEPS=3`); `:33-45` (`ConversationalField`: textarea único, aviso honesto de que captura de áudio real não existe); hidden inputs `:155-160` (`stageName, profession, local, bio, link, negotiationNotes` — `profession` no singular) |
-| Lacuna | Onboarding conversacional real já existe, mas captura 1 profissão só; não há etapa "Como funciona sua carreira hoje?" (booker/agência/equipe) como multi-seleção |
-| Risco | Migrar `profession` de valor único para múltiplo tem raio de impacto amplo (perfil público, busca, booking) se não escopado com cuidado |
-| Teste proposto | Completar onboarding declarando 2 profissões (DJ+fotógrafo) e confirmar que perfil público e `/encontrar` refletem ambas sem perder a primeira |
-| Responsável | Cherif (schema profissões múltiplas) + Claude (fluxo) + Fundadora (aprovar textos/etapas finais) |
+| Evidência | `cadastro/preparar/PrepareForm.tsx` (onboarding conversacional real, 1 profissão só); hidden inputs confirmam `profession` no singular |
+| Lacuna | Não há etapa "Como funciona sua carreira hoje?" como multi-seleção; profissão única |
+| Risco | Migrar `profession` de valor único para múltiplo tem raio de impacto amplo se não escopado com cuidado |
+| Teste proposto | Completar onboarding com 2 profissões, confirmar que perfil público e `/encontrar` refletem ambas |
+| Responsável | Cherif (schema) + Claude (fluxo) + Fundadora (textos finais) |
 
-### 07 — Home do artista e chat [V18–V20]
+### 07 — Home do artista e chat [V18–V20] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Existente** (parcial, Home/pendências) + **simulado-ou-parcial** (inbox/vínculo conversa↔booking) |
-| Evidência | `dashboard/pro-home-cache.ts:61` (`getCachedPendencyRows`, fonte única, consumida igualmente em `layout.tsx:160`, `notification-bell.tsx:69`, `notificacoes/page.tsx:27` — sem fórmula duplicada, confirma a auditoria); `dashboard/bookings/[id]/page.tsx:28` e `pro-booking-detail-view.tsx:64` (comentário do próprio código confirma: `related_booking_id` "sempre retornava null na prática"); `dashboard/conversas/` só contém `[conversationId]/`, sem página-índice |
-| Lacuna | Não há inbox pesquisável com paginação (V20); vínculo conversa↔booking existe como coluna mas nunca é escrito |
-| Risco | Lançar uma "inbox real" sem antes consertar o write-path de `related_booking_id` cria uma nova superfície simulada disfarçada de real |
-| Teste proposto | Enviar WhatsApp vinculado a um booking confirmado em sandbox; confirmar que o vínculo é gravado e a Home reflete a pendência sem duplicar |
-| Responsável | Cherif (write-path do vínculo) + Claude (UI de inbox/Home) |
+| Evidência | `getCachedPendencyRows`, fonte única confirmada sem duplicação; `related_booking_id` "sempre retornava null na prática" (comentário do próprio código) |
+| **Decisão da fundadora (02/12)** | Continuidade app↔WhatsApp deve incluir **contratantes e equipes**, não só artistas — deep link de volta à tela correspondente no app ao reabrir uma conversa autorizada |
+| Lacuna | Não há inbox pesquisável; vínculo conversa↔booking nunca escrito; a continuidade com deep link hoje só existe (parcialmente) do lado do artista |
+| Risco | Lançar inbox sem consertar o write-path de `related_booking_id` cria superfície simulada disfarçada de real |
+| Teste proposto | Enviar WhatsApp vinculado a um booking confirmado em sandbox; confirmar que o vínculo é gravado; abrir o deep link a partir do WhatsApp e cair na tela certa do app, testado para artista E contratante |
+| Responsável | Cherif (write-path + deep link) + Claude (UI) |
 
 ### 08 — Carreira: central integrada [V21]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Novo** (hub/roteamento sobre dados existentes) |
-| Evidência | `src/app/dashboard` lista `trabalhos/bookers/dinheiro/contratos/comunidade/agenda/...` como rotas irmãs independentes; nenhuma ocorrência de "Carreira" em `dashboard/**/*.tsx`; nenhum diretório `dashboard/carreira` |
-| Lacuna | Hub não existe; 2 dos 7 itens que deveria linkar (Clientes=seção 11, Inteligência de carreira=seção 15) também não existem ainda como domínios |
-| Risco | Lançar o hub antes de 11/15 existirem arrisca links mortos ou placeholders — proibido explicitamente pelo plano |
-| Teste proposto | Navegar ao hub e abrir cada item hoje disponível (Bookings, Contratos, Minha equipe) confirmando que abre o registro canônico sem duplicar dado; itens não implementados ficam **fora** do hub, nunca desabilitados como engano |
-| Responsável | Claude (hub, escopo inicial reduzido) + Fundadora (aprovar ordem de entrega parcial) |
+| Evidência | `dashboard/{trabalhos,bookers,dinheiro,contratos,comunidade,agenda}` como rotas irmãs independentes; nenhum `dashboard/carreira` |
+| Teste proposto | Navegar ao hub e abrir cada item hoje disponível (Bookings, Contratos, Minha equipe) confirmando registro canônico sem duplicar dado; itens não implementados ficam fora do hub |
+| Responsável | Claude — **autorizado a começar já** (seção 4), com escopo reduzido ao que já existe |
 
 ### 09 — Bookings e negociações [V22–V25]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** |
-| Evidência | `supabase/migrations/0003_bookings.sql:8-14` (enum: proposta_enviada/aceita/recusada/aguardando_pagamento/concluida); `0024_cancelamento_reembolso_estrutural.sql:16` (+cancelada); `mobile/app/(tabs)/bookings/[id].tsx:159` ("Aceitar, recusar, cancelar, remarcar e marcar como pago ainda não estão disponíveis pelo app — use o painel web"); `mobile/src/lib/data/bookings.ts:67-112` (só `.select()`, zero writes) |
-| Lacuna | 6 estados reais vs. ciclo de 11 estágios do plano; sem agrupamento projeto/múltiplos-papéis (V12) |
-| Risco | Paridade mobile do "Aceite" (ciclo completo no app) exige novas write actions reais — risco de virar reescrita se não escopado como adição |
-| Teste proposto | Criar 2 negociações paralelas para o mesmo cliente via 2 oportunidades→bookings, confirmar transições independentes; E2E mobile reusando a mesma server action do web |
-| Responsável | Claude (mobile UI + wiring) + Cherif (se houver matching/IA na contraproposta) |
+| Evidência | Enum real: proposta_enviada/aceita/recusada/aguardando_pagamento/concluida/cancelada (6 estados); mobile confirmado só-leitura ("Aceitar, recusar, cancelar, remarcar... ainda não estão disponíveis pelo app") |
+| Lacuna | 6 estados reais vs. ciclo de 11 estágios do plano; sem estado de "hold"/retenção temporária — usado para resolver uma pergunta em aberto do ADR 0015 (ver seção 2, ID 05) |
+| Teste proposto | 2 negociações paralelas pro mesmo cliente via 2 oportunidades→bookings; E2E mobile reusando a mesma server action do web |
+| Responsável | Claude (mobile UI) + Cherif (se houver IA na contraproposta) |
 
 ### 10 — Agenda [V26–V28]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** |
-| Evidência | `dashboard/agenda/page.tsx` (291 linhas) + `calendar.ts` (138 linhas) — mês/semana/lista reais; grep por drag/Google/Apple/Outlook/iCal: zero resultados |
-| Lacuna | Sem integração de calendário externo (já listado como pendência no Anexo C do plano); sem drag/drop de reagendamento |
-| Risco | Fuso horário e horário cruzando meia-noite (caso citado explicitamente no plano) não verificado nesta checagem |
-| Teste proposto | Criar evento cruzando meia-noite em fuso não-UTC, confirmar dia correto em mês/semana/lista; testar que drag-reagendamento de evento vinculado a booking roteia para fluxo de remarcação em vez de mutar silenciosamente |
+| Evidência | `dashboard/agenda/page.tsx` + `calendar.ts` — mês/semana/lista reais; zero integração de calendário externo |
+| Teste proposto | Evento cruzando meia-noite em fuso não-UTC; drag-reagendamento de booking roteia pro fluxo de remarcação |
 | Responsável | Claude |
 
-### 11 — Clientes inteligentes [V29–V30]
+### 11 — Clientes inteligentes [V29–V30] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
-| Classificação | **Novo** (entidade CRM) + **parcial** (dados já existem, só não estruturados) |
-| Evidência | Nenhum `CREATE TABLE public.clients` em `supabase/migrations/*.sql` (grep completo, vazio); `client_name`/`client_contact` como texto livre, duplicados em **três caminhos de entrada independentes**: `0022_contract_generator.sql:15` (`bookings.client_name`, alimentado manualmente pelo booker ao gerar contrato); `0023_perfil_completo_e_orcamento.sql:68-69` + `0082_public_link_conversation.sql:208-209` (`opportunities.client_name`/`client_contact`, alimentado pelo formulário público `/orçamento/[slug]`); `0051_runtime_orchestrator.sql:953-961` (`opportunities.client_name`, alimentado automaticamente a partir de `external_participants.name` quando uma oportunidade nasce de uma conversa de WhatsApp) — e depois copiado de `opportunities` para `bookings` na confirmação direta (`0087_direct_booking_no_booker.sql:121-128`, `0090_direct_booking_subject_key_fix.sql:84-88`) |
-| Lacuna | Sem ID estável, sem dedup, sem histórico cross-booking; migração precisa reconciliar valores já duplicados em **2 tabelas alimentadas por 3 caminhos diferentes**, não é "criar tabela nova" isolado |
-| Risco | Plano proíbe explicitamente "fundir por nome similar" — maior ambiguidade do cluster: heurística errada funde duas Marinas diferentes ou falha em unir a mesma cliente entre canais (WhatsApp/formulário público/booker manual) |
-| Teste proposto | Semear 2 clientes "Marina" distintas (telefones diferentes) nas 3 linhas-origem; rodar backfill; confirmar 2 registros canônicos distintos, zero fusões incorretas, fila de revisão para casos abaixo de um limiar de confiança |
-| Responsável | Cherif (resolução de identidade/dedup + script de migração) + Claude (UI lista/detalhe/busca) + **Fundadora** (aprovar backfill irreversível antes de produção) |
-
-**Infraestrutura adjacente já existente, não confundir com isto:** `docs/ai/decisions/0004-roadmap-contatos-memoria-relacionamento.md` (Rodada 3, aprovada e implementada) já traz `professional_contact_memories` (migration 0115) — memória de contato do **artista** ("fala com a Marina" no WhatsApp: nome, telefone normalizado, consentimento em duas camadas, exclusão física real sob pedido). É uma peça de identidade/contato madura e testada, mas resolve um problema diferente do CRM desta seção: não tem booking/financeiro/histórico comercial vinculado, é escopada à memória pessoal do artista, não ao relacionamento comercial da plataforma. **Minha recomendação:** ao desenhar `clients` (seção 11), reaproveitar o padrão de normalização de telefone e o modelo de consentimento em duas camadas de `professional_contact_memories` (mesma função `normalizeWhatsappPhone`, mesmo princípio de nunca inferir consentimento comercial da simples existência do registro) — mas como peça de infraestrutura compartilhada, nunca fundindo as duas tabelas em uma só, já que seus ciclos de vida e titularidade de dado são genuinamente distintos.
+| Classificação | **Novo** (entidade CRM) + **parcial** (dados já existem, não estruturados) |
+| Evidência | Nenhum `CREATE TABLE public.clients`; `client_name`/`client_contact` duplicados em **3 caminhos de entrada independentes**: `bookings.client_name` (manual, booker); `opportunities.client_name`/`client_contact` (formulário público `/orçamento/[slug]`); `opportunities.client_name` (automático, a partir de conversa de WhatsApp) — depois copiado para `bookings` na confirmação direta |
+| **Decisão da fundadora (02/12) — requisitos agora mandatórios, não só recomendação minha** | Aprovado o desenho da entidade canônica. Migração deve ter: **sandbox primeiro**, dedup **conservadora**, **trilha de auditoria**, **revisão manual de casos ambíguos**, **backup** e **estratégia de recuperação**. **Nenhuma migration em produção sem aprovação explícita**, mesmo depois de tudo isso validado em sandbox |
+| Infraestrutura adjacente, não confundir | `professional_contact_memories` (ADR 0004) resolve identidade de contato do lado do **artista** (WhatsApp pessoal), não o CRM comercial desta seção — ciclos de vida e titularidade de dado distintos; reaproveitar só o padrão de normalização de telefone/consentimento em duas camadas, nunca fundir as tabelas |
+| Teste proposto | Semear 2 clientes "Marina" distintas (telefones diferentes) nas 3 linhas-origem; rodar backfill em sandbox; confirmar 2 registros distintos, zero fusão incorreta, fila de revisão para casos abaixo do limiar de confiança; simular restauração a partir do backup antes de aprovar o backfill de produção |
+| Responsável | Cherif (schema/dedup/migração) + Claude (UI) + **Fundadora** (aprovação explícita do backfill de produção, separada da aprovação do desenho) |
 
 ### 12 — Financeiro [V31–V33]
 
 | Campo | Conteúdo |
 |---|---|
-| Classificação | **Parcial** (campos de recebimento existentes) + **novo** (modelo de parcela/vencimento) |
-| Evidência | `supabase/migrations/0046_payment_details.sql:29-44` (tabela é só dados de recebimento Pix — pix_key/holder_name/status, não rastreio de transação); `dashboard/dinheiro/page.tsx:37` (comentário no próprio código: "auto-reportados, nunca uma confirmação de terceiro/gateway"); grep por parcela/vencimento/installment como coluna real: zero resultados |
-| Lacuna | Nenhum schema de parcelamento (50/50, 7/30/60 dias, data customizada) existe — módulo inteiramente novo; campos `invoice_*` existem mas sem emissão de NF (achado positivo: comportamento atual já está em conformidade com "não emitir sem integração", que é exatamente o que o plano pede) |
-| Risco | A regra aprovada de cobrança automática no vencimento exige o schema novo de parcela/vencimento **e** integração com outreach WhatsApp **e** com o Approval/Policy Gate existente — fácil subestimar como "só adicionar colunas" |
-| Teste proposto | Booking confirma com 2 parcelas de datas customizadas; simular relógio atingindo o 1º vencimento; confirmar exatamente 1 cobrança gerada (idempotente, no padrão de `0111_inbound_outbound_idempotency.sql`) e que marcar 1 parcela como paga manualmente não afeta o cronograma da 2ª |
-| Responsável | Cherif (schema + wiring de automação ao Approval Engine/outreach) + Claude (UI) + **Fundadora** (validar redação final da política de auto-cobrança antes de habilitar em produção) |
-
-**Contradições vs. a auditoria neste cluster (09–12):** nenhuma — todos os achados corroboram a auditoria de 30/11. O único refinamento é a extensão real do dado de cliente duplicado (seção 11, acima).
+| Classificação | **Parcial** (recebimento) + **novo** (parcela/vencimento) |
+| Evidência | Tabela Pix é só recebimento autodeclarado; zero coluna de parcela/vencimento real |
+| Teste proposto | Booking com 2 parcelas de datas customizadas; 1 cobrança gerada por vencimento (idempotente); marcar 1 parcela paga não afeta a 2ª |
+| Responsável | Cherif (schema + automação) + Claude (UI) + Fundadora (redação final da política de auto-cobrança) |
 
 ### 13 — Contratos inteligentes + DocuSign [V34–V37]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** + **dependência externa** |
-| Evidência | `supabase/migrations/0022_contract_generator.sql:1-30` (gera só cláusulas de escopo/partes/evento; pagamento/cancelamento explicitamente pendentes no próprio comentário); `0013_booking_contract_url.sql:1-11` ("sem geração nem assinatura eletrônica de verdade ainda"); `0091_contract_upload_bucket.sql` (upload real existe); `mobile/app/(tabs)/bookings/[id].tsx:124-128` (mobile = só link "Ver contrato", read-only); grep repo-wide por "docusign" = **0 resultados**, confirmado nesta checagem também por grep próprio independente |
-| Lacuna | Zero assinatura eletrônica em qualquer lugar do sistema; geração cobre só 3 módulos de cláusula; **não existe a tela central "Contratos"** com busca/paginação que o plano pede — hoje são só ações soltas por booking individual |
-| Risco | Maior risco do pacote inteiro: DocuSign não contratado (API, preço/envelope, modelo multiusuário, revisão jurídica tudo pendente) — qualquer prazo é frágil até isso fechar |
-| Teste proposto | Sandbox DocuSign ponta-a-ponta (2 assinantes, webhook duplicado/fora de ordem, idempotência) + regressão: contratos antigos (link manual) continuam abrindo depois que a central existir |
-| Responsável | Cherif (webhook/segredos) + **Jurídico** (cláusulas/modelo) + **Externo** (DocuSign) + Claude (UI central/busca) |
-
-**Nuance vs. a auditoria:** a frase "texto parcial sem certas cláusulas e sem assinatura" **subestima** a lacuna real — não existe sequer a tela central que a seção 13 do plano exige.
+| Evidência | Geração cobre só 3 módulos de cláusula; zero assinatura eletrônica; zero referência a "docusign" em todo o repo (confirmado por grep); nenhuma tela central "Contratos" |
+| Teste proposto | Sandbox DocuSign ponta-a-ponta (2 assinantes, webhook duplicado), regressão de contratos antigos |
+| Responsável | Cherif (webhook/segredos) + Jurídico (cláusulas) + Externo (DocuSign) + Claude (UI central) |
 
 ### 14 — Materiais inteligentes [V38–V41]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Novo** |
-| Evidência | Nenhuma pasta "materiais" em `dashboard/`; `0015_profile_photo_and_public_link.sql:36` (`portfolio_url` = 1 coluna texto, não biblioteca); grep por `insert into storage.buckets` em todas as migrations → só 3 buckets existem (`avatars`, `contracts`, `artist-gallery`) — nenhum de materiais/press-kit |
-| Lacuna | Nenhuma tabela, bucket ou rota existe hoje — 100% a construir (categorias, versionamento, permissões por tipo de dado, fluxo "atualizei o rider no WhatsApp") |
-| Risco | Fácil subestimar o esforço por parecer "só upload" — versionamento não-retroativo em booking já confirmado e permissões por sensibilidade (bancário/pessoal) não são triviais |
-| Teste proposto | Upload de rider novo via WhatsApp → booking já confirmado mantém versão antiga, booking novo usa versão nova; arquivo privado não vaza por link direto |
+| Evidência | Nenhuma tabela, bucket ou rota — ausência total de domínio (a frase "Placeholders" da auditoria superestimava o que existe) |
+| Teste proposto | Upload de rider novo via WhatsApp → booking já confirmado mantém versão antiga |
 | Responsável | Claude (schema+UI) + Cherif (classificação do material) |
-
-**Nuance vs. a auditoria:** "Placeholders" **superestima** o que existe — não há nem placeholder de rota; é ausência total de domínio.
 
 ### 15 — Career Intelligence [V42–V44]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Novo** |
-| Evidência | `src/lib/intelligence/tools/get-professional-commercial-history.ts:8-12` — comentário no próprio código de produção: "zero 'cachê médio'/padrão (isso é Career Intelligence, **fora de escopo**)"; nenhuma rota "carreira" em `dashboard/` |
-| Lacuna | Depende de CRM (seção 11) e Financeiro confiável (seção 12, hoje autodeclarado) existirem primeiro — o próprio plano reconhece isso |
-| Risco | Implementar antes da hora gera insight que não reconcilia com os números reais, violando o próprio critério de aceite da seção; tentação de preencher gráfico vazio com estimativa, que o plano proíbe |
-| Teste proposto | Usuário com 0 bookings não recebe gráfico (texto natural, não estimativa); usuário com histórico vê "cachê médio" batendo exatamente com soma/contagem do Financeiro |
-| Responsável | Cherif (agregação/denominador) + Claude (UI/estados vazios) + Fundadora (aprovar objetivos do multi-select) |
+| Evidência | Comentário no próprio código de produção já exclui deliberadamente "cachê médio" como fora de escopo — achado positivo, nada incorreto para desfazer |
+| Lacuna | Depende de CRM (ID 11) e Financeiro confiável (ID 12) existirem primeiro |
+| Responsável | Cherif (agregação) + Claude (UI) + Fundadora (objetivos) |
 
-**Achado positivo não mencionado na auditoria:** o código já exclui deliberadamente "cachê médio" com comentário explícito — não há lógica errada para desfazer, só ausência limpa, o que facilita a implementação futura.
-
-### 16 — Comunidade e Doopla Network Intelligence [V45–V49]
+### 16 — Comunidade e Doopla Network Intelligence [V45–V49] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Existente** (Comunidade) + **novo** (Network Intelligence) |
-| Evidência | `0059_community_core.sql:35-218` (`community_categories`/`tags`/`profiles`/`topics`/`topic_tags`/`posts`/`mentions`/`saved_topics`/`notifications` reais); busca em `src/lib/intelligence/tools/` (8 arquivos) → nenhum de matching cross-profissional; `policy-gate-post/matcher.ts:8-15` é matching de **política de mensagem**, não de profissionais |
-| Lacuna | Network Intelligence exige motor novo cruzando especialidade/portfólio entre 2 perfis — hoje só existe busca fictícia (`/encontrar` demo) e busca textual da comunidade, nenhuma faz correspondência por relação profissional |
-| Risco | O plano pede reusar "a mesma busca/matching que Encontrar" — mas Encontrar real (seção 02) também não existe ainda; risco de construir 2 motores de busca sem perceber, proibido pelo próprio plano |
-| Teste proposto | Regressão Comunidade: tópico+5 tags+menção+notificação real; Network: DJ pede fotógrafo de press kit, sistema retorna com evidência real de portfólio, não lista genérica |
-| Responsável | Claude (UI Comunidade) + Cherif (motor Network Intelligence) + **Fundadora** (decidir ordem seção 02 vs 16) |
+| Evidência | `community_categories`/`tags`/`profiles`/`topics`/`posts`/`mentions`/`saved_topics`/`notifications` reais; nenhum motor de matching cross-profissional |
+| **Decisão da fundadora (02/12)** | Resolve a dependência cruzada que esta matriz sinalizava: busca real de `/encontrar` (ID 02) vem **primeiro**, como infraestrutura compartilhada; Network Intelligence a reusa depois, nunca um motor próprio |
+| Teste proposto | DJ pede fotógrafo de press kit, sistema retorna com evidência real de portfólio |
+| Responsável | Claude (UI Comunidade) + Cherif (motor, após ID 02 existir) |
 
-**Achado novo, não estava na auditoria:** dependência cruzada não documentada entre seção 02 (Encontrar real) e seção 16 (Network Intelligence) — ambas quereriam ser "a primeira" a construir o motor de matching. Ver seção 5.
-
-### 17 — Minha equipe [V50–V54]
+### 17 — Minha equipe [V50–V54] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** + **novo** |
-| Evidência | `0005_invites.sql:31-41` (`representations`: só `artist_profile_id, booker_profile_id, created_via_invite_id` — zero coluna de permissão); `0094_agenda_entries_update_policy.sql:24-35` (RLS: qualquer `representation` dá acesso total de UPDATE à agenda, tudo-ou-nada) |
-| Lacuna | Zero modelo de permissão granular por capacidade, papel, território, exclusividade ou comissão — o vínculo hoje é binário |
-| Risco | Introduzir granularidade sobre uma tabela hoje binária exige reescrever TODAS as RLS que já confiam em "representation existe" (agenda, bookings, financeiro) na mesma migração — risco real de vazamento se feito parcialmente |
-| Teste proposto | Vincular booker↔artista com permissão só de "agenda" (sem financeiro); chamar RPC financeiro direto via API Supabase (contornando a UI) e confirmar bloqueio |
+| Evidência | `representations`: vínculo binário, zero coluna de permissão granular; RLS dá acesso total tudo-ou-nada |
+| **Decisão da fundadora (02/12)** | Continuidade app↔WhatsApp (item 8) também cobre **equipes**, não só artista/contratante — deep link de volta relevante também pra quem está na equipe com permissão pra aquela conversa |
+| Risco | Introduzir granularidade sobre uma tabela hoje binária exige reescrever as RLS que já confiam em "representation existe" na mesma migração |
 | Responsável | Cherif (schema/RLS) + Claude (UI) |
 
-### 18 — Painel do Booker [V55–V59]
+### 18 — Painel do Booker [V55–V59] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Parcial** + **novo** |
-| Evidência | `dashboard/page.tsx:19-27` (comentário explícito: Home nova é "da superfície profissional, nunca Booker"); `booker-home-view.tsx:56-60` ("Home LEGADA... mesmo visual bege"); `data.ts:581-602` (`getBookerArtistRelationships` sem paginação — carrega todas as representations de uma vez) |
-| Lacuna | Booker nunca vê o shell/mascote/nav novos — preso à interface bege legada; lista "meus artistas" não pagina server-side |
-| Risco | Com 100+ artistas vinculados (critério de aceite do plano), a Home do booker hoje faz fetch completo sem paginação — risco de payload/timeout real, não teórico |
-| Teste proposto | Seed de 100 `representations` para um booker; medir tempo/payload de `/dashboard` e `/dashboard/artistas`; deve paginar, não estourar |
-| Responsável | Claude (shell/paginação) + Cherif (RPC otimizada se preciso) |
+| Evidência | Comentário explícito no código: Home nova é "da superfície profissional, nunca Booker"; booker preso à "Home LEGADA... mesmo visual bege"; lista de artistas sem paginação server-side |
+| **Decisão da fundadora (02/12) — resolve a pergunta em aberto que esta matriz levantava** | O painel do booker **deve evoluir** para a identidade visual atual da Doopla, abandonando progressivamente a interface bege — distinto da diretriz de preservar o shell do artista (que continua vinculante, inalterada) |
+| Teste proposto | Seed de 100 `representations`; medir tempo/payload hoje (deve paginar, não estourar) antes de qualquer redesenho |
+| Responsável | Claude — **planejamento da evolução visual autorizado a começar já** (seção 4); implementação em PRs pequenos subsequentes |
 
-**Achado novo:** o booker ficar permanentemente preso ao shell legado (nunca alcança a Home nova) não tinha linha dedicada na auditoria herdada — vale decisão explícita da fundadora sobre timing de paridade visual do booker (distinto da diretriz de preservar o shell do artista).
-
-### 19 — Configurações, memória e autonomia [V60–V66]
+### 19 — Configurações, memória e autonomia [V60–V66] 🔄 atualizado 02/12, achado de código corrigido
 
 | Campo | Conteúdo |
 |---|---|
-| Classificação | **Simulado** + **novo** |
-| Evidência | `memory-policy.ts:1-30` (cabeçalho documenta: módulo 100% isolado, zero conexão com runtime/Classifier/Planner, `revokeMemory` nunca apaga fisicamente); `pro-configuracoes-view.tsx:136-206` (accordions reais: Assinatura/Conta/Perfil/Notificações/Canais/Privacidade/Ajuda — nenhum "Minha Doopla"); `planner/invariants.ts:429-431` (reconfirmado: só `consult_professional` e `answer_with_known_information` exigem revisão humana) |
-| Lacuna | Não existe tela "Minha Doopla"; o módulo de memória nem está ligado ao runtime de produção |
-| Risco | O plano presume "remoção impede uso futuro"; mas `revokeMemory` (de preferência) só muda status, nunca apaga fisicamente — se a UI prometer "exclusão" sem isso, cria promessa de LGPD não cumprida |
-| Teste proposto | Ligar `memory-policy.ts` a uma tabela real, gravar preferência, chamar `revokeMemory`, confirmar via SELECT direto que o dado físico ainda existe |
-| Responsável | Cherif (ligar ao runtime + decidir exclusão física) + Fundadora (política LGPD) + Claude (UI) |
+| Classificação | **Parcial — mais conectado ao runtime do que a versão anterior desta matriz registrava** (ver seção 1.5 para o levantamento completo) |
+| Evidência | `memory-policy.ts` importado em 7 arquivos reais do runtime; fluxo de confirmação existe em `pipeline.ts` mas atrás de `app_settings.professional_memory_confirmation_enabled`, que nasce `false` (migration 0125) e nenhuma migration commitada liga; `subject_key` (ADR 0012) implementado via migrations 0126/0127, mas sem wiring de confirmação ligado também fica sempre `null` |
+| **Decisão da fundadora (02/12)** | Memória deve ser funcional, transparente, consultável, corrigível e removível — e deve **diferenciar preferências, fatos, observações, contatos e autorizações** (taxonomia mais granular do que `MemoryKind` cobre hoje). Memória removida nunca pode continuar influenciando resposta futura; retenção legal tratada separadamente |
+| Risco | Como a confirmação está desligada por padrão, nenhuma preferência nova está sendo aprovada por este caminho hoje — a garantia de "removida não influencia mais" precisa ser **reconfirmada com teste específico no momento em que a flag for ligada**, não presumida agora só porque está inerte |
+| Teste proposto | Ligar a flag em sandbox; propor uma preferência; aprovar; confirmar que aparece em `selectContextMemories`; revogar; confirmar que não aparece mais em nenhuma conversa seguinte — view "Minha Doopla" só nasce depois disso validado, não antes |
+| Responsável | Cherif (decidir quando ligar a flag + mapear a taxonomia de 5 categorias pedida contra `MemoryKind` atual) + Fundadora (política de retenção legal) + Claude (UI) |
 
-**Muito mais maduro do que "zero código" sugeriria — não repropor do zero.** `docs/ai/decisions/0012-supersessao-contextual-memoria-preferencias.md` já tem uma função pura testada (`resolveMemorySupersessionCandidate`, 42 testes) para o caso "nova preferência contradiz uma antiga do mesmo assunto/escopo", com sequência de implementação já proposta e parcialmente aprovada em princípio pela fundadora (4.1 extrair `subjectKey` → 4.2 migration → 4.3 wiring, ainda atrás de flag desligada da task #72 → 4.4 ciclo de esclarecimento, deliberadamente adiado). `docs/ai/decisions/0004` (Rodada 3) também já implementou e testou, para o caso específico de contatos do WhatsApp, o padrão de exclusão física real + consentimento em duas camadas que a seção 19 do plano precisa generalizar. **Minha recomendação:** a tela "Minha Doopla" do plano deveria nascer consumindo esses dois mecanismos já prontos (supersessão + exclusão física), não reinventá-los — o trabalho que falta é principalmente wiring + UI, não desenho novo.
-
-### 20 — Assinaturas e ativação [V67–V69]
+### 20 — Assinaturas e ativação [V67–V69] 🔄 atualizado 02/12
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Simulado** + **dependência externa** |
-| Evidência | `market.ts:49-88` (`stripePriceIds: null` em todo plano/mercado); `pro-upgrade-modal.tsx:28-35` ("sem Real Billing/Stripe ainda"); `0099_billing_kill_switch.sql:1-20` — **incidente de segurança real já ocorrido**: `confirm_booker_pro_upgrade` tinha grant a `authenticated`, permitindo qualquer booker se autoconceder o plano pago de graça; já corrigido via kill switch |
-| Lacuna | Nenhum PSP integrado; preços no código são placeholders |
-| Risco | **Já houve um incidente real deste tipo exato** — qualquer nova superfície de assinatura precisa nascer atrás do mesmo guard `billing_enabled` ou repete o furo |
-| Teste proposto | Chamar a RPC de upgrade direto via API Supabase com `billing_enabled=false` (deve falhar) e `=true` (deve conceder) |
-| Responsável | Cherif/Externo (PSP) + Fundadora (aprovação de preço antes de cobrar) |
-
-**Risco padrão a levar explicitamente à seção 5:** qualquer código novo de billing/entitlement deve, por regra, nascer atrás do mesmo `billing_enabled` guard — não assumir que "é só uma tela nova" é seguro.
+| Evidência | `stripePriceIds: null` em todo plano; **incidente de segurança real já ocorrido**: `confirm_booker_pro_upgrade` tinha grant a `authenticated`, permitindo self-upgrade grátis — corrigido via kill switch (`0099_billing_kill_switch.sql`) |
+| **Decisão da fundadora (02/12) — corrige minha própria recomendação original** | Eu havia recomendado "todo código novo de billing nasce atrás do mesmo guard `billing_enabled`" como padrão suficiente. A fundadora corrige e precisa: **`billing_enabled` sozinho não pode, por si só, conceder um entitlement pago** — a flag liga/desliga a SUPERFÍCIE, mas a concessão real exige confirmação legítima de pagamento (webhook do PSP, quando existir) OU autorização administrativa auditada (ação explícita de alguém no Control Center, com log). A lição do incidente de `confirm_booker_pro_upgrade` era justamente essa: uma flag ligada não deveria, sozinha, ser suficiente pra conceder algo |
+| Teste proposto | Chamar a RPC de upgrade com `billing_enabled=true` e **nenhuma confirmação de pagamento nem ação administrativa** → deve falhar; só com uma das duas evidências presentes → concede, com teste de acesso indevido direto na API (não só pela UI), per item 7 da fundadora |
+| Responsável | Cherif/Externo (PSP) + Fundadora (aprovação de preço) |
 
 ### 21 — Doopla Control Center [A01–A06]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Existente** + **novo** |
-| Evidência | Rotas reais: `src/app/admin/{agencias,conversation-scenarios,comunidade,usuarios,ia-custo}`; `conversation-scenarios/{Panel.tsx,actions.ts,page.tsx}` (711 linhas, painel real, mas grep por "baseline"/"golden" vazio); grep por `network.?intelligence\|business.?intelligence` em todo `src/` vazio |
-| Lacuna | `conversation-scenarios` é a peça mais próxima de "Intelligence Core" mas sem versionamento/baseline nem bloqueio automático de release; não há kill switch geral de ação externa (só o de billing); zero Network/Business Intelligence |
-| Risco | A fundadora pode supor que `conversation-scenarios` já cobre "bloquear release com violação crítica" — **não cobre**, é importante deixar isso explícito |
-| Teste proposto | Rodar um cenário que hoje "passa" e confirmar manualmente que nada impediria deploy mesmo se o resultado fosse uma falha crítica |
-| Responsável | Cherif (Intelligence Core/baseline) + Claude (UI) + Fundadora (prioridade) |
+| Evidência | `admin/{agencias,conversation-scenarios,comunidade,usuarios,ia-custo}` reais; `conversation-scenarios` sem baseline/versionamento/bloqueio automático de release |
+| Teste proposto | Rodar um cenário que hoje "passa" e confirmar que nada impediria deploy mesmo com falha crítica |
+| Responsável | Cherif (Intelligence Core/baseline) + Claude (UI) |
 
 ### 22 — Arquitetura unificada, entrega e validação [W03, A01]
 
 | Campo | Conteúdo |
 |---|---|
 | Classificação | **Novo** + **existente** |
-| Evidência | Grep vazio para `event_bus\|outbox\|event_log\|domain_event` em todo o repo; `0065_beta_instrumentation.sql:43,69,259-306` (`idempotency_key` real + índice único + RPC idempotente `record_product_event` — mas escopo é analytics de produto, não domínio); `supabase/env.ts:17-19` (confirmado: `SUPABASE_SERVICE_ROLE_KEY` só lida em arquivos server-only, nunca em Client Component) |
-| Lacuna | Nenhum event bus/outbox de domínio existe para propagar estado entre bookings/pagamentos/contratos/conversas — cada domínio escreve direto via Server Actions/RPCs isoladas |
-| Risco | Construir do zero sem reaproveitar o padrão já testado de `record_product_event` arrisca reinventar pior; usar o padrão de analytics como está, sem redesenho, é igualmente arriscado |
-| Teste proposto | PoC: usar o padrão de `record_product_event` para um evento de domínio real ("booking confirmado") entregue 2x (webhook duplicado simulado), confirmar zero duplicação de efeito colateral |
+| Evidência | Zero event bus/outbox de domínio; `record_product_event` (idempotente, migration 0065) existe mas escopo é analytics, não domínio; `service_role` confirmado nunca exposto client-side |
+| Teste proposto | PoC: padrão de `record_product_event` pra um evento de domínio real entregue 2x, confirmar zero duplicação de efeito colateral |
 | Responsável | Cherif (arquitetura) + Claude (consumo frontend) |
-
-**Constraint do plano confirmada respeitada:** `service_role` nunca exposto client-side — zero exposição encontrada nesta checagem, nem na anterior desta sessão.
 
 ---
 
 ## 3. Proposta de contrato de integração com Cherif (Slash AI)
 
-**Requisito do plano (item 3):** autenticação, IDs, API, eventos, estados e erros, permissões, migração, armazenamento, versionamento e rollback — sem novo backend paralelo ou duplicação de dados.
+**Requisito do plano (item 3) e decisão da fundadora (item 9):** apresentar o contrato de integração e obter alinhamento com Cherif antes de qualquer mudança estrutural. Arquitetura deve contemplar B2C, artistas com equipe própria, marketplace, comunidade, Network Intelligence e operações B2B multiartista — nenhum backend paralelo, duplicação de dados ou implementação concorrente.
+
+**Este contrato agora também existe como documento próprio**, `docs/master-plan/CONTRATO_INTEGRACAO_CHERIF.md`, para envio direto — conteúdo idêntico ao desta seção, mantido aqui também para quem está lendo o Checkpoint 0 de ponta a ponta.
 
 ### 3.1 O que já está desenhado e não deve ser reproposto
 
-`DOOPLA_AI_ENGINEERING_SCOPE.md` já lista as interfaces conceituais necessárias (seção 2 daquele documento: `profile`, `visibility`, `client`, `project`, `role_requirement`, `candidate`, `conversation`, `negotiation`, `proposal_version`, `booking`, `availability`, `contract_version`, `signature_envelope`, `payment_installment`, `obligation`, `task`, `material_version`, `membership`, `permission`, `memory_item`, `authorization`, `notification`, `activity_event`, `subscription_entitlement`, `recommendation`, `evaluation_run`, `incident`, `usage_cost`). Cruzando cada uma com o que a seção 2 deste documento encontrou no código real **hoje**, e com o que já existe como design pendente de aprovação (ADRs 0004/0012/0015):
-
 | Interface | Estado real hoje | Design já pendente de aprovação | Ação para Cherif |
 |---|---|---|---|
-| `profile` | Existente (`artist_profiles`, `profiles`) | — | Reusar, não recriar |
-| `visibility` | Parcial (`discovery_enabled`, sem consumidor) | — | Ligar ao motor real de busca (seção 02) |
-| `client` | **Ausente** (texto livre em 2 tabelas, 3 caminhos de entrada) | — | Desenhar do zero (maior risco de dedup do pacote) |
-| `project` / `role_requirement` / `candidate` | Ausente | ADR 0015 propõe adiar `project` formal (nullable por ora); `candidate` ≈ `negotiations` em estado inicial | Revisar e aprovar ADR 0015 antes de desenhar algo concorrente |
-| `conversation` | Existente, real (WhatsApp) | — | Reusar; consertar write-path de `related_booking_id` |
-| `negotiation` / `proposal_version` | Ausente | **ADR 0015 já cobre em detalhe** (`negotiations`, `negotiation_proposals` versionadas, `negotiation_events` append-only) | Revisar ADR 0015, não redesenhar |
-| `booking` | Existente, real (6 estados) | — | Reusar como alvo final de `negotiations.status='confirmed'`, nunca booking paralelo (ADR 0015 já assume isso) |
-| `availability` | Parcial (agenda real, sem distinção hold/confirmado) | ADR 0015 resolve com `negotiations.status`, sem precisar de estado novo em `bookings` | Confirmar esta leitura antes de implementar |
-| `contract_version` / `signature_envelope` | Parcial / **ausente total** (zero DocuSign) | — | Maior dependência externa do pacote — ver seção 5 |
+| `profile` | Existente (`artist_profiles`, `profiles`) | Decisão 02/12: unificar com perfil de comunidade/`/encontrar`, uma identidade por pessoa, múltiplos papéis por permissão | Reusar como base da identidade única |
+| `visibility` | Parcial (`discovery_enabled`, sem consumidor) | — | Ligar ao motor real de busca (ID 02) |
+| `client` | **Ausente** (texto livre em 2 tabelas, 3 caminhos de entrada) | — | Desenhar com sandbox/dedup conservadora/auditoria/backup (decisão 02/12, item 5) |
+| `project` / `role_requirement` / `candidate` | Ausente | **ADR 0015 Rodada 2 (02/12)**: `hiring_projects` real + FK real em `hiring_needs.project_id`, substituindo a recomendação original de adiar | Revisar ADR 0015 completo (Rodada 1 + Rodada 2), não redesenhar |
+| `conversation` | Existente, real (WhatsApp) | Decisão 02/12, item 8: continuidade app↔WhatsApp com deep link, para artista/contratante/equipe | Reusar; consertar write-path de `related_booking_id`; adicionar deep link |
+| `negotiation` / `proposal_version` | Ausente | ADR 0015 cobre em detalhe (`negotiations`, `negotiation_proposals` versionadas, `negotiation_events` append-only) | Revisar ADR 0015, não redesenhar |
+| `booking` | Existente, real (6 estados) | — | Reusar como alvo final de `negotiations.status='confirmed'`, nunca booking paralelo |
+| `availability` | Parcial (agenda real, sem estado de hold) | ADR 0015 resolve via `negotiations.status`, confirmado pela seção 2 (ID 09): schema real não tem estado de retenção | Confirmado, não precisa de novo estado em `bookings` |
+| `contract_version` / `signature_envelope` | Parcial / **ausente total** | — | Maior dependência externa do pacote (DocuSign) |
 | `payment_installment` / `obligation` / `task` | Ausente | — | Desenhar do zero, ligado ao Approval/Policy Gate existente |
 | `material_version` | **Ausente total** | — | Desenhar do zero |
-| `membership` / `permission` | Parcial (binário, sem granularidade) | — | Granularizar sem quebrar RLS existente (ver seção 2, ID 17) |
-| `memory_item` | Simulado/isolado (nunca ligado ao runtime) | **ADR 0004 (contato) e ADR 0012 (supersessão) já cobrem partes** — ambos testados, nenhum em produção | Priorizar wiring do que já existe antes de desenhar algo novo |
-| `authorization` | Parcial (`resolveRequiresProfessionalReviewBeforeSend` cobre só envio de mensagem) | ADR 0015 propõe `HIRER_DECISION_CATEGORIES` espelhando o vocabulário já existente | Generalizar o padrão, não criar um segundo sistema de aprovação |
+| `membership` / `permission` | Parcial (binário, sem granularidade) | — | Granularizar sem quebrar RLS existente |
+| `memory_item` | Parcial — ver seção 1.5 (mais conectado ao código do que se pensava, mas funcionalmente desligado) | ADR 0004 (contato) e ADR 0012 (supersessão) cobrem partes, ambos testados, nenhum ligado em produção | Decidir quando ligar `professional_memory_confirmation_enabled`; mapear a taxonomia de 5 categorias da decisão 02/12 (preferências/fatos/observações/contatos/autorizações) contra `MemoryKind` atual |
+| `authorization` | Parcial (`resolveRequiresProfessionalReviewBeforeSend` só cobre envio de mensagem) | ADR 0015 propõe `HIRER_DECISION_CATEGORIES` espelhando o vocabulário existente | Generalizar, nunca um segundo sistema de aprovação |
 | `notification` | Existente, real (`getCachedPendencyRows`) | — | Reusar |
-| `activity_event` | Parcial (`record_product_event`, escopo analytics) | — | Avaliar extensão para domínio ou motor novo — decisão de arquitetura real, ver seção 2 ID 22 |
-| `subscription_entitlement` | Existente, real; billing não integrado | — | Reusar; todo código novo atrás do mesmo `billing_enabled` guard (incidente já ocorrido) |
-| `recommendation` | **Ausente total** (Network Intelligence) | — | Desenhar do zero, compartilhando motor com busca real (seção 02) — nunca 2 motores |
-| `evaluation_run` | Parcial (`conversation-scenarios`, sem baseline/versionamento) | — | Estender, não é "Intelligence Core" ainda |
+| `activity_event` | Parcial (`record_product_event`, escopo analytics) | — | Avaliar extensão pra domínio ou motor novo |
+| `subscription_entitlement` | Existente, real; billing não integrado | — | Decisão 02/12, item 7: `billing_enabled` sozinho nunca concede entitlement — exige confirmação de pagamento OU autorização administrativa auditada |
+| `recommendation` | **Ausente total** (Network Intelligence) | — | Decisão 02/12, item 4: reusar o motor de busca real de `/encontrar`, nunca motor próprio |
+| `evaluation_run` | Parcial (`conversation-scenarios`, sem baseline) | — | Estender, não é "Intelligence Core" ainda |
 | `incident` | Parcial (kill switch só de billing) | — | Generalizar |
 | `usage_cost` | Existente, real (`admin/ia-custo`) | — | Reusar |
 
 ### 3.2 Recomendação de prioridade para o onboarding de Cherif
 
-A ação de maior alavancagem antes de qualquer linha de código nova do engenheiro de IA é **a aprovação formal do ADR 0015** (founder + ChatGPT/Head of AI) — ele já cobre, em desenho técnico pronto para revisão, a fatia mais arriscada e mais central de `DOOPLA_AI_ENGINEERING_SCOPE.md` (negociação bilateral, isolamento contratante↔artista, versionamento de proposta). Aprovar ou pedir ajustes nele agora evita que o onboarding de Cherif comece redesenhando algo que já tem uma proposta madura parada à espera de revisão. Em paralelo, os dois ADRs de memória (0004, 0012) já têm sequências de implementação pequenas e de baixo risco pendentes só de autorização (seção 2, ID 19) — também valem priorização antes de desenho novo.
-
-**Minha recomendação de sequência para Cherif, nesta ordem de dependência:**
-1. Revisar e, com ChatGPT, aprovar/ajustar ADR 0015 (negociação) e as pendências do ADR 0012 (memória de preferência).
-2. `client` (CRM) — é a dependência bloqueante de Financeiro-com-contexto, Career Intelligence e do hub Carreira.
-3. `payment_installment`/`obligation` (Financeiro) — depende de `client` existir para ter dono.
-4. `signature_envelope` (DocuSign) — depende de decisão comercial/jurídica externa (seção 5), pode correr em paralelo às anteriores assim que o fornecedor estiver contratado.
-5. `recommendation` (Network Intelligence) — só depois do motor de busca real (seção 02) existir, para não duplicar infraestrutura de matching.
+1. Revisar e, com ChatGPT, aprovar/ajustar o ADR 0015 **completo** (Rodada 1 original + Rodada 2 de 02/12 sobre projetos multiartista) e as pendências do ADR 0012.
+2. `client` (CRM) — com os requisitos de sandbox/dedup/auditoria/backup da decisão 02/12 — é a dependência bloqueante de Financeiro-com-contexto, Career Intelligence e do hub Carreira.
+3. Decidir o momento de ligar `professional_memory_confirmation_enabled` e mapear a taxonomia de 5 categorias de memória pedida pela fundadora.
+4. `payment_installment`/`obligation` (Financeiro).
+5. `signature_envelope` (DocuSign) — pode correr em paralelo assim que o fornecedor estiver contratado.
+6. `recommendation` (Network Intelligence) — só depois do motor de busca real (ID 02) existir.
 
 ---
 
 ## 4. Plano faseado de PRs pequenos
 
-**Requisito do plano (item 4):** branch de trabalho, PRs pequenos, screenshots, antes/depois, IDs atendidos por PR, dependências pendentes, migração/rollback. Nenhuma ação externa real durante testes.
+**Autorizado pela fundadora (item 10), exatamente nestes termos — nenhum PR além destes começa sem revisão específica adicional:**
 
-Referência: a tabela de fases oficial do próprio plano (Fase 0 Reconciliação → 1 Fundação → 2 Representação → 3 Operação → 4 App/descoberta → 5 Billing/launch → 6 Avançado). Este documento **é** a entrega da Fase 0. Abaixo, PRs concretos e pequenos para o início da Fase 1, sequenciados por dependência real encontrada na seção 2 — não uma tentativa de planejar as 6 fases em detalhe, o que seria presumir um sequenciamento que "deve ser reordenado por dependência comprovada" (palavras do próprio plano).
-
-| # | PR proposto | IDs atendidos | Responsável | Depende de |
+| # | PR | IDs atendidos | Responsável | Status |
 |---|---|---|---|---|
-| 1 | Corrigir write-path de `related_booking_id` (popular de verdade quando uma conversa gera um booking confirmado) | 07 | Cherif | nada — pode começar já |
-| 2 | Papel `contratante` + schema mínimo de conta (sem UI de produto ainda) | 04, 05 | Cherif + Claude | nada — pode começar já |
-| 3 | CI mobile (Expo/EAS: lint/typecheck/test/build) | 09, critério T14 do anexo Cherif | Claude | nada — pode começar já |
-| 4 | Aprovação formal de ADR 0015 (negociação) e sequência 4.1–4.3 do ADR 0012 (memória) | 05, 19 | Fundadora + ChatGPT + Cherif | nada — é revisão, não código |
-| 5 | Entidade `clients` real + migração reconciliando os 3 caminhos de `client_name`/`client_contact` com fila de revisão | 11 | Cherif (schema/migração) + Claude (UI) | PR 2 (ter um papel contratante ajuda a modelar o lado "quem é o cliente de quem") |
-| 6 | Hub "Carreira" com escopo reduzido — linkar só o que já existe hoje (Bookings, Contratos, Minha equipe) | 08 | Claude | nada — pode começar já, com escopo deliberadamente incompleto |
-| 7 | Cadastro gratuito contextual do contratante sobre o `/encontrar` demo (favoritar/comparar/solicitar proposta preservando intenção pós-login) | 04 | Claude | PR 2 |
+| 1 | **CI mobile**: lint, typecheck, testes e builds de **desenvolvimento** (não produção) | 09, critério T14 do anexo Cherif | Claude | **Autorizado, pode começar já** |
+| 2 | **Unificação visual** dos componentes de perfil (`/[slug]` e overlay de `/encontrar` passam a usar o mesmo componente de UI), **sem alterar o modelo de dados** antes do alinhamento com Cherif | 03 | Claude | **Autorizado, pode começar já** |
+| 3 | **Hub Carreira** com escopo reduzido — linkar só o que já existe hoje (Bookings, Contratos, Minha equipe) | 08 | Claude | **Autorizado, pode começar já** |
+| 4 | **Planejamento** da evolução visual do painel do booker (mapa de telas, proposta de componentes a reusar do shell atual — ainda não é a implementação) | 18 | Claude | **Autorizado, pode começar já** (planejamento; implementação em PRs futuros) |
 
-Cada PR, ao ser aberto, deve seguir o processo que o próprio plano exige (seção 0, "Checkpoint obrigatório antes de modificar o web"): screenshots antes/depois, mapa de rotas afetadas, IDs do plano atendidos, componente reutilizado, teste de regressão visual e funcional incluindo mascote/olhos, nenhuma promessa de ação externa real durante testes.
+**Explicitamente não autorizado sem revisão específica adicional** (item 10, segunda metade): migrations de produção, qualquer mudança estrutural de runtime, billing real, o motor de negociação novo do ADR 0015. Isso inclui os itens que meu plano de 01/12 listava como "pode começar já" e que esta revisão corrige: corrigir `related_booking_id` (toca runtime do Cherif), papel contratante + schema (toca schema/identidade), entidade `clients` (migration) — todos ficam para depois do alinhamento com Cherif (seção 3) e, no caso de `clients`, depois da sandbox completa (seção 2, ID 11).
+
+Cada PR autorizado segue o processo que o plano exige: screenshots antes/depois quando houver mudança visual, mapa de rotas afetadas, IDs do plano atendidos, teste de regressão funcional, nenhuma promessa de ação externa real durante testes.
 
 ---
 
 ## 5. Pendências explícitas que dependem da fundadora
 
-Combinação do Anexo C do próprio Master Plan com os achados novos desta verificação — cada uma com minha recomendação, nunca só a pergunta em aberto.
+Atualizado em 02/12 — itens resolvidos pela revisão marcados como tal; apenas os genuinamente ainda abertos continuam como pergunta.
 
-| # | Pendência | Minha recomendação |
+| # | Pendência | Status |
 |---|---|---|
-| 1 | **Home real (`/`) diverge do mock V01** (landing de marketing com preços vs. tela minimalista) | Manter a Home de marketing em produção como está — não reconstruir uma rota que já converte; se V01 for desejado, nasce como experiência nova, não substituição, até haver dado de que a atual está com problema |
-| 2 | **Duas implementações de "perfil de artista" coexistindo** (`/[slug]` real vs. overlay demo de `/encontrar`) | Aceitável durante a fase demo de `/encontrar`; precisa de prazo explícito para unificação antes da Fase 4 (App/descoberta) do plano, quando a busca real substituir o catálogo fictício |
-| 3 | **Migração do CRM toca 3 caminhos de intake e é irreversível uma vez rodada em produção** | Rodar primeiro em ambiente de teste com clientes sintéticos ambíguos (seção 2, ID 11); só aprovar o backfill de produção depois de revisar a fila de casos abaixo do limiar de confiança manualmente |
-| 4 | **Memória (`memory-policy.ts`) nunca ligada ao runtime; `revokeMemory` não apaga fisicamente** | Decidir antes de qualquer tela "Minha Doopla" prometer "exclusão": ou implementar exclusão física (ADR 0004 já estabeleceu esse padrão para contatos de terceiros) ou ajustar a copy da futura UI para nunca prometer mais do que o sistema cumpre |
-| 5 | **Incidente de segurança já ocorrido em billing** (`confirm_booker_pro_upgrade` self-grant, corrigido) | Qualquer nova superfície de assinatura/entitlement nasce atrás do mesmo guard `billing_enabled` por padrão de projeto, não por lembrete caso a caso |
-| 6 | **Booker permanentemente preso ao shell legado "bege"** | Decidir timing de paridade visual do booker — é uma decisão distinta de "preservar o shell do artista" (que é vinculante); o booker pode ganhar o shell novo sem violar a diretriz do plano, mas é trabalho de UI adicional não estimado ainda |
-| 7 | **Dependência cruzada não resolvida entre seção 02 (busca real) e seção 16 (Network Intelligence)**, ambas querendo "o motor de matching" | Sequenciar: busca real de `/encontrar` primeiro (é a infraestrutura mais básica), Network Intelligence a reaproveita depois — nunca o inverso |
-| 8 | **ADR 0015 (negociação) e ADR 0012 (memória) ainda não aprovados** | Tratar a aprovação deles como item de maior alavancagem da Fase 1 — ver seção 3.2 |
-| 9 | Pendências originais do Anexo C do plano (preços/limites definitivos, modelos jurídicos de contrato, viabilidade oficial de grupos de WhatsApp/DocuSign multiusuário, recuperação do logo/fontes oficiais) | Seguem abertas, sem novidade desta verificação — nenhuma foi resolvida nem piorou |
+| 1 | Home real (`/`) vs. mock V01 | **RESOLVIDO (02/12):** Home preservada; V01 é do app mobile |
+| 2 | Duas implementações de "perfil de artista" (`/[slug]` vs. overlay de `/encontrar`) | **RESOLVIDO parcialmente (02/12):** unificação visual autorizada já (PR #2, seção 4); unificação de dado/identidade aguarda alinhamento com Cherif |
+| 3 | Migração do CRM toca 3 caminhos de intake, irreversível em produção | **RESOLVIDO com requisitos explícitos (02/12):** sandbox, dedup conservadora, auditoria, backup, recuperação — todos agora mandatórios, não recomendação minha; aprovação de produção continua pendente, à parte |
+| 4 | Memória nunca ligada ao runtime; `revokeMemory` não apaga fisicamente | **Parcialmente esclarecido (02/12, seção 1.5):** está mais conectada ao código do que eu havia registrado, mas funcionalmente desligada por flag. Ainda em aberto: quando ligar a flag, e a taxonomia de 5 categorias pedida pela fundadora precisa ser desenhada contra `MemoryKind` atual |
+| 5 | Incidente de segurança já ocorrido em billing | **Requisito sharpened (02/12):** não basta o guard `billing_enabled` — exige confirmação de pagamento ou autorização administrativa auditada (ID 20) |
+| 6 | Booker preso ao shell legado "bege" | **RESOLVIDO (02/12):** deve evoluir para a identidade atual; planejamento autorizado já (PR #4, seção 4) |
+| 7 | Dependência cruzada entre ID 02 (busca real) e ID 16 (Network Intelligence) | **RESOLVIDO (02/12):** busca real primeiro, como infraestrutura compartilhada; Network Intelligence reusa depois |
+| 8 | ADR 0015 (negociação) e ADR 0012 (memória) ainda não aprovados | **Em andamento:** ADR 0015 revisado com a decisão de projetos multiartista (02/12), aguardando aprovação final + revisão do ChatGPT junto com ADR 0012 |
+| 9 | **Novo (02/12):** quais migrations (por número) já foram de fato aplicadas no Supabase de produção | **Aberto — só a fundadora pode confirmar** (seção 1.3(b)); sem acesso de execução ao banco de produção, não tenho como verificar isso sozinho |
+| 10 | Pendências originais do Anexo C do plano (preços/limites definitivos, modelos jurídicos de contrato, viabilidade oficial de grupos de WhatsApp/DocuSign multiusuário, recuperação do logo/fontes oficiais) | Seguem abertas, sem novidade desta revisão |
 
 ---
 
@@ -431,6 +432,19 @@ git merge-base origin/claude/categoria-b-supabase-env-qsbdq9 HEAD
 git merge-base --is-ancestor 269ee8e2eb27b2434d899691324ad8e55f3a4993 HEAD
 git diff --stat 269ee8e2eb27b2434d899691324ad8e55f3a4993 07d3c5d9486e9b98b9c52919c94809dd165bcdc0^2
 git log --oneline 269ee8e2eb27b2434d899691324ad8e55f3a4993..HEAD
+
+gh api "repos/eriosleite-dev/doopla/deployments?environment=production&per_page=5"
+gh api "repos/eriosleite-dev/doopla/deployments?per_page=100" --jq '[.[].environment] | unique'
+
+npx tsc --noEmit                     # web, raiz do repo
+npm run lint                         # web
+npm test                             # web
+cd mobile && npx tsc --noEmit        # mobile (sem script próprio ainda)
+
+grep -rln "memory-policy" src/ --include="*.ts" --include="*.tsx" | grep -v "\.test\.ts$"
+grep -rn "professional_memory_confirmation_enabled" supabase/migrations/*.sql
+grep -rn "subject_key" supabase/migrations/0126*.sql supabase/migrations/0127*.sql
+ls supabase/migrations/ | grep -E "^011[5-9]"
 ```
 
-Metodologia da seção 2: 5 agentes paralelos, cada um com acesso somente-leitura ao HEAD atual de `feature/previa-booking-contratante`, instruídos a (a) nunca alterar nenhum arquivo, nunca rodar migrations, nunca iniciar servidores; (b) citar arquivo:linha real para cada afirmação; (c) sinalizar explicitamente qualquer contradição com a prosa da auditoria de 30/11 em vez de só confirmá-la. Nenhum encontrou razão para usar o escape "não verificado diretamente" — todas as 22 linhas têm evidência de primeira mão. Spot-checks adicionais próprios (grep por "docusign" em todo o repo; grep por `client_name`/`client_contact` em todas as migrations) confirmaram e, no caso de `client_name`/`client_contact`, refinaram os achados dos agentes.
+Metodologia da seção 2: 5 agentes paralelos, acesso somente-leitura ao HEAD atual, instruídos a nunca alterar arquivos/rodar migrations/iniciar servidores, citar arquivo:linha real, e sinalizar explicitamente qualquer contradição com a auditoria de 30/11. Spot-checks adicionais próprios (grep por "docusign"; `client_name`/`client_contact`; verificação de produção via API; execução direta da suíte de testes; releitura integral dos ADRs 0004/0012) confirmaram, refinaram ou corrigiram os achados onde indicado.
