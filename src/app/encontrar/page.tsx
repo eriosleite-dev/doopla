@@ -153,6 +153,25 @@ function VerifiedBadge({ className, size = 12 }: { className?: string; size?: nu
   );
 }
 
+// Assinatura visual única de toda intervenção proativa da IA (achado
+// da fundadora, 02/12/2026, ADR 0016) — usada tanto no .aiNote do
+// perfil individual quanto na sugestão de análise da seleção na lista
+// de salvos. Extraído pra componente só porque as duas cópias tinham
+// ficado byte-a-byte idênticas (nunca a mesma coisa que "três linhas
+// parecidas" — aqui é literalmente a mesma marcação, duas vezes).
+function AiEyes() {
+  return (
+    <span className={styles.aiNoteEyes} aria-hidden="true">
+      <span className={styles.aiNoteEye}>
+        <span className={styles.aiNoteEyePupil} />
+      </span>
+      <span className={styles.aiNoteEye}>
+        <span className={styles.aiNoteEyePupil} />
+      </span>
+    </span>
+  );
+}
+
 function StarIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true">
@@ -958,15 +977,26 @@ function BookingPreviewScreen() {
 
             {savedProfiles.length >= 2 && (
               <div className={styles.sheetFooter}>
-                {/* Achado da fundadora (ADR 0014 §6, inteligência
-                    consultiva): "só disponibilize essas ações quando
-                    estiverem realmente funcionais" — a comparação
-                    ainda não está ligada a este catálogo, então fica
-                    visível mas desativada, nunca escondida nem
-                    fingindo funcionar. */}
-                <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
-                  Comparar talentos
-                </button>
+                {/* Achado da fundadora (02/12/2026, premissa permanente
+                    de UX — ADR 0016): a "comparação" deixa de ser um
+                    botão manual ("Comparar talentos", antes desativado
+                    aqui) e passa a ser uma sugestão contextual da IA,
+                    com a mesma assinatura visual (olhinhos) do .aiNote
+                    dentro do perfil — discreta, só aparece com contexto
+                    real (2+ favoritos), nunca promete "consultar
+                    disponibilidade"/"negociar" (ADR 0014 §6: isso é
+                    inteligência operacional, ainda não construída —
+                    ADR 0015). Continua só texto, sem botão/clique: nada
+                    aqui executa uma ação real ainda. Copy evita
+                    "comparar" de propósito (conotação negativa, achado
+                    da fundadora) — "analisar"/"análise da seleção",
+                    nunca ranquear perfis uns contra os outros. */}
+                <div className={styles.aiNote}>
+                  <AiEyes />
+                  <p className={styles.aiNoteText}>
+                    Você favoritou {savedProfiles.length} talentos. Em breve a Doopla vai poder analisar esses perfis e sugerir os mais indicados pra essa contratação.
+                  </p>
+                </div>
               </div>
             )}
           </div>
@@ -1210,16 +1240,26 @@ function BookingPreviewScreen() {
                         e-mail
                       </span>
                     </div>
-                    {/* "Adicionar à comparação" — mesmo padrão já aprovado
-                        (ADR 0014 §6, reusado da lista de salvos): visível,
-                        mas desativado até compare-public-profiles estar de
-                        fato ligada a este catálogo fictício. Nunca
-                        escondido, nunca fingindo funcionar. */}
-                    <div className={styles.compareButton}>
-                      <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
-                        Adicionar à comparação
-                      </button>
-                    </div>
+                    {/* Achado da fundadora (02/12/2026, premissa
+                        permanente de UX — ver ADR 0016): "não precisamos
+                        de uma ferramenta manual de comparação... remover
+                        o botão 'Adicionar à comparação'... interface
+                        minimalista, com apenas o coração, o
+                        compartilhamento e o CTA vermelho". Removido —
+                        nunca mais uma ferramenta manual aqui. A função
+                        continua existindo, mas como sugestão contextual
+                        da IA na lista de talentos salvos (ver .aiNote
+                        reaproveitado logo abaixo de .sheetBody, no lugar
+                        do antigo botão "Comparar talentos"), nunca
+                        dentro do perfil de um único artista. Nome
+                        também mudou (mesmo achado): "comparar" tem
+                        conotação negativa (ranquear pessoas umas contra
+                        as outras) — "análise da seleção" é o termo
+                        certo daqui pra frente (inclusive no texto da IA
+                        abaixo), nunca mais "comparar" em copy voltada
+                        pro usuário. Nome técnico da função
+                        (compare_public_profiles, já testada em código)
+                        não muda — ninguém vê esse nome. */}
                     {/* IA contextual discreta — só aparece com uma
                         interação real (perfil aberto), nunca solta na
                         tela (achado: "a identidade da inteligência
@@ -1229,14 +1269,7 @@ function BookingPreviewScreen() {
                         percentual ou justificativa inventada. */}
                     {aiNote && (
                       <div className={styles.aiNote}>
-                        <span className={styles.aiNoteEyes} aria-hidden="true">
-                          <span className={styles.aiNoteEye}>
-                            <span className={styles.aiNoteEyePupil} />
-                          </span>
-                          <span className={styles.aiNoteEye}>
-                            <span className={styles.aiNoteEyePupil} />
-                          </span>
-                        </span>
+                        <AiEyes />
                         <p className={styles.aiNoteText}>{aiNote}</p>
                       </div>
                     )}

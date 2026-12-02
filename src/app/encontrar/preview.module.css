@@ -208,9 +208,11 @@
 .refineTextarea::placeholder { color:rgba(251,249,242,.4) }
 
 /* Lista de talentos salvos — favoritos ainda são só locais (ver
-   useDemoFavorites), então aqui é só visualizar/remover; comparar
-   fica desativado até a ferramenta de comparação estar ligada nesta
-   página (ADR 0014 §6 — inteligência consultiva, só quando real). */
+   useDemoFavorites), então aqui é só visualizar/remover. Comparar
+   deixou de ser um botão manual (achado da fundadora, 02/12/2026,
+   premissa permanente de UX — ADR 0016): com 2+ favoritos, vira
+   sugestão contextual da IA (.aiNote, reaproveitado do perfil),
+   nunca um botão — ver JSX logo abaixo do .sheetBody. */
 .savedEmpty { color:rgba(251,249,242,.6); font-size:13.5px; line-height:1.5; text-align:center; padding:12px 4px }
 .savedRow { display:flex; align-items:center; gap:10px }
 .savedRowPhoto { position:relative; width:52px; height:52px; border-radius:10px; overflow:hidden; flex:none; background:#181614 }
@@ -218,10 +220,6 @@
 .savedRowName { display:flex; align-items:center; gap:4px; font:700 13.5px 'Familjen Grotesk',sans-serif; color:#fbf9f2; margin:0 }
 .savedRowMeta { color:rgba(251,249,242,.65); font-size:12px; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .savedRowRemove { flex:none; width:32px; height:32px; border-radius:50%; border:0; background:rgba(251,249,242,.1); color:#e2291c; display:flex; align-items:center; justify-content:center; cursor:pointer }
-.savedCompareButton {
-  width:100%; background:transparent; color:rgba(251,249,242,.45); border:1.5px dashed rgba(251,249,242,.25); border-radius:10px;
-  padding:13px; font:600 14px Inter,sans-serif; cursor:default;
-}
 
 /* Perfil expandido — REFORMULAÇÃO COMPLETA (achado da fundadora,
    01/12/2026): "layout atual excessivamente centralizado, espaços
@@ -454,12 +452,6 @@
 .channelsRow { display:flex; flex-wrap:wrap; gap:16px; margin:14px 0 0 }
 .channelItem { display:flex; align-items:center; gap:6px; color:rgba(251,249,242,.7); font-size:13px }
 .channelsNote { color:rgba(251,249,242,.5); font-size:12px; font-style:italic; margin:16px 0 0 }
-
-/* "Comparar" — mesmo padrão já aprovado (ADR 0014 §6) da lista de
-   salvos: visível, mas desativado até a ferramenta de comparação
-   estar de fato ligada a este catálogo. Nunca escondido, nunca
-   fingindo funcionar. */
-.compareButton { margin:16px 0 0 }
 
 /* IA contextual discreta (achado: "a identidade da inteligência
    artificial deve aparecer de forma discreta e contextual quando
