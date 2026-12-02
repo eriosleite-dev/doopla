@@ -1,7 +1,7 @@
 # Checkpoint 0 — Reconciliação (Doopla Master Plan v1.1)
 
 - **Data:** 2026-12-01 · **Atualizado em:** 2026-12-02, incorporando a revisão da fundadora com o ChatGPT
-- **Branch:** `feature/previa-booking-contratante` · **HEAD no momento da redação original:** `f5b7d822` (commit deste documento: `386863a`; revisão de 02/12: `<pendente>`)
+- **Branch:** `feature/previa-booking-contratante` · **HEAD no momento da redação original:** `f5b7d822` (commit deste documento: `386863a`; revisão de 02/12: `3b63984`)
 - **Autor:** Claude Code (Principal AI Engineer, per `docs/ai/AI_ENGINEERING_CHARTER.md`)
 - **Destinatária:** fundadora Doopla · **Revisão de arquitetura de IA:** ChatGPT (Head of AI), onde aplicável
 - **Status:** Etapa de reconciliação documental **APROVADA** pela fundadora em 02/12/2026, com 11 orientações/ajustes obrigatórios (seção 0.1) e lista explícita do que pode começar a ser implementado (seção 4). **Esta aprovação não autoriza deploy em produção, migration de produção, mudança estrutural de runtime, billing real ou o motor de negociação novo — cada um desses segue exigindo revisão específica.**
