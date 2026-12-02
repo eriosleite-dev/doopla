@@ -48,3 +48,52 @@ jobs:
 
       - name: Build de produção
         run: npm run build
+
+  ci-mobile:
+    # CI mobile (autorizado pela fundadora, 02/12/2026 — primeiro PR da
+    # lista de PRs pequenos do Checkpoint 0). O app mobile não tinha
+    # nenhuma infra de lint/teste até este PR; ver
+    # docs/master-plan/CHECKPOINT_0_RECONCILIACAO.md seção 1.4 pra
+    # baseline completa. --legacy-peer-deps é necessário por uma
+    # tensão de peer dependency pré-existente e sem relação com este
+    # PR (expo-router empacota tooling de suporte web do React 19.3.x
+    # que não bate com o react@19.2.3 que o projeto fixa — confirmado
+    # por investigação, não uma tentativa às cegas de silenciar erro).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Instalação reproduzível
+        run: npm ci --legacy-peer-deps
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        # Não bloqueante por enquanto: 45 erros + 7 warnings
+        # pré-existentes (detalhados no Checkpoint 0, seção 1.4),
+        # majoritariamente react-hooks/refs em MascotBall.tsx (21) e
+        # BottomSheet.tsx (12) — o mascote/olhos é componente
+        # explicitamente protegido pelo Master Plan (seção 0, diretriz
+        # vinculante), então corrigi-lo não é escopo deste PR de CI.
+        # Rodar aqui só pra nunca crescer o número sem ninguém notar;
+        # tornar bloqueante é decisão separada da fundadora.
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Testes (Jest + React Native Testing Library)
+        run: npm run test
+
+      - name: Build (expo export — bundla JS/assets reais pra iOS e Android,
+          sem precisar de conta/crédito EAS; build nativo completo fica
+          fora de escopo deste PR)
+        run: npm run build
