@@ -115,6 +115,8 @@ export type BookingPreviewProfile = {
   verified: boolean;
   rating: number | null;
   review_count: number | null;
+  city: string | null;
+  style_tags: string[];
   created_at: string;
 };
 
