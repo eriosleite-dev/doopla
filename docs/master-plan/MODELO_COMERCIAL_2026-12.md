@@ -63,7 +63,7 @@ Gestão de múltiplos artistas · painel centralizado de bookers · gestão de r
 - Taglines por plano: Básico — "Sua representante inteligente." (até 5 bookings, atendimento por texto, agenda, comunidade) · Pro — "Sua carreira conectada." (booker, equipe, e-mail, voz, materiais, contratos e benefícios — **sempre descritos só depois da ativação real existir**, nunca divulgar funcionalidade ainda indisponível como já operacional) · Elite — "Sua operação ampliada." (capacidade, prospecção e inteligência estratégica maiores, nunca "IA superior").
 - Comunidade e descoberta geram **aquisição**; cupons/benefícios (Pro/Elite) geram **pertencimento e retenção**. Vantagens financiadas por parceiros precisam ser negociadas de verdade, com rastreio de resgate/custo/conversão/renovação e regras de validade/consentimento — nunca cupom fictício, nunca associar exclusividade à qualidade artística.
 - Upgrade **contextual**, depois de valor entregue ou perto de um limite de capacidade — nunca bloquear ação em curso, nunca criar pressão artificial.
-- A testar: ativação, retenção e conversão Básico→Pro→Elite; CAC por canal; LTV; margem; resgates e churn. Um trial histórico de 7 dias sem cartão aparece em material antigo e **precisa de validação** — não presumir promoção ativa até confirmar.
+- A testar: ativação, retenção e conversão Básico→Pro→Elite; CAC por canal; LTV; margem; resgates e churn. Um trial de 7 dias sem cartão **está ativo em produção hoje** (confirmado por auditoria de código, 03/12/2026 — trigger `handle_new_user`), não é só material antigo — considerar isso na comunicação e na transição pro novo catálogo de preços, inclusive decidir se o Elite entra no mesmo trial.
 - Foco de entrada: DJs e músicos, expandindo pra outras categorias criativas com playbooks e provas de retenção próprias. Preservar posicionamento AI-first, comunidade cultural, identidade editorial e os olhinhos. **Nunca** ERP, distribuição musical, bilheteria ou merchandising — DNA da Doopla (ver `RECONCILIACAO_ROADMAP_MESTRE_2026-12.md`).
 
 ## 4. Admin e controle de custos
@@ -117,6 +117,16 @@ Reaproveitar `usage_cost`/`admin/ia-custo` (já existente, real — não criar s
 | Margem de contribuição | 65,1% | 51,6% | 51,3% |
 
 **A meta de 65% não está demonstrada pra Pro/Elite** neste cenário — só o Básico bate a meta. Não definir franquia de uso com base nesses números sem telemetria real. Notas de leitura: DocuSign a R$ 213,33/mês (cobrança anual, 40 envelopes de referência) depende do mínimo contratado, ocupação e excedente — no beta, ociosidade aumenta o custo efetivo; prospecção usa mensagem de marketing (não utilitária) — nunca abordar sem autorização/consentimento; caixa de e-mail exclusiva é cenário Resend, não provedor contratado; voz é só Pro/Elite, custo de IA de áudio nunca entra no Básico.
+
+**Correção pós-auditoria de código real (03/12/2026, Frente 3 — `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`):** o preço de IA assumido acima (US$0,75 entrada / US$4,50 saída por milhão de tokens) é referência pública; o modelo **realmente configurado em produção** (`src/lib/admin/ai-pricing.ts`, gpt-5-mini) é **US$0,25 entrada / US$2,00 saída** — bem mais barato. Recalculando só o componente de IA texto com o preço real, mesmas premissas de volume:
+
+| Indicador | Doopla | Pro | Elite |
+|---|---:|---:|---:|
+| Custo de IA texto (preço real configurado) | R$ 2,08 | R$ 5,20 | R$ 10,40 |
+| Custo operacional total (recalculado) | R$ 11,03 | R$ 55,07 | R$ 111,05 |
+| Margem de contribuição (recalculada) | **71,9%** | **57,3%** | **57,0%** |
+
+Ainda não bate 65% no Pro/Elite, mas é melhor que o cenário original assumia. **Nenhum dos dois cálculos é telemetria real** — são dois cenários de planejamento com premissas de preço diferentes, não uma terceira verdade. A auditoria também confirmou: só 2 dos 23 componentes de custo (IA texto entrada/saída) são medidos hoje em código real (`ai_usage_events`), e mesmo esses 2 são estimativa de tokens, nunca fatura — os outros 21 não têm nenhuma instrumentação ainda (ver proposta de arquitetura em `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` §4).
 
 ### 5.3 Receita, contribuição, aquisição e escala (cenário, não previsão de caixa)
 
