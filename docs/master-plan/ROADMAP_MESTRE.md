@@ -5,6 +5,11 @@
 
 > ⚠️ **Isto provavelmente não é "o" Roadmap Mestre.** `CHECKPOINT_0_RECONCILIACAO.md` cita um pacote lido integralmente numa sessão anterior — `DOOPLA_APP_MASTER_PLAN.md` (243 linhas) e `DOOPLA_AI_ENGINEERING_SCOPE.md` (67 linhas) — e **nenhum dos dois está neste repositório nem nunca esteve** (conferido via `git log --all`). Ou seja: esses documentos foram enviados direto numa conversa anterior, nunca commitados aqui. É bem provável que "Roadmap Mestre" seja um desses (ou equivalente) — um documento que a fundadora já tem, fora deste repositório (local, Notion, Google Docs, ou só na conversa com outra sessão). **Se for esse o caso, o ideal é a fundadora enviar/commitar o arquivo real aqui**, pra decisões ficarem versionadas junto do código que elas descrevem, em vez de duplicadas neste índice. Até lá, este arquivo é só um índice vivo, não uma substituição do documento original.
 
+## Ambiente de produção
+
+- **URL de produção:** `https://doopla.pro` (descoberta/perfil público em `https://doopla.pro/encontrar`). Confirmado pela fundadora em 03/12/2026 via dashboard da Vercel (domains `doopla.pro` e `doopla-zr9p.vercel.app`, ambos Production).
+- ⚠️ O campo `homepage` nas configurações do repositório GitHub ainda aponta pra uma URL antiga e morta (`doopla-two.vercel.app`, `DEPLOYMENT_NOT_FOUND`). Esta sessão não tem permissão de escrita em configurações de repositório (bloqueado pelo proxy do GitHub) — a fundadora precisa corrigir isso diretamente em GitHub → Settings do repositório.
+
 ## Como usar este documento
 
 Índice que aponta pras decisões permanentes já tomadas — nunca duplica o conteúdo completo de um ADR ou spec, só resume e linka. Decisão nova de arquitetura de IA → ADR própria em `docs/ai/decisions/` (ver índice lá) primeiro; entra aqui só como uma linha depois de registrada.
