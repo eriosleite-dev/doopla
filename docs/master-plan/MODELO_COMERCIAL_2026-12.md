@@ -1,69 +1,158 @@
 # Modelo Comercial da Doopla — estrutura definitiva (03/12/2026)
 
-- **Status:** decisão de produto **aprovada e definitiva** quanto à estrutura (planos, preços, catálogo por plano, princípios). **Planejado** quanto à implementação — nenhuma migration, entitlement real ou cobrança foi alterada. Limites quantitativos exatos (mensagens, colaboradores, prospecções etc.) seguem **não definidos**, pendentes de medição real de custo.
+**Revisão com modelo financeiro completo — seção 5 é CONFIDENCIAL (referência interna de custo).**
+
+- **Status:** decisão de produto **aprovada e definitiva** quanto à estrutura (planos, catálogo por plano, princípios) e quanto aos **preços** (R$ 49,90 / R$ 149,90 / R$ 299,90 / sob consulta). **Planejado** quanto à implementação — nenhuma migration, entitlement real ou cobrança foi alterada. Limites quantitativos exatos de uso (mensagens, colaboradores, prospecções, envelopes de assinatura etc.) seguem **não definidos**, pendentes de telemetria real — o modelo financeiro da seção 5 é cenário de planejamento, nunca fatura ou franquia.
 - **Substitui:** as referências de preço do `DOOPLA_APP_MASTER_PLAN.md` original (R$29,90/R$69,90 — preservado como histórico em `docs/master-plan/originais/`, nunca editado).
-- **Autorização:** exclusivamente documental, especificação e prototipagem. Não autoriza migration de produção, ativação de cobrança, alteração de assinatura real, merge ou deploy.
+- **Autorização:** exclusivamente documental, auditoria, especificação e prototipagem. Não autoriza migration de produção, integração de meio de pagamento, ativação de cobrança, alteração de assinatura real, automação comercial, merge ou deploy.
+- **Revisão (03/12/2026, 2ª rodada):** catálogo por plano reescrito como matriz auditável (seção 2) e modelo financeiro completo com 23 componentes de custo incorporado (seção 5), a partir da revisão da fundadora com o ChatGPT (Head of AI, per `docs/ai/AI_ENGINEERING_CHARTER.md`). Refina — nunca substitui — as decisões já commitadas na rodada anterior deste documento.
 
-## 1. Estrutura de planos
+## 1. Decisões da fundadora (substituem referências anteriores)
 
-| Plano | Preço | Posicionamento |
-|---|---|---|
-| Doopla | R$ 49,90/mês | Representação inteligente para profissionais independentes |
-| Doopla Pro | R$ 149,90/mês | Representação integrada ao profissional, seu booker e sua equipe |
-| Doopla Elite | R$ 299,90/mês | Representação de alta capacidade para carreiras com operação mais intensa |
-| Doopla para Agências | Sob consulta (B2B) | Solução independente dos planos individuais — gestão de múltiplos artistas |
+- Doopla (Básico) R$ 49,90/mês · Doopla Pro R$ 149,90/mês · Doopla Elite R$ 299,90/mês · Doopla para Agências: sob consulta, oferta B2B multiartista separada dos planos individuais.
+- **Básico é a porta de entrada** — experiência essencial de representação **receptiva**, por texto. A pessoa precisa perceber valor real, gostar e querer evoluir pra um plano maior por conta própria — nunca um plano de entrada capado a ponto de frustrar. Mesmo assim, **sem recursos extras**: booker, Minha equipe, e-mail exclusivo de representação, voz/áudio, materiais profissionais assistidos, contratos inteligentes, assinatura digital, prospecção ativa, integrações avançadas e benefícios/cupons/descontos **começam no Pro**, nunca no Básico.
+- **Comunidade ≠ benefícios — nunca confundir:** acesso à comunidade Doopla e à descoberta pública continuam disponíveis no Básico. O programa de benefícios exclusivos (cupons, descontos, parcerias) é **só Pro e Elite**. Nunca prometer parceria não contratada.
+- **A qualidade da inteligência é a mesma em todos os planos** — DNA Criativo, memória individual/contextual necessária e segurança nunca são degradados por plano. As diferenças entre planos estão em **capacidade operacional, volume, recursos de gestão/colaboração, profundidade de análise e integrações** — nunca em qual modelo/qualidade de IA responde.
+- **Sem** créditos, recargas, moeda virtual, cobrança por pergunta ou compra avulsa de capacidade de IA. Assinatura, com migração pra plano superior quando a operação crescer — nenhuma cobrança automática por excedente, todo upgrade é autorizado pelo usuário. Sem comissão obrigatória sobre cachê no modelo inicial.
+- **Stripe NÃO está integrado.** Excluir o custo de Stripe das premissas financeiras atuais (seção 5) e não iniciar sua integração neste momento. PSP, pagamentos recorrentes e regras de cobrança das lojas iOS/Android continuam exigindo definição própria — não presumir taxas futuras nulas quando isso for decidido.
 
-**Sem** créditos, recargas, moeda virtual, cobrança por pergunta ou compra avulsa de capacidade de IA. Assinatura, com migração pra plano superior quando a operação crescer.
+## 2. Catálogo por plano — matriz auditável
 
-## 2. Premissa central — nunca violar
+*(Catálogo-alvo: descreve a distribuição-alvo de recursos por plano, não equivale a funcionalidades já implementadas — ver `ROADMAP_MESTRE.md` pro vocabulário de status de cada peça.)*
 
-**A qualidade da inteligência é a mesma em todos os planos.** Todos os assinantes (incluindo o plano de entrada) têm acesso a DNA Criativo, memória individual, personalização, representação comercial e desenvolvimento profissional. As diferenças entre planos estão em **capacidade operacional, volume, recursos de gestão/colaboração, profundidade de análises e integrações** — nunca em qual modelo/qualidade de IA responde. Não confundir qualidade da inteligência com capacidade de utilização.
+| Recurso | Doopla (Básico) | Pro | Elite |
+|---|---|---|---|
+| Preço mensal (BR) | R$ 49,90 | R$ 149,90 | R$ 299,90 |
+| Atendimento por texto, receptivo | Sim | Sim | Sim |
+| Negociação, propostas, confirmação autorizada | Sim | Sim | Sim |
+| Bookings | Até 5/mês | Ilimitados | Ilimitados |
+| Agenda e acompanhamento essencial de bookings/pagamentos | Sim | Sim | Sim |
+| CRM/histórico essencial, perfil profissional, bio editável | Sim | Sim | Sim |
+| Memória individual, contexto e DNA Criativo | Núcleo necessário (mesma qualidade) | Sim | Sim |
+| Autonomia, personalidade por texto, privacidade e correção | Sim | Sim | Sim |
+| Comunidade Doopla e descoberta pública | Sim | Sim | Sim |
+| **Benefícios, cupons e descontos exclusivos** | **Não** | Sim | Sim |
+| Receber/transcrever/responder por voz e áudio | Não | Sim | Ampliado |
+| E-mail exclusivo de representação | Não | Sim | Sim |
+| Booker, Minha equipe, colaboradores, permissões granulares | Não | Sim | Equipe ampliada |
+| Criação assistida de bio/press kit/portfólio/apresentação/riders | Não (bio manual) | Sim | Maior capacidade |
+| Conferência inteligente de documentos, contratos inteligentes e assinatura digital | Não | Sim | Maior capacidade |
+| Prospecção ativa e reativação comercial autorizadas | Não | Sim | Intensiva |
+| Network Intelligence e Career Intelligence | Não (só descoberta/comunidade) | Sim | Maior profundidade |
+| Planejamento de viagens e turnês | Não | Sim | Avançado |
+| Múltiplos formatos de trabalho e condições avançadas | Configuração essencial | Sim | Sim |
+| Importação ampla de histórico e integrações profissionais | Não (cadastro manual) | Sim | Ampliadas |
+| Inteligência comercial/financeira | Essencial | Avançada | Estratégica |
+| Suporte | Padrão | Padrão | Prioritário |
+| Capacidade de referência interna (não é franquia) | 1x | ~3x | ~6x |
+| Web + app nativo, mesmo usuário e estado sincronizados | Sim | Sim | Sim |
 
-## 3. Catálogo por plano
+**Reafirmado:** booker e equipe própria entram a partir do Pro — nunca exclusividade do Elite. **O Elite não é uma inteligência diferente — é capacidade de operação, prospecção e profundidade estratégica superiores**, nunca um modelo de IA melhor. Pro e Elite herdam o mesmo núcleo de inteligência do Básico — nunca um motor paralelo.
 
-### Doopla — R$ 49,90
-Até 5 bookings/mês · representação comercial pelo WhatsApp · atendimento de clientes · negociação de cachês e condições · envio de propostas · confirmação autorizada de bookings · follow-ups comerciais · cobranças e acompanhamento de pagamentos · agenda inteligente · gestão de clientes e histórico comercial · configuração de autonomia · personalidade e voz · múltiplos formatos de trabalho · DNA Criativo · memória individual evolutiva · matching inteligente · Network Intelligence · Career Intelligence · identificação de oportunidades · prospecção autorizada em capacidade essencial · recomendações profissionais · inteligência comercial e financeira essencial · criação/atualização assistida de bio, press kit, apresentações, portfólio e riders · conferência inteligente de materiais e documentos · contratos Doopla ou modelos próprios · assinatura digital dentro da capacidade contratada · perfil público · comunidade Doopla · programa de benefícios · importação inteligente de histórico profissional · integrações essenciais · web + app nativo.
-
-**Não inclui:** painel do booker, gestão de equipe própria, e-mail exclusivo de representação Doopla.
-
-### Doopla Pro — R$ 149,90
-Tudo do Doopla, mais: bookings ilimitados · e-mail de representação Doopla · painel do booker · Minha equipe · integração com managers/colaboradores · gestão compartilhada de bookings · permissões individuais por membro · conversas integradas artista/booker/Doopla no WhatsApp · maior capacidade operacional de inteligência · maior capacidade de atendimento e negociação · prospecção ativa ampliada · reativação inteligente de clientes · planejamento de viagens e turnês · inteligência comercial e financeira avançada · maior capacidade de materiais e de processamento de documentos/contratos · integrações profissionais avançadas.
-
-**Reafirmado:** booker e equipe própria entram a partir do Pro — nunca exclusividade do Elite.
-
-### Doopla Elite — R$ 299,90
-Tudo do Pro, mais: capacidade operacional significativamente superior · mais colaboradores · maior volume de atendimento/negociações simultâneas · prospecção intensiva · estratégias contínuas de desenvolvimento comercial · reativação ampliada · planejamento avançado de viagens/turnês · inteligência comercial/financeira/de carreira em nível estratégico · análise de mercados/territórios/oportunidades/histórico de performance · maior capacidade de materiais e de assinaturas · integrações ampliadas · suporte prioritário.
-
-**O Elite não é uma inteligência diferente — é capacidade de operação superior.**
+O Básico mantém as regras essenciais de cachê, agenda, proposta, acompanhamento e aprovação necessárias pra cumprir a promessa receptiva — não anuncia criação inteligente de materiais, conferência de documentos ou assinatura digital, que são só Pro/Elite. O detalhamento fino desta matriz (ex. exatamente quais benefícios, quais integrações) é uma proposta de distribuição coerente com a regra da fundadora de retirar extras do Básico — validar limites e detalhes específicos antes de publicar. "Bookings ilimitados" não equivale a consumo ilimitado de serviços externos (ver seção 5). Segurança, consentimento, isolamento de dados, histórico, exportação/correção e revogação **nunca** são paywall — disponíveis em todos os planos.
 
 ### Doopla para Agências (B2B)
-Gestão de múltiplos artistas · painel centralizado de bookers · gestão de roster · equipes e permissões granulares · inteligência comercial multiartista · Talent Scouting · Network Intelligence · prospecção multiartista · gestão de comissões · indicadores comerciais/operacionais · capacidade dimensionada pela operação. Preserva o programa de parceria de agências já definido.
 
-**Nunca confundir:** uma equipe que representa um único artista (disponível a partir do Pro) com uma agência que representa múltiplos artistas (solução própria, B2B).
+Gestão de múltiplos artistas · painel centralizado de bookers · gestão de roster · equipes e permissões granulares · inteligência comercial multiartista · Talent Scouting · Network Intelligence · prospecção multiartista · gestão de comissões · indicadores comerciais/operacionais · capacidade dimensionada pela operação. Preserva o programa de parceria/qualificação de agências já definido, sem fixar preço ou comissão nova agora; não retirar acesso de relações legadas sem transição aprovada.
 
-## 4. Capacidade operacional e unit economics (referência interna, não pública)
+**Nunca confundir:** uma equipe que representa um único artista (disponível a partir do Pro — **um booker convidado não precisa de assinatura individual adicional** pra exercer o papel autorizado naquela conta) com uma agência que representa múltiplos artistas (solução própria, B2B, dimensionada por artistas ativos/usuários/capacidade/canais/serviços).
 
-| Plano | Capacidade de referência | Custo operacional estimado/assinante/mês |
-|---|---|---|
-| Doopla | 1x | R$ 11,74 |
-| Pro | ~3x | R$ 36,05 |
-| Elite | ~6x | R$ 72,52 |
+## 3. CMO — aquisição, posicionamento e conversão
 
-Meta preliminar de margem de contribuição: **65%**, sujeita a validação financeira real. Estas proporções são referência interna de custo, **não franquias definitivas** de mensagens/tokens/tarefas — medir custo real antes de fixar limites quantitativos; apresentar proposta fundamentada só depois da medição. "Bookings ilimitados" não significa consumo irrestrito de serviços externos. Ao atingir um limite operacional: nunca interromper abruptamente negociação em andamento, booking confirmado, cobrança ou compromisso já assumido — desenhar aviso antecipado, upgrade e continuidade seguros.
+- Home simples: "Toda carreira merece sua Doopla." Preservar a busca de talentos na home; três preços e uma comparação detalhada acessível, sem virar a home uma tabela extensa.
+- Taglines por plano: Básico — "Sua representante inteligente." (até 5 bookings, atendimento por texto, agenda, comunidade) · Pro — "Sua carreira conectada." (booker, equipe, e-mail, voz, materiais, contratos e benefícios — **sempre descritos só depois da ativação real existir**, nunca divulgar funcionalidade ainda indisponível como já operacional) · Elite — "Sua operação ampliada." (capacidade, prospecção e inteligência estratégica maiores, nunca "IA superior").
+- Comunidade e descoberta geram **aquisição**; cupons/benefícios (Pro/Elite) geram **pertencimento e retenção**. Vantagens financiadas por parceiros precisam ser negociadas de verdade, com rastreio de resgate/custo/conversão/renovação e regras de validade/consentimento — nunca cupom fictício, nunca associar exclusividade à qualidade artística.
+- Upgrade **contextual**, depois de valor entregue ou perto de um limite de capacidade — nunca bloquear ação em curso, nunca criar pressão artificial.
+- A testar: ativação, retenção e conversão Básico→Pro→Elite; CAC por canal; LTV; margem; resgates e churn. Um trial histórico de 7 dias sem cartão aparece em material antigo e **precisa de validação** — não presumir promoção ativa até confirmar.
+- Foco de entrada: DJs e músicos, expandindo pra outras categorias criativas com playbooks e provas de retenção próprias. Preservar posicionamento AI-first, comunidade cultural, identidade editorial e os olhinhos. **Nunca** ERP, distribuição musical, bilheteria ou merchandising — DNA da Doopla (ver `RECONCILIACAO_ROADMAP_MESTRE_2026-12.md`).
 
-## 5. Admin e controle de custos
+## 4. Admin e controle de custos
 
-Reaproveitar `usage_cost`/`admin/ia-custo` (já existente, real — não criar sistema paralelo). Evoluir pra acompanhar: custo por usuário/plano/organização/artista/booking/negociação; consumo de IA por modelo e operação; custo de WhatsApp/voz/transcrição/documentos/assinaturas/prospecção/ferramentas externas/infraestrutura/armazenamento; receita recorrente; margem de contribuição; distribuição de consumo por plano; alertas de utilização; upgrades/downgrades/cancelamentos; rentabilidade por assinatura. Nunca expor ao usuário a complexidade interna de tokens/processamento.
+Reaproveitar `usage_cost`/`admin/ia-custo` (já existente, real — não criar sistema paralelo). Evoluir pra medir, por usuário/plano/organização/evento/booking/negociação: modelo e tokens de IA (cache/retries incluídos); categoria e entrega de WhatsApp; e-mails; caixas de representação; minutos de voz; consultas de pesquisa/dados externos; armazenamento/egress; envelopes de assinatura; suporte humano; resgates de benefícios; impostos; infraestrutura — **incluindo o custo de usuários gratuitos, contratantes, abuso, CRM, backups, segurança, desenvolvimento, lojas de app e compliance**, sem duplicar custo compartilhado entre categorias. Separar sempre **gasto real** (fatura), **orçamento** (meta) e **previsão** (cenário) — nunca tratar um pelos outros.
+
+**Antes de publicar qualquer limite quantitativo:** dados reais de beta, faturas reais (não só catálogo de preço público), percentis p50/p90/p99 de uso, margem por coorte, estresse de câmbio/custo, custo de abuso e continuidade de obrigações já assumidas (nunca interromper abruptamente negociação em andamento, booking confirmado, cobrança ou compromisso já assumido ao atingir um limite operacional — desenhar aviso antecipado, upgrade e continuidade seguros). Nunca expor ao usuário a complexidade interna de tokens/processamento.
+
+## 5. Premissas financeiras revisadas — modelo completo (03/12/2026)
+
+**CONFIDENCIAL — referência interna de planejamento, não fatura nem despesa auditada.** Preços aprovados pela fundadora; os valores de consumo, tributação, câmbio, mix de planos, custos fixos e CAC/churn abaixo são **hipóteses editáveis de planejamento, não limites do produto**. Câmbio de planejamento R$ 5,20/USD (não é cotação de mercado no momento da leitura). **Sem Stripe integrado — custo de Stripe = R$ 0 neste cenário.** Outros meios de pagamento e comissões de loja entram só quando definidos; a receita projetada pressupõe cobrança futura válida, nunca receita já realizada.
+
+### 5.1 Custo direto estimado por assinatura / mês
+
+| Componente | Doopla | Pro | Elite | Premissa de volume (Básico/Pro/Elite) |
+|---|---:|---:|---:|---|
+| WhatsApp serviço/utilidade/autenticação | R$ 4,20 | R$ 10,50 | R$ 21,00 | 120 / 300 / 600 × R$ 0,035/mensagem faturável |
+| WhatsApp marketing | R$ 0,00 | R$ 4,83 | R$ 12,87 | 0 / 15 / 40 × R$ 0,3217/mensagem faturável |
+| IA texto — entrada | R$ 3,12 | R$ 7,80 | R$ 15,60 | 0,8 / 2 / 4 milhões de tokens × US$ 0,75/milhão |
+| IA texto — saída | R$ 2,34 | R$ 5,85 | R$ 11,70 | 0,1 / 0,25 / 0,5 milhão de tokens × US$ 4,50/milhão |
+| Embeddings/memória/ranking | R$ 0,15 | R$ 0,45 | R$ 0,90 | 1 / 3 / 6 × R$ 0,15/provisão mensal |
+| E-mail transacional (login/avisos) | R$ 0,10 | R$ 0,21 | R$ 0,36 | 20 / 40 / 70 × R$ 0,0052/mensagem |
+| Caixa exclusiva de representação | R$ 0,00 | R$ 5,20 | R$ 5,20 | 0 / 1 / 1 × US$ 1/caixa/mês |
+| E-mail de representação | R$ 0,00 | R$ 0,62 | R$ 1,56 | 0 / 120 / 300 × R$ 0,0052/mensagem |
+| Transcrição de áudio | R$ 0,00 | R$ 0,31 | R$ 0,94 | 0 / 20 / 60 min × US$ 0,003/min |
+| Síntese de voz | R$ 0,00 | R$ 0,78 | R$ 2,34 | 0 / 10 / 30 min × US$ 0,015/min |
+| Pesquisa/dados externos | R$ 0,00 | R$ 2,40 | R$ 6,40 | 0 / 30 / 80 × R$ 0,08/consulta |
+| Geração/exportação de materiais | R$ 0,00 | R$ 1,50 | R$ 3,75 | 0 / 2 / 5 × R$ 0,75/material |
+| DocuSign/assinatura digital | R$ 0,00 | R$ 10,67 | R$ 21,33 | 0 / 2 / 4 × R$ 5,3333/envelope |
+| Banco de dados e consultas | R$ 0,55 | R$ 1,10 | R$ 1,65 | 1 / 2 / 3 × R$ 0,55/provisão mensal |
+| Backend/filas/execução | R$ 0,75 | R$ 1,50 | R$ 3,00 | 1 / 2 / 4 × R$ 0,75/provisão mensal |
+| Armazenamento e tráfego | R$ 0,40 | R$ 1,20 | R$ 2,40 | 1 / 3 / 6 × R$ 0,40/provisão mensal |
+| Logs/monitoramento/segurança | R$ 0,30 | R$ 0,60 | R$ 1,20 | 1 / 2 / 4 × R$ 0,30/provisão mensal |
+| OTP/identidade/notificações | R$ 0,25 | R$ 0,50 | R$ 0,75 | 1 / 2 / 3 × R$ 0,25/provisão mensal |
+| Suporte e revisão humana variável | R$ 1,50 | R$ 3,00 | R$ 6,00 | 1 / 2 / 4 × R$ 1,50/provisão mensal |
+| Benefícios e cupons | R$ 0,00 | R$ 1,00 | R$ 2,00 | 0 / 1 / 2 × R$ 1,00/provisão mensal |
+| Integrações/sincronizações | R$ 0,00 | R$ 1,00 | R$ 2,00 | 0 / 2 / 4 × R$ 0,50/provisão mensal |
+| Equipe/acessos adicionais | R$ 0,00 | R$ 1,00 | R$ 2,00 | 0 / 2 / 4 × R$ 0,50/provisão mensal |
+| Reserva de falhas/retries/abuso | R$ 0,75 | R$ 1,50 | R$ 3,00 | 1 / 2 / 4 × R$ 0,75/provisão mensal |
+| **Total operacional direto** | **R$ 14,41** | **R$ 63,52** | **R$ 127,95** | Sem Stripe; sem rateio de custo fixo |
+
+### 5.2 Margem de contribuição por plano
+
+| Indicador | Doopla | Pro | Elite |
+|---|---:|---:|---:|
+| Preço aprovado | R$ 49,90 | R$ 149,90 | R$ 299,90 |
+| Tributo estimado (6%) | R$ 2,99 | R$ 8,99 | R$ 17,99 |
+| Orçamento operacional pra meta de 65% | R$ 14,47 | R$ 43,47 | R$ 86,97 |
+| Custo operacional simulado | R$ 14,41 | R$ 63,52 | R$ 127,95 |
+| Contribuição antes de fixos e aquisição | R$ 32,49 | R$ 77,39 | R$ 153,95 |
+| Margem de contribuição | 65,1% | 51,6% | 51,3% |
+
+**A meta de 65% não está demonstrada pra Pro/Elite** neste cenário — só o Básico bate a meta. Não definir franquia de uso com base nesses números sem telemetria real. Notas de leitura: DocuSign a R$ 213,33/mês (cobrança anual, 40 envelopes de referência) depende do mínimo contratado, ocupação e excedente — no beta, ociosidade aumenta o custo efetivo; prospecção usa mensagem de marketing (não utilitária) — nunca abordar sem autorização/consentimento; caixa de e-mail exclusiva é cenário Resend, não provedor contratado; voz é só Pro/Elite, custo de IA de áudio nunca entra no Básico.
+
+### 5.3 Receita, contribuição, aquisição e escala (cenário, não previsão de caixa)
+
+Mix hipotético: 60% Básico, 30% Pro, 10% Elite. ARPU R$ 104,90; custo direto médio R$ 40,50; contribuição unitária antes de comunidade/fixos R$ 58,11 (55,4%). Hipótese de 2 membros gratuitos ativos por assinante a R$ 0,75/mês (infra marginal, moderação, descoberta, suporte) → contribuição ajustada R$ 56,61. Churn de planejamento 6%/mês; CAC histórico R$ 81 (não medido ainda). LTV simplificado = contribuição ajustada / churn; CAC de reposição mensal = pagantes × churn × CAC.
+
+| Pagantes | MRR | ARR anualizado | Contribuição mensal pós-comunidade, pré-fixos | Resultado ilustrativo pós-fixos e CAC de reposição |
+|---:|---:|---:|---:|---:|
+| 100 | R$ 10.490,00 | R$ 125.880,00 | R$ 5.660,77 | R$ -24.825,23 |
+| 1.000 | R$ 104.900,00 | R$ 1.258.800,00 | R$ 56.607,70 | R$ 21.747,70 |
+| 5.000 | R$ 524.500,00 | R$ 6.294.000,00 | R$ 283.038,50 | R$ 228.738,50 |
+| 10.000 | R$ 1.049.000,00 | R$ 12.588.000,00 | R$ 566.077,00 | R$ 487.477,00 |
+
+Exemplo de fixos mensais R$ 30 mil (cenário, não folha real): engenharia/produto, liderança/operação, CMO/marketing institucional, infraestrutura-base, contábil/jurídico/compliance, suporte fixo, administração — preencher com faturas/salários reais antes de qualquer orçamento de caixa. Cenários de 36 meses (planilha, trajetória linear entre marcos anuais): conservador 150/600/1.400 pagantes, base 350/1.800/4.800, otimista 750/4.500/14.700 (marcos iniciais são hipóteses novas; ano 3 retoma o BP histórico). Sem receita de agências/comissão/fintech no cenário B2C. **Não representa previsão de caixa completa** — faltam capital inicial, investimentos, tributos efetivos, data de pagamento, folha real, capital de giro, taxas de pagamento/loja e despesas contratuais reais.
+
+### 5.4 Fontes e estado de integração
+
+- OpenAI — developers.openai.com/api/docs/pricing (texto US$0,75/US$4,50 por milhão tokens entrada/saída; transcrição US$0,003/min). Preço de síntese de voz é reserva de planejamento, não decisão de modelo.
+- Meta WhatsApp — developers.facebook.com/docs/whatsapp/pricing; tabela BR de 01/10/2026 consultada via blog de terceiro — considerar franquia por número/conta, categoria, impostos, volume, moeda, BSP e fatura real antes de fixar.
+- Resend — resend.com/pricing (caixa adicional US$1/mês de referência; tarifa por mensagem é hipótese do modelo).
+- DocuSign — ecom.docusign.com/pt-BR/plans-and-pricing (referência pública, não contratada — licença/volume a negociar).
+- Supabase (supabase.com/pricing) e Vercel (vercel.com/pricing): rateio marginal e fixos são hipóteses, não despesas conhecidas.
+- Impostos 6% e CAC R$81/churn 6%: hipóteses históricas do BP, não parecer tributário nem métrica observada. **Nenhum custo de Stripe no cenário.** Demais quantidades/mix/câmbio/custos de comunidade e fixos: hipóteses internas de planejamento de 03/12/2026.
 
 ## 6. Segurança de assinatura e permissões (reafirma regras já aprovadas)
 
-Nenhuma funcionalidade paga liberada só por flag · entitlement exige confirmação válida de pagamento ou autorização administrativa auditada · permissão verificada no backend, nunca só na interface · nenhum upgrade automático com cobrança sem autorização · revalidar permissões em ações já enfileiradas · preservar histórico/dados/contratos/bookings em qualquer mudança de assinatura · preservar separação entre artistas/equipes/agências · nunca alterar assinatura existente nem aplicar valor novo retroativamente sem política de transição aprovada. Testes a prever: upgrade, downgrade, renovação, falha de pagamento, cancelamento, sincronização entre dispositivos.
+Nenhuma funcionalidade paga liberada só por flag · entitlement exige confirmação válida de pagamento ou autorização administrativa auditada · permissão verificada no backend, nunca só na interface · nenhum upgrade automático com cobrança sem autorização · revalidar permissões em ações já enfileiradas, inclusive as que dependem de voz/e-mail/benefícios/materiais/assinatura/prospecção/equipe · preservar histórico/dados/contratos/bookings em qualquer mudança de assinatura · preservar separação entre artistas/equipes/agências · nunca alterar assinatura existente nem aplicar valor novo retroativamente sem política de transição aprovada. Testes a prever: upgrade, downgrade, renovação, falha de pagamento, cancelamento, estado legado, sincronização entre dispositivos.
 
 ## 7. Atualização omnicanal obrigatória (quando a implementação for autorizada)
 
-Auditar e atualizar: site institucional (desktop/mobile), página de preços/comparativo, cadastro/onboarding, dashboard do artista, painel do booker, Minha equipe, configurações de assinatura, app iOS, app Android, Admin, backend, entitlements, billing, Stripe/arquitetura de pagamento, e-mails/comunicações comerciais, FAQ/suporte, documentação técnica/comercial. Considerar exigências das lojas de app pra assinatura — nunca presumir que o fluxo web se reproduz igual no app. Web e apps compartilham mesma identidade/assinatura/permissões. **Uma única fonte de verdade** para planos/preços/funcionalidades/limites/entitlements — nunca hardcoded separadamente em cada interface.
+Inventariar e auditar toda ocorrência de preço/plano/gate em: site institucional (desktop e mobile), web mobile, página de preços/comparativo, cadastro/onboarding, dashboard do artista, painel do booker, Minha equipe, **comunidade**, **benefícios**, configurações de assinatura, app iOS, app Android, Admin, backend, entitlements, notificações, e-mails/comunicações comerciais, FAQ/suporte, jurídico, documentação técnica/comercial, billing e arquitetura de pagamento (Stripe/PSP — ainda não integrado, ver seções 1 e 5). **Uma única fonte de verdade** para planos/preços/funcionalidades/limites/entitlements/permissões — nunca hardcoded separadamente em cada interface, nunca em moeda/território divergente. Autorização sempre no servidor pra voz/e-mail/benefícios-resgates/materiais/assinatura/prospecção/equipe e demais extras — nenhum acesso pago só por flag. Mesmo usuário e estado em web/app; revalidar autorização imediatamente antes de executar ações em fila. Testar upgrade/downgrade/falha de pagamento/cancelamento/estado legado; comunicar transição sem retroatividade nem cobrança sem autorização. **Não publicar capacidade planejada como já disponível.** Preparar tudo isso na branch `commercial-catalog-spec`, com evidência de auditoria de código, matriz de estado real e screenshots antes da revisão — ver `docs/master-plan/ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`. Nenhuma alteração de preço de assinatura vigente, Stripe, PSP, migration, merge ou deploy sem gate de aprovação separado.
 
-## 8. Apresentação visual (quando desenhada)
+## 8. Engenharia — sem motores paralelos
+
+Preservar tudo já definido sobre DNA Criativo, memória evolutiva, Network Intelligence, Career Intelligence, Booking Ativo e negociação agente-a-agente (ver `docs/ai/decisions/0017-dna-criativo-memoria-afinidade.md` e `docs/master-plan/CONTRATO_INTEGRACAO_MIGUEL.md` §5) — **nenhum motor paralelo** de inteligência, matching, memória ou controle de custo. Separar sempre capacidade (o que o plano libera) de autorização (o que o usuário efetivamente consentiu) — um controle de autonomia nunca pré-autoriza um recurso que o plano ainda não libera. Continuar a sequência de protótipos já aprovada; **não expandir unilateralmente** o contrato comercial de Miguel (US$ 2.400/6 semanas) — qualquer evolução de escopo (Network Intelligence, Booking Ativo, comparação de talentos, hirer intelligence, agente-a-agente) é proposta formal em `CONTRATO_INTEGRACAO_MIGUEL.md` §5, nunca um adendo informal.
+
+## 9. Apresentação visual (quando desenhada)
 
 Manter identidade visual atual. Três planos individuais apresentados de forma minimalista, elegante, objetiva:
 - Doopla — R$ 49,90 — "Sua representante inteligente."
@@ -72,6 +161,6 @@ Manter identidade visual atual. Três planos individuais apresentados de forma m
 
 Agências em comunicação B2B própria. Comparação detalhada disponível sem virar a home uma tabela extensa. Preservar busca de talentos na home, estrutura do site e design system existentes — **não redesenhar o dashboard do artista**. Nunca divulgar funcionalidade ainda indisponível como se já estivesse operacional.
 
-## 9. O que isto não é
+## 10. O que isto não é
 
-Não aprova migration, ativação de cobrança real, alteração de assinatura existente, publicação em loja, merge ou deploy. Não fixa os limites quantitativos exatos por plano (pendente de medição real de custo). Não substitui a necessidade de uma especificação omnicanal própria (inventário de superfícies, matriz de funcionalidades, arquitetura de entitlements, estratégia de transição, screenshots, critérios de aceitação) — ver `docs/master-plan/ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` (branch `commercial-catalog-spec`), em preparação.
+Não aprova migration, integração de meio de pagamento, ativação de cobrança real, alteração de assinatura existente, automação comercial, publicação em loja, merge ou deploy. Não fixa os limites quantitativos exatos de uso por plano (pendente de telemetria real de beta — ver seção 5). Não substitui a necessidade de uma especificação omnicanal própria (inventário de superfícies, matriz de funcionalidades, arquitetura de entitlements, estratégia de transição, screenshots, critérios de aceitação) — ver `docs/master-plan/ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` (branch `commercial-catalog-spec`), em preparação. Não autoriza expandir unilateralmente o contrato de Miguel (ver `CONTRATO_INTEGRACAO_MIGUEL.md` §5).

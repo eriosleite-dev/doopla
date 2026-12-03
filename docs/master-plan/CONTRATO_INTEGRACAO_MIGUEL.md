@@ -66,3 +66,19 @@ Zero integração hoje (confirmado por grep em todo o repositório — nenhuma o
 - Nenhuma migration de produção sem aprovação explícita e separada da aprovação do desenho.
 - Nenhum envio real de mensagem, cobrança ou publicação durante testes — sandbox e contas de teste sempre.
 - `service_role` nunca exposto ao cliente — confirmado respeitado hoje, deve continuar assim em qualquer código novo.
+
+## 5. Escopo contratado vs. evoluções propostas (Task #25, consolidado 03/12/2026)
+
+**Escopo originalmente contratado com Miguel (Slash AI):** US$ 2.400 / 6 semanas — cobre a revisão e implementação do motor de negociação agêntica (ADR 0015: `negotiations`/`negotiation_proposals`/`negotiation_events`, isolamento de contexto contratante↔artista, projetos multiartista `hiring_projects`) e o alinhamento das interfaces conceituais já listadas na seção 1 deste documento. **Este documento não expande esse valor nem esse prazo unilateralmente** — cada item abaixo é uma proposta de evolução, não uma instrução de trabalho pra Miguel.
+
+**Evoluções propostas** (fora do escopo original, pendentes de acordo comercial próprio antes de qualquer código):
+
+| Evolução | O que é | Depende de | Critério de aceitação |
+|---|---|---|---|
+| **Network Intelligence** (`recommendation`) | Motor que consome o sinal do DNA Criativo pra recomendar entre profissionais (ex. da fundadora: fotógrafo que faz press kit pra DJs → sugerir a DJs que precisam atualizar o press kit) | Motor de busca real de `/encontrar` já existir (nunca duplicar infraestrutura de matching); ADR 0017 (DNA Criativo) revisado pelo ChatGPT | Cenários de recomendação da `DOOPLA_AI_ENGINEERING_SCOPE.md` §12 (13 cenários com evidência exigida), aplicados a este motor quando desenhado |
+| **Booking Ativo** | Camada operacional do "Comparar com outros talentos" do contratante (estrelinhas, perfil `/encontrar` — ver pendência registrada no topo deste documento) — consultar disponibilidade, negociar condições, apresentar propostas automaticamente | ADR 0015 aprovado — é a mesma peça de arquitetura de `negotiation`/`availability`, nunca uma funcionalidade paralela | Mesmos critérios de aceitação do ADR 0015 — não cria critério próprio separado |
+| **Comparação de talentos** (camada de apresentação) | Side-by-side de candidatos pro contratante, alimentado pelo mesmo motor de `recommendation` | Network Intelligence (linha acima) | A definir junto com o desenho de UI do painel do booker — ainda não escrito |
+| **Hirer intelligence** | Inteligência comercial/financeira voltada ao contratante (histórico, orçamento, padrão de contratação) | `client` (CRM) desenhado com sandbox/dedup/auditoria/backup já mandatados pela fundadora (seção 1, linha `client`) | Ainda não escrito — registrar como pendência explícita, não presumir escopo |
+| **Negociação agente-a-agente** | Dois agentes (partes distintas) negociando entre si sem intervenção humana síncrona | ADR 0015 completo + política de autonomia (`ONBOARDING_MASTER_UPGRADE_2026-12.md` §G/§H — "toggle não pré-autoriza") — maior risco, exige revisão de segurança própria antes de qualquer protótipo | Ainda não escrito — recomendo ADR própria antes de propor a Miguel |
+
+**Minha recomendação:** apresentar as 5 evoluções acima a Miguel como **uma única proposta de extensão de escopo**, com preço e prazo próprios — nunca como trabalho adicional implícito dentro do contrato de 6 semanas em andamento. Dentro dessa proposta, priorizar Network Intelligence e Booking Ativo primeiro (já têm arquitetura de apoio pronta nos ADRs 0015/0017), comparação de talentos em seguida (só depende de apresentação, não de inteligência nova), hirer intelligence depois (depende do CRM ainda não desenhado) e negociação agente-a-agente por último (maior risco, menor arquitetura de apoio hoje). Esta recomendação não substitui a decisão da fundadora sobre quando abrir essa conversa comercial com Miguel.
