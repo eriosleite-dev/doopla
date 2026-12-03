@@ -24,7 +24,7 @@
 - **Estrutura de fases com gates** (App Plan §22: 0 Reconciliação → 1 Fundação → 2 Representação → 3 Operação → 4 App/descoberta → 5 Billing/launch → 6 Avançado) não tinha nenhum espelho em documento vivo — ninguém registrava em qual fase o projeto está. Pela evidência real: Fase 0 substancialmente concluída (Checkpoint 0 + rodadas de ADR); Fase 1 iniciada só no nível de design tokens/shell (protótipos de onboarding), nada implementado ainda. **Adicionada como rastreamento no Roadmap Mestre.**
 - **Tabela de cenários de aceitação** (AI Scope §12, 13 cenários com evidência exigida) não está referenciada de lugar nenhum — útil como critério concreto pra quando o motor de negociação for desenhado de verdade. Registrado como referência pendente de uso.
 - Divisão "Claude concebe UI/QA, engenheiro concebe inteligência" (AI Scope §13) é implícita em todo lugar mas nunca foi dita como linha própria — baixo risco, registrado aqui só por completude, não promovido a tabela.
-- O papel "CTO" não existe em nenhum dos dois originais (só citam "Claude" e "Cherif Khalifa/Slash AI", confirmado = Miguel) — não é uma lacuna, é um papel que entrou na documentação depois de 01/12. Sem ação necessária.
+- O papel "CTO" não existe em nenhum dos dois originais (só citam "Claude" e o nome usado no documento original pra Slash AI — hoje tratado só como "Miguel", por correção da fundadora em 03/12) — não é uma lacuna, é um papel que entrou na documentação depois de 01/12. Sem ação necessária.
 
 ## 4. Os 11 aprendizados de benchmark (Huming/SuperAgent) — reconciliados
 
