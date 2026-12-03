@@ -127,15 +127,41 @@ Reaproveitar `usage_cost`/`admin/ia-custo` (já existente, real — não criar s
 
 **A meta de 65% não está demonstrada pra Pro/Elite** neste cenário — só o Básico bate a meta. Não definir franquia de uso com base nesses números sem telemetria real. Notas de leitura: DocuSign a R$ 213,33/mês (cobrança anual, 40 envelopes de referência) depende do mínimo contratado, ocupação e excedente — no beta, ociosidade aumenta o custo efetivo; prospecção usa mensagem de marketing (não utilitária) — nunca abordar sem autorização/consentimento; caixa de e-mail exclusiva é cenário Resend, não provedor contratado; voz é só Pro/Elite, custo de IA de áudio nunca entra no Básico.
 
-**Correção pós-auditoria de código real (03/12/2026, Frente 3 — `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`):** o preço de IA assumido acima (US$0,75 entrada / US$4,50 saída por milhão de tokens) é referência pública; o modelo **realmente configurado em produção** (`src/lib/admin/ai-pricing.ts`, gpt-5-mini) é **US$0,25 entrada / US$2,00 saída** — bem mais barato. Recalculando só o componente de IA texto com o preço real, mesmas premissas de volume:
+### 5.2.1 Correção pós-auditoria de código real (03/12/2026, Frente 3) — memória de cálculo completa
 
-| Indicador | Doopla | Pro | Elite |
+**O que mudou:** o preço de IA assumido na seção 5.1 (US$0,75 entrada / US$4,50 saída por milhão de tokens) era referência pública de mercado. A auditoria de código (`ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`) encontrou o modelo **realmente configurado em produção** (`src/lib/admin/ai-pricing.ts`, gpt-5-mini, confirmado por grep direto no arquivo): **US$0,25 entrada / US$2,00 saída** — 3x e 2,25x mais barato, respectivamente. Nenhuma outra premissa do modelo financeiro mudou (câmbio, volumes, demais 21 componentes).
+
+**Memória de cálculo, componente por componente (câmbio R$5,20/USD em ambos os cenários):**
+
+| | Doopla (0,8M in / 0,1M out) | Pro (2M in / 0,25M out) | Elite (4M in / 0,5M out) |
 |---|---:|---:|---:|
-| Custo de IA texto (preço real configurado) | R$ 2,08 | R$ 5,20 | R$ 10,40 |
-| Custo operacional total (recalculado) | R$ 11,03 | R$ 55,07 | R$ 111,05 |
-| Margem de contribuição (recalculada) | **71,9%** | **57,3%** | **57,0%** |
+| IA entrada — premissa antiga (0,8/2/4 × US$0,75/milhão × 5,20) | R$ 3,12 | R$ 7,80 | R$ 15,60 |
+| IA saída — premissa antiga (0,1/0,25/0,5 × US$4,50/milhão × 5,20) | R$ 2,34 | R$ 5,85 | R$ 11,70 |
+| **Subtotal IA — premissa antiga** | **R$ 5,46** | **R$ 13,65** | **R$ 27,30** |
+| IA entrada — preço real (0,8/2/4 × US$0,25/milhão × 5,20) | R$ 1,04 | R$ 2,60 | R$ 5,20 |
+| IA saída — preço real (0,1/0,25/0,5 × US$2,00/milhão × 5,20) | R$ 1,04 | R$ 2,60 | R$ 5,20 |
+| **Subtotal IA — preço real** | **R$ 2,08** | **R$ 5,20** | **R$ 10,40** |
+| **Economia de IA (antiga − real)** | R$ 3,38 | R$ 8,45 | R$ 16,90 |
+| Custo operacional total — antigo (seção 5.1) | R$ 14,41 | R$ 63,52 | R$ 127,95 |
+| **Custo operacional total — recalculado** (total antigo − economia de IA) | **R$ 11,03** | **R$ 55,07** | **R$ 111,05** |
+| Contribuição recalculada (preço − tributo − custo recalculado) | R$ 35,88 | R$ 85,84 | R$ 170,86 |
+| **Margem de contribuição recalculada** | **71,9%** | **57,3%** | **57,0%** |
+| Margem antiga (referência) | 65,1% | 51,6% | 51,3% |
+| **Variação (pontos percentuais)** | **+6,8 p.p.** | **+5,7 p.p.** | **+5,7 p.p.** |
 
-Ainda não bate 65% no Pro/Elite, mas é melhor que o cenário original assumia. **Nenhum dos dois cálculos é telemetria real** — são dois cenários de planejamento com premissas de preço diferentes, não uma terceira verdade. A auditoria também confirmou: só 2 dos 23 componentes de custo (IA texto entrada/saída) são medidos hoje em código real (`ai_usage_events`), e mesmo esses 2 são estimativa de tokens, nunca fatura — os outros 21 não têm nenhuma instrumentação ainda (ver proposta de arquitetura em `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` §4).
+**Por que a redução de custo de IA não se traduz 1:1 em aumento de margem (pergunta da fundadora, 03/12):** a IA é só **um dos 23 componentes de custo**, e sua participação no custo total **difere por plano** — exatamente por isso o impacto no Básico é maior que no Pro/Elite:
+
+| | Doopla | Pro | Elite |
+|---|---:|---:|---:|
+| IA como % do custo total (premissa antiga) | 5,46/14,41 = **37,9%** | 13,65/63,52 = **21,5%** | 27,30/127,95 = **21,3%** |
+| Queda no subtotal de IA (antiga → real) | −61,9% | −61,9% | −61,9% |
+| Queda no custo **total** (antiga → real) | −23,5% | −13,3% | −13,2% |
+
+A IA cai **61,9%** em todos os planos (mesma proporção, porque é a mesma tarifa aplicada aos mesmos volumes) — mas o Básico sente mais porque, lá, a IA é quase 38% do custo total; no Pro/Elite, DocuSign, voz, e-mail de representação, pesquisa, materiais, benefícios e integrações (nenhum dos quais existe no Básico) já respondem por quase 80% do custo, e nenhum desses componentes mudou. Por isso o Básico ganha +6,8 pontos de margem e Pro/Elite ganham +5,7 — a diferença entre os dois últimos é pequena porque a economia de IA, como proporção do **preço** de cada plano, é quase idêntica (R$8,45/R$149,90 = 5,64% vs. R$16,90/R$299,90 = 5,64%), já que os volumes de IA assumidos escalam na mesma proporção que os preços (1x/3x/4x volumes ≈ 1x/3x/6x preços, não exatamente igual — por isso Pro e Elite não dão exatamente o mesmo ganho em pontos percentuais, mas ficam muito próximos).
+
+**Sobre "tarifa efetivamente faturada" (pedido explícito da fundadora):** o que confirmei é que `src/lib/admin/ai-pricing.ts` tem US$0,25/US$2,00 por milhão de tokens **configurado em código**, com comentário atribuindo a data e o modelo (gpt-5-mini). **Não tenho acesso à fatura real do provedor de IA** (portal de billing externo, fora deste repositório e desta sessão) — não posso confirmar que o valor configurado é idêntico ao que está sendo efetivamente cobrado hoje (poderia haver desconto de volume, tier diferente, ou a configuração pode estar desatualizada em relação a um reajuste do provedor, do mesmo jeito que `market.ts` estava desatualizado em relação ao preço aprovado). **Recomendo:** confirmar com a fatura real (portal do provedor) antes de tratar os R$11,03/R$55,07/R$111,05 como custo definitivo — o valor configurado é o melhor dado disponível no código, não uma confirmação financeira.
+
+Ainda não bate 65% no Pro/Elite em nenhum dos dois cenários. **Nenhum dos dois cálculos é telemetria real** — são dois cenários de planejamento com premissas de preço diferentes, não uma terceira verdade. A auditoria também confirmou: só 2 dos 23 componentes de custo (IA texto entrada/saída) são medidos hoje em código real (`ai_usage_events`), e mesmo esses 2 são estimativa de tokens, nunca fatura — os outros 21 não têm nenhuma instrumentação ainda (ver proposta de arquitetura em `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` §6).
 
 ### 5.3 Receita, contribuição, aquisição e escala (cenário, não previsão de caixa)
 

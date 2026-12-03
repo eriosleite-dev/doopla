@@ -72,6 +72,8 @@ Nenhum documento vivo registrava em qual fase o projeto está — corrigido em 0
 - Contrato de integração com Miguel: `docs/master-plan/CONTRATO_INTEGRACAO_MIGUEL.md`
 - Master Upgrade do Onboarding (auditoria, protótipos, benchmarks): `docs/master-plan/ONBOARDING_MASTER_UPGRADE_2026-12.md`
 - Modelo comercial definitivo (planos, preços, catálogo, unit economics): `docs/master-plan/MODELO_COMERCIAL_2026-12.md`
-- **Especificação comercial omnicanal — auditoria de código real completa (03/12, branch `commercial-catalog-spec`):** 9 achados críticos (`plans.ts`/`market.ts` desatualizados, Elite ausente do schema, "Booker Pro" é 4º eixo comercial não reconciliado, Termos de Uso em conflito com a autonomia planejada, Contratos/prospecção ativa sem gate), arquitetura de entitlements proposta, ordem recomendada de implementação. Screenshots pendentes de decisão da fundadora. `docs/master-plan/ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`
+- **Especificação comercial omnicanal — auditoria de código real completa (03/12, branch `commercial-catalog-spec`):** achados críticos resolvidos (Elite incluído na arquitetura, Doopla for Bookers formalizado, Contratos/prospecção definidos Pro+/Elite, situações jurídicas documentadas), arquitetura de entitlements proposta, ordem recomendada de implementação. `docs/master-plan/ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`
+- **Briefing técnico para o CTO (03/12):** arquitetura, infraestrutura, IA, integrações, estado real consolidado, riscos, dependências, proposta de ambiente de staging isolado. `docs/master-plan/BRIEFING_CTO_2026-12.md`
+- **Checklist incremental pra sincronizar BP/planilha financeira/Cérebro Mestre (03/12):** `docs/master-plan/ATUALIZACOES_PARA_BP_PLANILHA_2026-12.md`
 - Documentos originais (histórico, não editados): `docs/master-plan/originais/`
 - Reconciliação completa dos originais (03/12): `docs/master-plan/RECONCILIACAO_ROADMAP_MESTRE_2026-12.md`
