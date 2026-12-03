@@ -208,9 +208,11 @@
 .refineTextarea::placeholder { color:rgba(251,249,242,.4) }
 
 /* Lista de talentos salvos — favoritos ainda são só locais (ver
-   useDemoFavorites), então aqui é só visualizar/remover; comparar
-   fica desativado até a ferramenta de comparação estar ligada nesta
-   página (ADR 0014 §6 — inteligência consultiva, só quando real). */
+   useDemoFavorites), então aqui é só visualizar/remover. Comparar
+   deixou de ser um botão manual (achado da fundadora, 02/12/2026,
+   premissa permanente de UX — ADR 0016): com 2+ favoritos, vira
+   sugestão contextual da IA (.aiNote, reaproveitado do perfil),
+   nunca um botão — ver JSX logo abaixo do .sheetBody. */
 .savedEmpty { color:rgba(251,249,242,.6); font-size:13.5px; line-height:1.5; text-align:center; padding:12px 4px }
 .savedRow { display:flex; align-items:center; gap:10px }
 .savedRowPhoto { position:relative; width:52px; height:52px; border-radius:10px; overflow:hidden; flex:none; background:#181614 }
@@ -218,10 +220,6 @@
 .savedRowName { display:flex; align-items:center; gap:4px; font:700 13.5px 'Familjen Grotesk',sans-serif; color:#fbf9f2; margin:0 }
 .savedRowMeta { color:rgba(251,249,242,.65); font-size:12px; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .savedRowRemove { flex:none; width:32px; height:32px; border-radius:50%; border:0; background:rgba(251,249,242,.1); color:#e2291c; display:flex; align-items:center; justify-content:center; cursor:pointer }
-.savedCompareButton {
-  width:100%; background:transparent; color:rgba(251,249,242,.45); border:1.5px dashed rgba(251,249,242,.25); border-radius:10px;
-  padding:13px; font:600 14px Inter,sans-serif; cursor:default;
-}
 
 /* Perfil expandido — REFORMULAÇÃO COMPLETA (achado da fundadora,
    01/12/2026): "layout atual excessivamente centralizado, espaços
@@ -255,12 +253,47 @@
    Ícones de fechar/favoritar/compartilhar deixam de flutuar soltos
    sobre a foto — achado (mobile): "botão voltar, favorito e
    compartilhamento" pertencem ao header, não à imagem. */
+/* Direção visual 02/12/2026: "logo sobreposta à fotografia, centralizada
+   na parte superior... botões de voltar, favoritar e compartilhar
+   sobrepostos à imagem" — no mobile o header deixa de ser uma faixa
+   vermelha sólida empurrando a foto pra baixo e passa a flutuar SOBRE
+   ela (position:absolute, fora do fluxo de .detailOverlay — por isso
+   .detailScroll, o outro filho flex, naturalmente ocupa a tela
+   inteira). Degradê sutil (não vermelho sólido) só pra garantir
+   contraste dos ícones/logo contra qualquer foto.
+   ATUALIZAÇÃO (02/12/2026, rodada 3): a fundadora revogou a orientação
+   anterior de manter o desktop inalterado — "quero a mesma identidade
+   visual aprovada para o mobile, adaptada proporcionalmente para
+   desktop... eliminar completamente a barra vermelha superior". Header
+   vermelho sólido removido também no desktop; o mesmo overlay flutuante
+   passa a valer em qualquer largura, só com padding maior (ver media
+   query abaixo) pra respirar na tela maior. */
 .detailHeader {
-  position:relative; flex:none; width:100%; background:#e2291c; display:flex; align-items:center;
+  position:absolute; top:0; left:0; right:0; z-index:5; width:100%; display:flex; align-items:center;
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(to bottom, rgba(12,11,11,.55), transparent);
 }
 @media (min-width:640px){ .detailHeader { padding-left:20px; padding-right:20px } }
-@media (min-width:1024px){ .detailHeader { padding:0 24px; height:64px } }
+@media (min-width:1024px){ .detailHeader { padding:28px 40px } }
+
+/* Ícones/logo escuros (calibrados pro fundo vermelho sólido) viram
+   claros aqui dentro — SOMENTE dentro de .detailHeader (seletor
+   descendente escopado neste arquivo), nunca a regra base de
+   .backButton/.topBarIconButton/.brand usada no header principal da
+   grade, que continua vermelho+preto como sempre. Olhos do wordmark
+   (.dot/.pupil) INVERTEM mantendo a mesma relação lógica de sempre
+   (fundo do "o" = cor da letra, pupila = oposto) — nunca uma
+   simplificação do mascote oficial, só o mesmo par de cores trocado de
+   contexto (mesmo princípio que já existia entre header vermelho e
+   corpo escuro). Vale em qualquer largura agora (reset de desktop
+   removido, rodada 3 — ver nota acima do .detailHeader). */
+.detailHeader .backButton,
+.detailHeader .topBarIconButton {
+  background:rgba(18,17,16,.45); color:#fbf9f2;
+}
+.detailHeader .brand { color:#fbf9f2 }
+.detailHeader .brand :global(.dot) { background:#fbf9f2 }
+.detailHeader .brand :global(.dot) :global(.pupil) { background:#121110 }
 .shareFeedback {
   position:absolute; top:100%; right:16px; margin-top:8px; background:#fbf9f2; color:#121110;
   font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; white-space:nowrap; z-index:1;
@@ -270,30 +303,46 @@
 
 /* SEM max-width/margin:auto — era exatamente isso que deixava o
    perfil "excessivamente centralizado" com sobra vazia nas laterais.
-   Mobile/tablet: 1 coluna (foto em cima, full-bleed; info abaixo).
-   Desktop: 2 colunas ocupando a tela inteira, lado a lado. */
-.card { width:100%; touch-action:pan-y; transition:transform 220ms ease, opacity 220ms ease }
-@media (min-width:1024px){ .card { display:flex; align-items:flex-start } }
+   ATUALIZAÇÃO (02/12/2026, rodada 3): a fundadora revogou a orientação
+   de manter desktop em 2 colunas — "quero a mesma identidade visual
+   aprovada para o mobile, adaptada proporcionalmente para desktop...
+   fotografia ocupando toda a área do perfil, sem divisão de tela em
+   duas colunas". Agora é 1 coluna full-bleed em QUALQUER largura — a
+   diferença entre mobile e desktop vira só proporção (padding, fonte,
+   max-width do conteúdo), nunca mais estrutura. */
+.card { position:relative; width:100%; touch-action:pan-y; transition:transform 220ms ease, opacity 220ms ease }
 .outLeft { transform:translateX(-115%) rotate(-7deg); opacity:0 }
 .outRight { transform:translateX(115%) rotate(7deg); opacity:0 }
 .inLeft { transform:translateX(-115%) rotate(-7deg); opacity:0; transition:none }
 .inRight { transform:translateX(115%) rotate(7deg); opacity:0; transition:none }
 
 /* Full-bleed de verdade (achado: "não quero uma fotografia dentro de
-   um card"): 0 margem, 0 radius, tocando as duas bordas no mobile.
-   aspect-ratio (não vh) — previsível entre aparelhos e evita o bug
-   clássico do Safari iOS com 100vh (barra de endereço retrátil).
-   Desktop: a própria .card já começa em x:0 (sem margem), então a
-   foto gruda na borda esquerda da janela; 50% da largura, altura útil
-   (100vh menos os 64px do header), sticky — permanece visível
-   enquanto a coluna de informação rola ao lado (achado: "manter a
-   fotografia visível enquanto o usuário explora as informações"). */
-.photoArea { position:relative; margin:0; border-radius:0; overflow:hidden; aspect-ratio:4/5; background:#181614 }
-@media (min-width:1024px){
-  .photoArea { flex:0 0 50%; aspect-ratio:auto; height:calc(100vh - 64px); position:sticky; top:0 }
-}
+   um card"): 0 margem, 0 radius, tocando as duas bordas. aspect-ratio
+   (não vh) — previsível entre aparelhos e evita o bug clássico do
+   Safari iOS com 100vh (barra de endereço retrátil).
+   ATUALIZAÇÃO (02/12/2026, rodada 3): desktop deixou de ter sua própria
+   altura (calc(100vh-64px), sticky, 50% de largura) — essa conta
+   existia só por causa do header vermelho de 64px em fluxo normal, que
+   não existe mais em nenhuma largura (ver .detailHeader). Sem override
+   de desktop, a regra única abaixo (100dvh, largura total) já cobre
+   qualquer viewport. */
+/* Correção de bug real (não um problema de carregamento): min-height
+   sozinho NÃO dá altura "definida" pro CSS, então .photoButton
+   (height:100%) e a <Image fill> dentro dele colapsavam pra 0px de
+   altura — a foto carregava (dado/bitmap ok) mas renderizava
+   invisível. height (não min-height) resolve isso em qualquer largura. */
+.photoArea { position:relative; margin:0; border-radius:0; overflow:hidden; height:100vh; height:100dvh; background:#181614 }
 .photoButton { display:block; width:100%; height:100%; padding:0; border:0; background:none; cursor:zoom-in; position:relative }
-.photo { object-fit:cover }
+/* object-position desloca o "centro" do corte pra cima (achado da
+   fundadora, rodada 3: "ajustar o enquadramento... evitando cortar
+   rostos"). Desktop cobre uma caixa larga e relativamente baixa com
+   fotos de origem em retrato — object-fit:cover corta bastante altura
+   pra preencher a largura, e um corte centralizado cortaria rosto com
+   frequência. 50% 22% é uma heurística (rosto costuma ficar no terço
+   superior de um retrato), não detecção real de rosto por foto —
+   sinalizar fotos específicas que ainda cortam mal, pra ajustar caso a
+   caso, se acontecer. */
+.photo { object-fit:cover; object-position:50% 22% }
 
 /* Setas de navegação entre ARTISTAS (não confundir com .galleryNav,
    que troca FOTO dentro da galeria) — só desktop (achado: "no
@@ -309,7 +358,30 @@
   .artistNavRight { left:auto; right:16px }
 }
 
-.dotPagination { position:absolute; left:0; right:0; bottom:14px; display:flex; justify-content:center; gap:5px }
+/* Correção (achado da fundadora, rodada 2 — 02/12/2026): "não quero
+   elementos soltos abaixo do logo" — tinha ido pro topo da foto por
+   engano numa tentativa anterior. Referência mostra os indicadores
+   próximos à parte INFERIOR da fotografia; aqui ficam ancorados ao
+   fundo de .photoArea (não de .body — índice de ARTISTA entre
+   visibleResults, não de foto dentro do perfil; ver nota no JSX),
+   numa faixa que cai dentro da zona do degradê onde já há contraste
+   suficiente mesmo no estado recolhido (ver .body acima).
+   ATUALIZAÇÃO (rodada 3): desktop agora também tem .body como overlay
+   (ver abaixo), então precisa da MESMA folga acima do painel — sem
+   isso os pontos ficariam atrás do nome em qualquer largura.
+   ATUALIZAÇÃO (rodada 5): "reposicionar os indicadores pra não
+   interferir nas informações" — desktop encolheu o piso de .body
+   (40%→22%), mas o CONTEÚDO real (nome+bio+especialidades+canais+nota
+   de IA, tudo sempre visível) ainda ocupa bem mais que 22% de
+   qualquer tela — por isso aqui é um valor em px medido direto no
+   layout renderizado (não um % do piso, que ficaria embaixo demais e
+   atrás do texto). Valor medido direto no layout renderizado (1440×900,
+   bio+especialidades+canais+nota de IA sempre visíveis): o topo do
+   bloco de texto (nome+avaliação) fica a 351px do rodapé — 370px dá
+   uma folga limpa de 20px acima disso, sem sobra vazia maior que
+   isso entre o topo do painel e o logo. */
+.dotPagination { position:absolute; left:0; right:0; bottom:calc(40% + 16px); display:flex; justify-content:center; gap:5px }
+@media (min-width:1024px){ .dotPagination { bottom:370px } }
 .dot { width:5px; height:5px; border-radius:50%; background:rgba(251,249,242,.45) }
 .dotActive { background:#fbf9f2; width:14px; border-radius:3px }
 
@@ -318,21 +390,89 @@
    .detailCta abaixo) poder ficar sticky no fundo da PRÓPRIA coluna
    mesmo com bio curta — nunca mais o "botão gigante centralizado no
    rodapé de toda a página" (que antes atravessava as duas colunas). */
-.body { padding:20px 20px 110px }
+/* Direção visual 02/12/2026: no mobile, a informação deixa de ser uma
+   seção em fluxo normal ABAIXO da foto e passa a ficar SOBREPOSTA a
+   ela — position:absolute ancorado no fundo de .card (que agora é
+   position:relative), com um degradê escuro garantindo legibilidade
+   sem nunca virar um bloco sólido separando foto de texto (pedido
+   explícito: "sem separar a foto das informações em um bloco
+   sólido"). min-height (não height fixo) é só um piso — bio expandida
+   ou "Ver perfil completo" aberto crescem o painel pra cima
+   naturalmente, nunca cortam conteúdo atrás de scroll interno. Os
+   stops do degradê ficam sólidos já a 55% da altura do próprio painel
+   (não da tela) — a maior parte do texto sempre cai na zona já escura;
+   text-shadow nos elementos de texto (ver .bodyName etc.) é a segunda
+   camada de segurança pra legibilidade sobre foto clara.
+   ATUALIZAÇÃO (02/12/2026, rodada 3): a fundadora revogou o desktop em
+   coluna separada — "nome, avaliação, especialidade, localização e bio
+   integrados à imagem, com degradê escuro" vale em qualquer largura
+   agora. Painel overlay único, só com padding maior no desktop (tela
+   maior, mais respiro) — nunca "esticar" o mobile, só os números de
+   espaçamento crescem; max-width por elemento (.bodyBio, botões do
+   CTA) é quem evita o texto virar uma linha enorme numa tela larga. */
+.body {
+  position:absolute; left:0; right:0; bottom:0; min-height:40%;
+  padding:24px 20px 110px;
+  background:linear-gradient(to top,
+    #0c0b0b 0%,
+    rgba(12,11,11,.96) 18%,
+    rgba(12,11,11,.86) 36%,
+    rgba(12,11,11,.64) 55%,
+    rgba(12,11,11,.36) 74%,
+    rgba(12,11,11,.12) 90%,
+    transparent 100%);
+}
+/* Rodada 5 (03/12/2026) — refino de composição SÓ no desktop (achado
+   da fundadora: "a distribuição dos elementos ainda não está
+   sofisticada"). min-height bem menor (40%→22%) + padding-bottom bem
+   menor (CTA deixou de precisar de uma faixa alta reservada — ver
+   .detailCta abaixo, vira um elemento compacto no canto, não uma
+   barra) — o painel de texto fica ancorado perto do rodapé de
+   verdade, não ocupando metade da tela. Degradê próprio, mais curto
+   (tudo que antes acontecia em 0–90% da altura agora acontece em
+   0–52%) — "degradê suave, preservando a fotografia": a maior parte
+   de cima da foto fica intocada, só a faixa onde o texto realmente
+   fica ganha contraste. */
 @media (min-width:1024px){
-  .body { flex:1; min-width:0; display:flex; flex-direction:column; min-height:calc(100vh - 64px); padding:40px 48px 0 }
+  .body {
+    min-height:22%; padding:40px 56px 64px;
+    background:linear-gradient(to top,
+      #0c0b0b 0%,
+      rgba(12,11,11,.94) 10%,
+      rgba(12,11,11,.8) 22%,
+      rgba(12,11,11,.52) 36%,
+      rgba(12,11,11,.22) 46%,
+      transparent 52%);
+  }
 }
 .bodyTopRow { display:flex; align-items:center; justify-content:space-between; gap:10px }
+/* Achado da fundadora (rodada 5): "avaliação próxima ao nome, evitando
+   que fique isolada no extremo direito" — só no desktop, onde
+   space-between (mobile) esticaria os dois pontos a até 1800px+ de
+   distância. */
+@media (min-width:1024px){ .bodyTopRow { justify-content:flex-start; gap:14px } }
 /* "o nome artístico deve ter maior destaque" — bem maior que antes
    (20-24px → 26-40px), principal elemento tipográfico da tela. */
-.bodyName { display:flex; align-items:center; gap:8px; font:700 clamp(26px,4vw,40px) 'Familjen Grotesk',sans-serif; margin:0; min-width:0; letter-spacing:-0.01em }
+/* text-shadow — segunda camada de legibilidade (depois do degradê de
+   .body) pra texto sobre foto variável; sem efeito perceptível sobre o
+   fundo sólido do desktop (nunca removido lá, custo zero). */
+.bodyName { display:flex; align-items:center; gap:8px; font:700 clamp(26px,4vw,40px) 'Familjen Grotesk',sans-serif; margin:0; min-width:0; letter-spacing:-0.01em; text-shadow:0 1px 10px rgba(0,0,0,.5) }
 .bodyVerified { flex:none }
-.bodyRating { flex:none; display:flex; align-items:center; gap:4px; font:700 15px Inter,sans-serif; margin:0; color:#fbf9f2 }
+.bodyRating { flex:none; display:flex; align-items:center; gap:4px; font:700 15px Inter,sans-serif; margin:0; color:#fbf9f2; text-shadow:0 1px 10px rgba(0,0,0,.5) }
 .bodyRatingStar { color:#fbf9f2 }
 .bodyRatingCount { font-weight:500; color:rgba(251,249,242,.55) }
-.bodyCategory { color:rgba(251,249,242,.65); font:600 14.5px Inter,sans-serif; margin:8px 0 0 }
-.bodyLocation { display:flex; align-items:center; gap:4px; color:rgba(251,249,242,.6); font-size:13px; margin:4px 0 0 }
-.bodyBio { color:#fbf9f2; font-size:15px; line-height:1.65; margin:20px 0 0; max-width:640px }
+.bodyCategory { color:rgba(251,249,242,.65); font:600 14.5px Inter,sans-serif; margin:8px 0 0; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+.bodyLocation { display:flex; align-items:center; gap:4px; color:rgba(251,249,242,.6); font-size:13px; margin:4px 0 0; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+.bodyBio { color:#fbf9f2; font-size:15px; line-height:1.65; margin:20px 0 0; max-width:640px; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+/* Rodada 5 — ritmo vertical mais compacto SÓ no desktop (composição
+   "editorial, minimalista", painel menor — ver .body acima). Mesmo
+   conteúdo, mesma funcionalidade ("preservar as funcionalidades" —
+   nada escondido/removido), só menos espaço entre cada bloco. */
+@media (min-width:1024px){
+  .bodyCategory { margin-top:6px }
+  .bodyLocation { margin-top:3px }
+  .bodyBio { margin-top:12px; max-width:560px }
+}
 /* "Ler biografia completa" — só aparece quando o texto realmente
    transborda 3 linhas (medido em runtime, ver page.tsx); com o dado
    fictício de hoje (bios de 1 frase) isso nunca acontece, de
@@ -356,12 +496,11 @@
 .channelsRow { display:flex; flex-wrap:wrap; gap:16px; margin:14px 0 0 }
 .channelItem { display:flex; align-items:center; gap:6px; color:rgba(251,249,242,.7); font-size:13px }
 .channelsNote { color:rgba(251,249,242,.5); font-size:12px; font-style:italic; margin:16px 0 0 }
-
-/* "Comparar" — mesmo padrão já aprovado (ADR 0014 §6) da lista de
-   salvos: visível, mas desativado até a ferramenta de comparação
-   estar de fato ligada a este catálogo. Nunca escondido, nunca
-   fingindo funcionar. */
-.compareButton { margin:16px 0 0 }
+@media (min-width:1024px){
+  .profileSection { margin-top:14px }
+  .channelsRow { margin-top:10px }
+  .channelsNote { margin-top:10px }
+}
 
 /* IA contextual discreta (achado: "a identidade da inteligência
    artificial deve aparecer de forma discreta e contextual quando
@@ -377,33 +516,82 @@
 .aiNoteEye { width:12px; height:12px; border-radius:50%; background:#fbf9f2; display:flex; align-items:center; justify-content:center }
 .aiNoteEyePupil { width:5px; height:5px; border-radius:50%; background:#121110 }
 .aiNoteText { color:rgba(251,249,242,.8); font-size:13px; line-height:1.5; margin:0 }
+@media (min-width:1024px){ .aiNote { margin-top:14px; max-width:560px } }
 
-/* CTA. Mobile: fixo no rodapé da TELA (position:fixed — funciona
-   mesmo estando aninhado dentro de .body agora, porque fixed ignora
+/* "Comparar com outros talentos" (achado da fundadora, 02/12/2026) —
+   estrelinhas = ação iniciada pelo usuário (ADR 0016 §8), sempre
+   dentro do MESMO painel do CTA vermelho, nunca um card/fundo
+   próprio: "sem borda ou fundo adicional", texto branco centralizado,
+   acima do botão vermelho. compareActionSummary usa a mesma
+   discrição visual de .channelsNote (itálico, menor, sem destaque) —
+   é só a confirmação honesta do pedido, nunca o resultado de uma
+   análise que não aconteceu de verdade. */
+.compareAction {
+  width:100%; max-width:480px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center; gap:6px;
+  background:none; border:0; padding:0; color:#fbf9f2; font:700 14px Inter,sans-serif; cursor:pointer;
+}
+.compareAction:disabled { opacity:.6; cursor:default }
+@media (min-width:640px){ .compareAction { max-width:560px } }
+.compareActionSummary {
+  width:100%; max-width:480px; margin:-6px auto 14px; color:rgba(251,249,242,.7); font-size:12.5px; line-height:1.5; text-align:center;
+}
+@media (min-width:640px){ .compareActionSummary { max-width:560px } }
+/* Rodada 5 — desktop: some o max-width/centralização (o pai
+   .detailCta vira flex column align-items:flex-end, ver abaixo), fica
+   do tamanho do próprio conteúdo, alinhado à direita, acima do botão
+   agora compacto. */
+@media (min-width:1024px){
+  .compareAction, .compareActionSummary { width:auto; max-width:280px; margin:0 0 8px; justify-content:flex-end; text-align:right }
+}
+
+/* CTA. Fixo no rodapé da TELA em qualquer largura (position:fixed —
+   funciona mesmo estando aninhado dentro de .body, porque fixed ignora
    o pai), nunca sobrepõe conteúdo (.body reserva o espaço no seu
-   padding-bottom). Desktop: deixa de ser um rodapé full-width por
-   cima das duas colunas (achado: "remover o botão gigante centralizado
-   no rodapé de toda a página") — passa a viver DENTRO da coluna de
-   informação, sticky ao fundo dela (margin-top:auto cobre bio curta;
-   position:sticky cobre bio longa que rola). */
+   padding-bottom).
+   ATUALIZAÇÃO (03/12/2026, rodada 4): a fundadora pediu pra eliminar o
+   rodapé "dedicado" — fundo sólido + linha divisória removidos de
+   propósito. Os botões agora flutuam direto sobre o MESMO degradê de
+   .body (não um painel próprio): funciona porque .body já cobre até o
+   fundo da tela (bottom:0) e o stop de 0% do degradê já é #0c0b0b 100%
+   opaco exatamente nessa faixa — então o contraste do botão vermelho
+   continua garantido sem precisar de uma cor de fundo própria aqui.
+   safe-area-inset-bottom continua só como PADDING (espaçamento
+   invisível), nunca uma faixa colorida separada — é isso que atende
+   "respeitar a área segura sem criar uma faixa visual". Continua
+   position:fixed (ações sempre acessíveis durante o scroll do perfil,
+   sem esconder informação — .body reserva o espaço no padding-bottom,
+   nada muda aí). */
 .detailCta {
   position:fixed; left:0; right:0; bottom:0; z-index:160;
   padding:12px 20px calc(14px + env(safe-area-inset-bottom));
-  background:#121110; border-top:1px solid rgba(251,249,242,.12);
 }
+/* Rodada 5 (03/12/2026) — achado da fundadora: "no desktop, pode ficar
+   no canto inferior direito, integrado à fotografia... reduzir
+   largura e altura". .detailCta vira um invólucro compacto ancorado
+   no canto (flex column, alinhado à direita), não mais uma barra que
+   atravessa a tela inteira — ver .detailCtaButton/.compareAction
+   abaixo, que perdem o max-width "de barra" e ganham tamanho de botão
+   de canto de verdade. */
 @media (min-width:1024px){
   .detailCta {
-    position:sticky; left:auto; right:auto; bottom:0; margin-top:auto;
-    padding:20px 48px 24px; border-top:0;
-    background:linear-gradient(to top, #121110 65%, transparent);
+    left:auto; display:flex; flex-direction:column; align-items:flex-end;
+    padding:0 56px calc(78px + env(safe-area-inset-bottom));
   }
 }
+/* Achado da fundadora (rodada 2 — 02/12/2026): "deve ser vermelho
+   Doopla, com texto e ícone brancos... não utilizar botão branco ou
+   off-white". ATUALIZAÇÃO (rodada 3): valia só pro mobile até agora;
+   a fundadora revogou "manter desktop inalterado" — vermelho/branco
+   em qualquer largura, sem reset de cor no desktop. */
 .detailCtaButton {
   width:100%; max-width:480px; margin:0 auto; display:flex; align-items:center; justify-content:center; gap:8px;
-  background:#fbf9f2; color:#121110; border:0; border-radius:12px; padding:16px; font:700 15px Inter,sans-serif; cursor:pointer;
+  background:#e2291c; color:#fbf9f2; border:0; border-radius:12px; padding:16px; font:700 15px Inter,sans-serif; cursor:pointer;
 }
 @media (min-width:640px){ .detailCtaButton { max-width:560px } }
-@media (min-width:1024px){ .detailCtaButton { max-width:none } }
+/* Rodada 5 — "reduzir a largura e a altura do botão... pode ficar no
+   canto inferior direito, integrado à fotografia": tamanho de botão
+   de verdade (não de barra), width:auto em vez de 100%/max-width. */
+@media (min-width:1024px){ .detailCtaButton { width:auto; max-width:none; padding:13px 26px; font-size:14px; border-radius:10px } }
 .detailCtaButton:disabled { opacity:.6; cursor:default }
 
 .placeholderTile { height:100%; display:flex; align-items:center; justify-content:center; gap:8px; color:#ff796c; background:linear-gradient(135deg,#2a1210,#181110) }

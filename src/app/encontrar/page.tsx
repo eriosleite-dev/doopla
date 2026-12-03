@@ -153,6 +153,38 @@ function VerifiedBadge({ className, size = 12 }: { className?: string; size?: nu
   );
 }
 
+// Assinatura visual única de toda intervenção proativa da IA (achado
+// da fundadora, 02/12/2026, ADR 0016) — usada tanto no .aiNote do
+// perfil individual quanto na sugestão de análise da seleção na lista
+// de salvos. Extraído pra componente só porque as duas cópias tinham
+// ficado byte-a-byte idênticas (nunca a mesma coisa que "três linhas
+// parecidas" — aqui é literalmente a mesma marcação, duas vezes).
+function AiEyes() {
+  return (
+    <span className={styles.aiNoteEyes} aria-hidden="true">
+      <span className={styles.aiNoteEye}>
+        <span className={styles.aiNoteEyePupil} />
+      </span>
+      <span className={styles.aiNoteEye}>
+        <span className={styles.aiNoteEyePupil} />
+      </span>
+    </span>
+  );
+}
+
+// Linguagem visual de IA em toda a plataforma (achado da fundadora,
+// 02/12/2026 — ver ADR 0016 §8): estrelinhas = ação inteligente
+// iniciada pelo usuário (este ícone); olhinhos (AiEyes acima) =
+// intervenção espontânea da IA. Nunca o mesmo ícone pros dois.
+function SparklesIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M11 2.5c.18 2.29 1.9 4.01 4.19 4.19a.31.31 0 0 1 0 .62c-2.29.18-4.01 1.9-4.19 4.19a.31.31 0 0 1-.62 0c-.18-2.29-1.9-4.01-4.19-4.19a.31.31 0 0 1 0-.62c2.29-.18 4.01-1.9 4.19-4.19a.31.31 0 0 1 .62 0Z" />
+      <path d="M18.3 13.2c.11 1.37 1.14 2.4 2.51 2.51a.19.19 0 0 1 0 .38c-1.37.11-2.4 1.14-2.51 2.51a.19.19 0 0 1-.38 0c-.11-1.37-1.14-2.4-2.51-2.51a.19.19 0 0 1 0-.38c1.37-.11 2.4-1.14 2.51-2.51a.19.19 0 0 1 .38 0Z" />
+    </svg>
+  );
+}
+
 function StarIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true">
@@ -216,6 +248,12 @@ function BookingPreviewScreen() {
   const [slideAnim, setSlideAnim] = useState<SlideAnim>('');
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [consultSummary, setConsultSummary] = useState<string | null>(null);
+  // Achado da fundadora (02/12/2026): "estrelinhas = ação inteligente
+  // iniciada pelo usuário" (ver ADR 0016 §8) — compareSummary é o
+  // resultado dessa ação (botão "Comparar com outros talentos"),
+  // sempre invalidado junto de consultSummary (mesmos 3 pontos:
+  // nova busca, abrir outro perfil, navegar entre artistas).
+  const [compareSummary, setCompareSummary] = useState<string | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [focused, setFocused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -395,6 +433,7 @@ function BookingPreviewScreen() {
     setBrief(trimmed);
     setIndex(0);
     setConsultSummary(null);
+    setCompareSummary(null);
     setGalleryOpen(false);
   }
 
@@ -449,6 +488,7 @@ function BookingPreviewScreen() {
   function openDetail(i: number) {
     setIndex(i);
     setConsultSummary(null);
+    setCompareSummary(null);
     setGalleryOpen(false);
     setDetailOpen(true);
   }
@@ -461,6 +501,7 @@ function BookingPreviewScreen() {
     const nextIndex = Math.max(0, Math.min(visibleResults.length - 1, index + step));
     if (nextIndex === index) return;
     setConsultSummary(null);
+    setCompareSummary(null);
     setGalleryOpen(false);
     if (reducedMotion) {
       setIndex(nextIndex);
@@ -532,24 +573,41 @@ function BookingPreviewScreen() {
 
   // IA contextual discreta (ADR 0014 §6 — só consultiva: "explicação
   // de relevância"/"sugestões contextuais", nunca ação operacional).
-  // Com busca real: só mostra o motivo quando há uma palavra CONCRETA
-  // da busca que bate com profissão/cidade/especialidade do perfil —
-  // nunca uma % ou justificativa inventada. Sem busca (exploração
-  // livre): aponta pro CTA real que já existe, nunca promete
-  // "negociar"/"consultar disponibilidade" como se já funcionasse.
+  // Achado da fundadora (02/12/2026, rodada 3): "você mencionou DJ —
+  // por isso Pulso Baixo apareceu" não acrescenta informação relevante
+  // (é só ecoar a própria busca da pessoa) — "a Doopla deve explicar a
+  // compatibilidade... considerando estilo, experiência, especialidade
+  // e necessidades do evento... se não houver informação relevante,
+  // não é necessário exibir nenhuma intervenção". Por isso: profissão
+  // sozinha batendo NUNCA é motivo suficiente (é o próprio critério de
+  // busca, não uma explicação); só dispara com um sinal mais específico
+  // e REAL — especialidade (style_tags) ou cidade — e, quando dispara,
+  // soma prova social real (nota/avaliações) quando existe, em vez de
+  // só repetir o termo buscado. matchesWord cobre a variação singular/
+  // plural mais comum ("casamento" buscado vs. tag "Casamentos") sem
+  // virar um matching fuzzy de verdade.
   const aiNote = (() => {
     if (!artist) return null;
     if (searched && effectiveQuery) {
       const q = effectiveQuery.toLowerCase();
-      const matches: string[] = [];
-      const profLabel = PROFESSION_LABELS[artist.profession_key] ?? artist.profession_key;
-      if (q.includes(profLabel.toLowerCase()) || q.includes(artist.profession_key)) matches.push(profLabel.toLowerCase());
-      const cityFirstPart = artist.city?.split(',')[0]?.trim().toLowerCase();
-      if (cityFirstPart && q.includes(cityFirstPart)) matches.push(artist.city as string);
-      const matchedTag = artist.style_tags.find((tag) => q.includes(tag.toLowerCase()));
-      if (matchedTag && !matches.includes(matchedTag)) matches.push(matchedTag);
-      if (matches.length === 0) return null;
-      return `Você mencionou ${matches.join(' e ')} — por isso ${artist.name} apareceu na sua busca.`;
+      const stem = (s: string) => s.toLowerCase().replace(/s$/, '');
+      const matchesWord = (word: string) => q.includes(stem(word)) || stem(q).includes(stem(word));
+
+      const matchedTag = artist.style_tags.find((tag) => matchesWord(tag));
+      const hasCredibility = artist.rating != null && artist.rating >= 4.5 && (artist.review_count ?? 0) >= 10;
+      if (matchedTag) {
+        const credibility = hasCredibility ? `, com nota ${artist.rating!.toFixed(1)} em ${artist.review_count} avaliações` : '';
+        return `${artist.name} tem ${matchedTag} como especialidade${credibility} — compatível com o que você busca.`;
+      }
+
+      const cityFirstPart = artist.city?.split(',')[0]?.trim();
+      if (cityFirstPart && matchesWord(cityFirstPart)) {
+        return `${artist.name} atua em ${artist.city}, dentro da região que você busca.`;
+      }
+
+      // Profissão sozinha batendo (sem especialidade/cidade) não é
+      // informação nova — a pessoa já sabe que buscou "DJ" e viu um DJ.
+      return null;
     }
     return `Explorando sem uma busca específica? Posso ajudar a consultar disponibilidade ou solicitar uma proposta para ${artist.name} — é só tocar no botão abaixo.`;
   })();
@@ -562,6 +620,28 @@ function BookingPreviewScreen() {
     parts.push('No lançamento, a Doopla consultará o artista pelo WhatsApp após sua autorização.');
     parts.push('Nenhuma mensagem foi enviada.');
     setConsultSummary(parts.join(' '));
+  }
+
+  // Achado da fundadora (02/12/2026): "Comparar com outros talentos"
+  // (estrelinhas — ação do usuário, não sugestão espontânea da IA; ver
+  // ADR 0016 §8). Mesma disciplina de simulateConsult: nunca inventa
+  // um resultado de análise (ADR 0014 §1.4 proíbe % de compatibilidade
+  // fictícia), só confirma o pedido e diz honestamente que a análise
+  // em si — perfil, especialidades, portfólio, avaliações, adequação
+  // ao evento, direto na conversa com a Doopla — ainda não existe.
+  // Contexto vem da busca/favoritos atuais, nunca de uma lista
+  // montada manualmente (achado explícito).
+  function simulateCompare() {
+    if (!artist) return;
+    const others = savedProfiles.filter((p) => p.id !== artist.id);
+    const parts = [
+      others.length > 0
+        ? `Comparando ${artist.name} com ${others.length === 1 ? others[0].name : `os outros ${others.length} talentos favoritados`} nesta busca.`
+        : `Comparando ${artist.name} com outros talentos relevantes para esta busca.`,
+    ];
+    parts.push('No lançamento, a Doopla vai analisar perfil, especialidades, portfólio, avaliações e adequação ao evento direto na conversa — sem precisar montar uma lista manualmente.');
+    parts.push('Nenhuma análise foi realizada ainda.');
+    setCompareSummary(parts.join(' '));
   }
 
   // Achado da fundadora ("gostei da opção de share a página do
@@ -950,15 +1030,26 @@ function BookingPreviewScreen() {
 
             {savedProfiles.length >= 2 && (
               <div className={styles.sheetFooter}>
-                {/* Achado da fundadora (ADR 0014 §6, inteligência
-                    consultiva): "só disponibilize essas ações quando
-                    estiverem realmente funcionais" — a comparação
-                    ainda não está ligada a este catálogo, então fica
-                    visível mas desativada, nunca escondida nem
-                    fingindo funcionar. */}
-                <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
-                  Comparar talentos
-                </button>
+                {/* Achado da fundadora (02/12/2026, premissa permanente
+                    de UX — ADR 0016): a "comparação" deixa de ser um
+                    botão manual ("Comparar talentos", antes desativado
+                    aqui) e passa a ser uma sugestão contextual da IA,
+                    com a mesma assinatura visual (olhinhos) do .aiNote
+                    dentro do perfil — discreta, só aparece com contexto
+                    real (2+ favoritos), nunca promete "consultar
+                    disponibilidade"/"negociar" (ADR 0014 §6: isso é
+                    inteligência operacional, ainda não construída —
+                    ADR 0015). Continua só texto, sem botão/clique: nada
+                    aqui executa uma ação real ainda. Copy evita
+                    "comparar" de propósito (conotação negativa, achado
+                    da fundadora) — "analisar"/"análise da seleção",
+                    nunca ranquear perfis uns contra os outros. */}
+                <div className={styles.aiNote}>
+                  <AiEyes />
+                  <p className={styles.aiNoteText}>
+                    Você favoritou {savedProfiles.length} talentos. Em breve a Doopla vai poder analisar esses perfis e sugerir os mais indicados pra essa contratação.
+                  </p>
+                </div>
               </div>
             )}
           </div>
@@ -1071,7 +1162,16 @@ function BookingPreviewScreen() {
                   </button>
                 )}
 
-                {visibleResults.length > 1 && (
+                {/* Discreto de verdade (achado da fundadora) só funciona
+                    até um número pequeno de pontos — acima disso uma
+                    fileira de 1 ponto por resultado deixa de ser um
+                    indicador e passa a ser ruído visual (o catálogo
+                    hoje tem 23 perfis). Por isso o teto: com busca
+                    ampla/sem filtro, escondemos em vez de mostrar algo
+                    que não ficaria discreto (mesmo princípio já usado
+                    em .galleryThumbs — nunca forçar um elemento que não
+                    cabe no espírito do pedido). */}
+                {visibleResults.length > 1 && visibleResults.length <= 8 && (
                   <div className={styles.dotPagination} role="tablist" aria-label="Perfis">
                     {visibleResults.map((p, i) => (
                       <span key={p.id} className={`${styles.dot} ${i === index ? styles.dotActive : ''}`} aria-hidden="true" />
@@ -1110,102 +1210,126 @@ function BookingPreviewScreen() {
                     {artist.city}
                   </p>
                 )}
-                {/* Achado da fundadora: "prévia da biografia... opção
-                    'Ler biografia completa', expandindo o texto na
-                    própria tela" — nunca uma página separada. O botão
-                    só aparece quando bioOverflows (medido em runtime)
-                    é true — com as bios fictícias de hoje (1 frase),
-                    nunca transborda 3 linhas, então ele corretamente
-                    não aparece. */}
+                {/* Achado da fundadora: "exibir inicialmente até três
+                    linhas; caso ultrapasse, apresentar 'Ler mais'; ao
+                    expandir, apresentar 'Ler menos'; se a bio for
+                    curta, não exibir nenhuma dessas ações" — bioOverflows
+                    (medido em runtime via scrollHeight/clientHeight) é
+                    exatamente esse terceiro caso: só true quando o
+                    texto realmente transborda 3 linhas, nunca um botão
+                    decorativo que não revela nada a mais. Um botão só,
+                    alternando rótulo/ação (não dois botões distintos). */}
                 <p ref={bioRef} className={bioExpanded ? styles.bodyBio : `${styles.bodyBio} ${styles.bodyBioClamped}`}>
                   {artist.bio}
                 </p>
-                {bioOverflows && !bioExpanded && (
-                  <button type="button" className={styles.bioExpandButton} onClick={() => setBioExpanded(true)}>
-                    Ler biografia completa
+                {bioOverflows && (
+                  <button
+                    type="button"
+                    className={styles.bioExpandButton}
+                    onClick={() => setBioExpanded((v) => !v)}
+                    aria-expanded={bioExpanded}
+                  >
+                    {bioExpanded ? 'Ler menos' : 'Ler mais'}
                   </button>
                 )}
+                {/* Achado da fundadora (02/12/2026, rodada 3): "perfil
+                    sempre mostrar, só a bio que usuário abre pra ler
+                    mais se tiver [transbordo real]" — removido o toggle
+                    "Ver perfil completo"/profileExpanded: especialidades,
+                    canais e a nota de IA agora sempre renderizam, nunca
+                    atrás de um segundo clique. Único mecanismo de
+                    expandir que resta é o da bio acima (bioOverflows),
+                    exatamente como pedido. "Visual padrão" independente
+                    do tamanho do texto: a bio tem seu próprio clamp de 3
+                    linhas (.bodyBioClamped) antes de expandir — é esse
+                    clamp que evita o painel desalinhar com textos
+                    grandes, não um teto nas seções abaixo (especialidade/
+                    canal são curtos por natureza, sempre quebram linha
+                    via flex-wrap em vez de esticar o layout). */}
                 {/* Seções com dado real — nunca uma seção vazia
-                    fingindo existir (achado da fundadora: "não exiba
-                    seções vazias ou funcionalidades indisponíveis").
-                    Portfólio/trabalhos anteriores/vídeos ainda não têm
-                    dado nenhum no catálogo fictício, então não
-                    aparecem aqui até existir conteúdo de verdade. */}
-                {artist.style_tags.length > 0 && (
-                  <div className={styles.profileSection}>
-                    <h3 className={styles.profileSectionTitle}>Especialidades</h3>
-                    <div className={styles.channelsPreview}>
-                      {artist.style_tags.map((tag) => (
-                        <span key={tag} className={styles.styleChip}>
-                          {tag}
-                        </span>
-                      ))}
+                        fingindo existir (achado da fundadora: "não exiba
+                        seções vazias ou funcionalidades indisponíveis").
+                        Portfólio/trabalhos anteriores/vídeos ainda não têm
+                        dado nenhum no catálogo fictício, então não
+                        aparecem aqui até existir conteúdo de verdade. */}
+                    {artist.style_tags.length > 0 && (
+                      <div className={styles.profileSection}>
+                        <h3 className={styles.profileSectionTitle}>Especialidades</h3>
+                        <div className={styles.channelsPreview}>
+                          {artist.style_tags.map((tag) => (
+                            <span key={tag} className={styles.styleChip}>
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* Nunca um link de verdade pro Instagram/site/e-mail do
+                        artista — mesmo em simulação (achado da fundadora,
+                        30/11/2026): se a pessoa pudesse sair direto pro
+                        Instagram, ela pularia a Doopla, que é quem
+                        representa o artista no contato. Ícones (não
+                        emoji) — achado: "não utilizar emojis como ícones
+                        de interface". */}
+                    <div className={styles.channelsRow}>
+                      <span className={styles.channelItem}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none" />
+                        </svg>
+                        Instagram
+                      </span>
+                      <span className={styles.channelItem}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M10 13a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.4 1.4" />
+                          <path d="M14 11a4 4 0 0 0-5.66 0L5.5 13.83a4 4 0 0 0 5.66 5.66l1.4-1.4" />
+                        </svg>
+                        portfólio
+                      </span>
+                      <span className={styles.channelItem}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <path d="M3 7l9 6 9-6" />
+                        </svg>
+                        e-mail
+                      </span>
                     </div>
-                  </div>
-                )}
-                {/* Nunca um link de verdade pro Instagram/site/e-mail do
-                    artista — mesmo em simulação (achado da fundadora,
-                    30/11/2026): se a pessoa pudesse sair direto pro
-                    Instagram, ela pularia a Doopla, que é quem
-                    representa o artista no contato. Ícones (não
-                    emoji) — achado: "não utilizar emojis como ícones
-                    de interface". */}
-                <div className={styles.channelsRow}>
-                  <span className={styles.channelItem}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="5" />
-                      <circle cx="12" cy="12" r="4" />
-                      <circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none" />
-                    </svg>
-                    Instagram
-                  </span>
-                  <span className={styles.channelItem}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M10 13a4 4 0 0 0 5.66 0l2.83-2.83a4 4 0 0 0-5.66-5.66l-1.4 1.4" />
-                      <path d="M14 11a4 4 0 0 0-5.66 0L5.5 13.83a4 4 0 0 0 5.66 5.66l1.4-1.4" />
-                    </svg>
-                    portfólio
-                  </span>
-                  <span className={styles.channelItem}>
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="5" width="18" height="14" rx="2" />
-                      <path d="M3 7l9 6 9-6" />
-                    </svg>
-                    e-mail
-                  </span>
-                </div>
-                {/* "Adicionar à comparação" — mesmo padrão já aprovado
-                    (ADR 0014 §6, reusado da lista de salvos): visível,
-                    mas desativado até compare-public-profiles estar de
-                    fato ligada a este catálogo fictício. Nunca
-                    escondido, nunca fingindo funcionar. */}
-                <div className={styles.compareButton}>
-                  <button type="button" className={styles.savedCompareButton} disabled title="Em desenvolvimento">
-                    Adicionar à comparação
-                  </button>
-                </div>
-                {/* IA contextual discreta — só aparece com uma
-                    interação real (perfil aberto), nunca solta na
-                    tela (achado: "a identidade da inteligência
-                    artificial deve aparecer de forma discreta e
-                    contextual"). Ver cálculo de aiNote: explica
-                    relevância real quando vem de busca, nunca um
-                    percentual ou justificativa inventada. */}
-                {aiNote && (
-                  <div className={styles.aiNote}>
-                    <span className={styles.aiNoteEyes} aria-hidden="true">
-                      <span className={styles.aiNoteEye}>
-                        <span className={styles.aiNoteEyePupil} />
-                      </span>
-                      <span className={styles.aiNoteEye}>
-                        <span className={styles.aiNoteEyePupil} />
-                      </span>
-                    </span>
-                    <p className={styles.aiNoteText}>{aiNote}</p>
-                  </div>
-                )}
-                {consultSummary && <p role="status">{consultSummary}</p>}
-                <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
+                    {/* Achado da fundadora (02/12/2026, premissa
+                        permanente de UX — ver ADR 0016): "não precisamos
+                        de uma ferramenta manual de comparação... remover
+                        o botão 'Adicionar à comparação'... interface
+                        minimalista, com apenas o coração, o
+                        compartilhamento e o CTA vermelho". Removido —
+                        nunca mais uma ferramenta manual aqui. A função
+                        continua existindo, mas como sugestão contextual
+                        da IA na lista de talentos salvos (ver .aiNote
+                        reaproveitado logo abaixo de .sheetBody, no lugar
+                        do antigo botão "Comparar talentos"), nunca
+                        dentro do perfil de um único artista. Nome
+                        também mudou (mesmo achado): "comparar" tem
+                        conotação negativa (ranquear pessoas umas contra
+                        as outras) — "análise da seleção" é o termo
+                        certo daqui pra frente (inclusive no texto da IA
+                        abaixo), nunca mais "comparar" em copy voltada
+                        pro usuário. Nome técnico da função
+                        (compare_public_profiles, já testada em código)
+                        não muda — ninguém vê esse nome. */}
+                    {/* IA contextual discreta — só aparece com uma
+                        interação real (perfil aberto), nunca solta na
+                        tela (achado: "a identidade da inteligência
+                        artificial deve aparecer de forma discreta e
+                        contextual"). Ver cálculo de aiNote: explica
+                        relevância real quando vem de busca, nunca um
+                        percentual ou justificativa inventada. */}
+                    {aiNote && (
+                      <div className={styles.aiNote}>
+                        <AiEyes />
+                        <p className={styles.aiNoteText}>{aiNote}</p>
+                      </div>
+                    )}
+                    {consultSummary && <p role="status">{consultSummary}</p>}
+                    <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
                 {/* Achado da fundadora: "remover o botão gigante
                     centralizado no rodapé de toda a página" — o CTA
                     deixa de ser um rodapé full-width por cima das
@@ -1215,6 +1339,27 @@ function BookingPreviewScreen() {
                     aninhado aqui, porque fixed ignora o pai; sticky-ao-
                     fundo-da-coluna só no desktop). */}
                 <div className={styles.detailCta}>
+                  {/* Achado da fundadora (02/12/2026): "Comparar com
+                      outros talentos", ícone de estrelinhas, acima do
+                      CTA vermelho, texto branco centralizado sem
+                      borda/fundo — ver referência anexada. Estrelinhas
+                      = ação INICIADA PELO USUÁRIO (ADR 0016 §8),
+                      nunca confundir com os olhinhos do .aiNote acima
+                      (sugestão espontânea da IA). simulateCompare só
+                      confirma o pedido com a mesma honestidade de
+                      simulateConsult — nenhuma análise de verdade
+                      acontece ainda (depende de conversa com a Doopla,
+                      ainda não construída). */}
+                  <button
+                    type="button"
+                    className={styles.compareAction}
+                    onClick={simulateCompare}
+                    disabled={Boolean(compareSummary)}
+                  >
+                    <SparklesIcon />
+                    Comparar com outros talentos
+                  </button>
+                  {compareSummary && <p role="status" className={styles.compareActionSummary}>{compareSummary}</p>}
                   <button type="button" className={styles.detailCtaButton} onClick={simulateConsult} disabled={Boolean(consultSummary)}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="5" width="18" height="16" rx="2" />
