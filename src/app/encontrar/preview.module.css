@@ -495,11 +495,33 @@
    diferentes: chips ficam juntas, esta lista respira mais). */
 .channelsRow { display:flex; flex-wrap:wrap; gap:16px; margin:14px 0 0 }
 .channelItem { display:flex; align-items:center; gap:6px; color:rgba(251,249,242,.7); font-size:13px }
-.channelsNote { color:rgba(251,249,242,.5); font-size:12px; font-style:italic; margin:16px 0 0 }
+.channelsNote { color:rgba(251,249,242,.5); font-size:12px; font-style:italic; margin:16px 0 0; max-width:640px }
+/* Achado da fundadora (03/12/2026): "o texto ... está batendo no box
+   vermelho, nunca pode acontecer isso" — bug real: este <p> não tinha
+   NENHUMA classe (ao contrário de .bodyBio/.compareActionSummary, que
+   já usam max-width por este mesmo motivo — ver comentário acima de
+   .body), então crescia até a largura inteira de .body e, no desktop
+   (onde o CTA vira um botão compacto no canto, não mais uma barra
+   full-width), uma frase longa o bastante alcançava e sobrepunha o
+   botão. Mesmo max-width de .bodyBio (mesma coluna de conteúdo);
+   aplicado também a .channelsNote (texto fixo, nunca transbordou até
+   hoje, mas mesma classe de risco) por consistência. */
+.consultSummaryText { max-width:640px; margin:16px 0 0 }
+/* Achado da fundadora (03/12/2026, logo em seguida): "espremeu tudo
+   pra esquerda, não precisa" — 560px fixo era conservador demais numa
+   tela larga, deixando um vão enorme antes do CTA. clamp() em vez de
+   um valor fixo: nunca ultrapassa a zona seguramente livre do CTA
+   compacto do canto (.detailCta: padding-right 56px + .compareAction/
+   .compareActionSummary até 340px + folga ≈ 460px reservados do total
+   da viewport), mas também nunca fica mais estreito que o piso
+   original (560px, o caso mais apertado, exatamente nos 1024px do
+   breakpoint) nem mais largo que uma coluna de leitura confortável
+   (900px). */
 @media (min-width:1024px){
   .profileSection { margin-top:14px }
   .channelsRow { margin-top:10px }
-  .channelsNote { margin-top:10px }
+  .channelsNote { margin-top:10px; max-width:clamp(560px, calc(100vw - 460px), 900px) }
+  .consultSummaryText { max-width:clamp(560px, calc(100vw - 460px), 900px) }
 }
 
 /* IA contextual discreta (achado: "a identidade da inteligência
@@ -511,12 +533,18 @@
    inteiro nem o tracking do mouse — pequeno e discreto de verdade,
    não o mascote grande) + uma frase curta, nunca um card/banner
    chamativo. */
-.aiNote { display:flex; align-items:center; gap:10px; margin:24px 0 0; padding:12px 14px; background:rgba(251,249,242,.06); border-radius:10px }
+/* Mesmo risco do .consultSummaryText acima (achado da fundadora:
+   "nunca pode acontecer isso" — tratado como regra geral, não só o
+   caso pontual relatado): o desktop já tinha max-width:560px (ver
+   @media abaixo), mas faltava um piso pra larguras menores — sem
+   isso, uma frase de IA longa (nome de artista + especialidade +
+   nota) ficava sem limite até esse breakpoint. */
+.aiNote { display:flex; align-items:center; gap:10px; margin:24px 0 0; padding:12px 14px; background:rgba(251,249,242,.06); border-radius:10px; max-width:640px }
 .aiNoteEyes { display:flex; gap:3px; flex:none }
 .aiNoteEye { width:12px; height:12px; border-radius:50%; background:#fbf9f2; display:flex; align-items:center; justify-content:center }
 .aiNoteEyePupil { width:5px; height:5px; border-radius:50%; background:#121110 }
 .aiNoteText { color:rgba(251,249,242,.8); font-size:13px; line-height:1.5; margin:0 }
-@media (min-width:1024px){ .aiNote { margin-top:14px; max-width:560px } }
+@media (min-width:1024px){ .aiNote { margin-top:14px; max-width:clamp(560px, calc(100vw - 460px), 900px) } }
 
 /* "Comparar com outros talentos" (achado da fundadora, 02/12/2026) —
    estrelinhas = ação iniciada pelo usuário (ADR 0016 §8), sempre

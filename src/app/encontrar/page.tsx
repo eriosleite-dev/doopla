@@ -1328,7 +1328,11 @@ function BookingPreviewScreen() {
                         <p className={styles.aiNoteText}>{aiNote}</p>
                       </div>
                     )}
-                    {consultSummary && <p role="status">{consultSummary}</p>}
+                    {consultSummary && (
+                      <p role="status" className={styles.consultSummaryText}>
+                        {consultSummary}
+                      </p>
+                    )}
                     <p className={styles.channelsNote}>Simulado. No lançamento, o contato sempre passa pela Doopla.</p>
                 {/* Achado da fundadora: "remover o botão gigante
                     centralizado no rodapé de toda a página" — o CTA
