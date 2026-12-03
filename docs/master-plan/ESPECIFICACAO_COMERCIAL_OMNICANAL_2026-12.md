@@ -239,11 +239,60 @@ Mecânica real levantada da auditoria de código — nenhuma alteração ainda, 
 
 **Beta Fechado — como funciona hoje:** código validado via RPC própria (`redeem_beta_code`), concede `status='active'` + plano Pro + flag `is_beta_free`, nunca toca billing real. Acesso completo e permanente durante o beta (não é trial de 7 dias, não tem cobrança).
 
+**Números reais (consulta read-only autorizada pela fundadora, 03/12/2026 — só `SELECT`/`count`, nenhuma escrita):**
+- **Voucher Founder: 0 vouchers emitidos, 0 resgatados.** O mecanismo existe, funciona, nunca foi usado — impacto financeiro real hoje é **zero**.
+- **Beta Fechado: 1 código ativo** (`DOOPLABETA`, sem limite de uso, sem expiração), **1 resgate**, **1 assinatura real com `is_beta_free=true`** (cruzamento bate exato) — ativa desde 07/10/2026, hoje há quase 2 meses, sem nenhuma data de expiração declarada em código ou documento.
+
 **Proposta de transição:**
 
-| Item | Benefício já concedido | Elegibilidade | Prazo de validade | Migração futura | Controle administrativo | Impacto financeiro |
+| Item | Benefício já concedido | Elegibilidade | Prazo de validade | Migração futura | Controle administrativo | Impacto financeiro (número real) |
 |---|---|---|---|---|---|---|
-| Voucher Founder | R$19,90/mês travado, recorrente, enquanto a assinatura ficar ativa | Concedido manualmente, 1 por pessoa, sem emissão pública nova | Sem prazo hoje — "enquanto a assinatura ficar ativa" | Proposta: manter o preço travado indefinidamente (é o compromisso já feito); se a pessoa pedir upgrade pra Pro/Elite, decide-se então se um desconto equivalente se preserva — não decidir agora | Hoje nenhum — proposta: painel Admin read-only listando vouchers emitidos/resgatados/valor travado | Baixo volume (concessão manual 1 a 1) — preciso da contagem real antes de estimar |
-| Beta Fechado | Acesso completo Pro, grátis, permanente durante o beta | Código de convite válido, 1 por pessoa | **Indefinido** — "durante o beta" nunca teve data de fim declarada em nenhum documento | Proposta: definir data/critério de fim de beta antes de qualquer cobrança a esse grupo, comunicado com antecedência, nunca cobrança sem aviso | Hoje nenhum — mesma proposta de painel read-only | Depende de quantos códigos foram resgatados — preciso da contagem real |
+| Voucher Founder | R$19,90/mês travado, recorrente, enquanto a assinatura ficar ativa | Concedido manualmente, 1 por pessoa, sem emissão pública nova | Sem prazo hoje — "enquanto a assinatura ficar ativa" | Proposta: manter o preço travado indefinidamente (é o compromisso já feito, embora ainda não exercido por ninguém); se no futuro alguém resgatar e depois pedir upgrade pra Pro/Elite, decide-se então se um desconto equivalente se preserva | Hoje nenhum — proposta: painel Admin read-only listando vouchers emitidos/resgatados/valor travado | **R$ 0 — nenhum voucher foi emitido nem resgatado até hoje** |
+| Beta Fechado | Acesso completo Pro, grátis, permanente durante o beta | Código de convite válido, reaproveitável, 1 resgate por pessoa | **Indefinido** — ativo há quase 2 meses, sem data de fim declarada | Proposta: definir data/critério de fim de beta **agora**, já que há 1 pessoa real nessa condição há quase 2 meses; comunicar com antecedência, nunca cobrança sem aviso | Hoje nenhum — mesma proposta de painel read-only | **1 assinatura Pro grátis/mês** (R$149,90 de receita não capturada no cenário de preço atual, ou R$69,90 no histórico — glossário de referência, não cobrança retroativa) |
 
-**Minha recomendação:** antes de aprovar qualquer mudança real, preciso de 2 números que não tenho — quantos vouchers Founder foram resgatados e quantos códigos de Beta Fechado — pra estimar o impacto financeiro de verdade em vez de uma faixa. Posso levantar isso com uma consulta read-only (mesmo padrão já usado antes nesta sessão), se autorizar.
+**Minha recomendação:** Voucher Founder não tem nenhuma urgência (zero uso real) — pode ficar exatamente como está. Beta Fechado já tem impacto real e crescente (1 pessoa há ~2 meses, sem fim declarado) — recomendo definir agora uma data ou critério de encerramento do beta (ex. "primeiros N usuários" ou "até dd/mm"), mesmo que a transição real (cobrar ou não depois) só seja decidida quando Stripe existir.
+
+## 15. Materiais profissionais centralizados — o que essa funcionalidade significa (especificação, não implementação)
+
+Pedido da fundadora: explicar exatamente o que "Materiais profissionais centralizados" (hoje anunciado em `home.html`/Pro, seção 1.2, achado #8 — sem nenhum código por trás) contemplaria. Nenhum código é escrito nesta seção.
+
+**O que é, em termos de produto:** um lugar único onde o profissional mantém os materiais que usa pra ser contratado — e que a Doopla usa pra responder por ele. Mapeia diretamente pra interface `material_version`, uma das 28 interfaces conceituais originais do escopo de IA (`DOOPLA_AI_ENGINEERING_SCOPE.md` §2), **ausente total** hoje (confirmado por grep — nenhuma tabela, bucket ou rota, ver `CONTRATO_INTEGRACAO_MIGUEL.md` §1).
+
+**Tipos de material contemplados** (já citados em documentos anteriores, nunca reunidos num só lugar):
+- Bio / apresentação curta (já existe como campo de texto simples no perfil — isso NÃO muda, "materiais" é sobre os outros formatos)
+- Press kit
+- Portfólio (fotos/áudio/vídeo de trabalhos anteriores)
+- Apresentação/deck comercial
+- Rider técnico (equipamento, condições de palco/evento)
+
+**Duas capacidades distintas, que não devem ser confundidas:**
+1. **Armazenamento centralizado** — upload/organização/versionamento desses arquivos num só lugar, acessível no perfil, no WhatsApp (a Doopla anexa quando um contratante pede), e nas propostas. Isso sozinho já seria um recurso real, sem precisar de nenhuma IA nova — é majoritariamente um problema de `material_version` (schema) + storage (bucket) + UI.
+2. **Criação/atualização assistida** — a IA ajuda a escrever/montar/atualizar esses materiais (ex.: gerar um rascunho de press kit a partir do que já está no perfil) — isso é a parte que depende de inteligência nova, não só armazenamento.
+
+**"Centralizados" especificamente significa:** um artista com booker/equipe (Pro+) e os colaboradores dele veem e usam a mesma versão, sem cada pessoa guardar sua própria cópia desatualizada — resolve o problema real já documentado de duplicidade de informação entre colaboradores.
+
+**Dependências técnicas:** `material_version` (schema novo, desenho do zero) · bucket de armazenamento (Supabase Storage, já usado pra outras coisas no produto, reaproveitável) · "conferência inteligente de documentos" (já prevista no App Plan original, App Plan §14) pode revisar automaticamente se um material está desatualizado (ex. rider menciona um equipamento que o profissional não usa mais).
+
+**Por que é Pro+ e não Básico:** a criação assistida e a centralização entre colaboradores só fazem sentido pra quem tem mais de uma pessoa ou mais de um material pra gerenciar — Básico mantém só a bio simples (já existe, não muda).
+
+**Critério de aceitação, quando desenhado de verdade:** upload/versionamento funcionando sem perda de arquivo anterior · material correto anexado automaticamente quando pedido via WhatsApp · colaboradores (Minha equipe) veem a mesma versão · nunca anunciado como "assistido por IA" até a parte 2 (criação assistida) ter código real — a parte 1 (armazenamento) pode ser anunciada assim que existir, mesmo antes da parte 2.
+
+**Minha recomendação:** separar isso em duas entregas — armazenamento centralizado primeiro (mais simples, sem depender de nenhuma decisão de IA nova), criação assistida depois (compartilha infraestrutura com DNA Criativo/conferência inteligente de contratos, já em discussão). Corrigir a copy de `home.html` pra não prometer as duas de uma vez só enquanto nenhuma existir — fica registrado como pendência do achado #8, não resolvido aqui.
+
+## 16. Catálogo único — arquitetura de sincronização (pedido da fundadora: preços, funcionalidades, benefícios, limites e permissões numa só fonte)
+
+**Diagnóstico, confirmado nesta rodada:** hoje existem **duas fontes de catálogo independentes**, não uma — `src/lib/plans.ts` (`PLAN_CARDS`, consumido por `PlanPicker.tsx` e `ProUpgradeModal.tsx`) e `src/app/_home/home.html` (texto estático, só o preço vem de `market.ts`, as features são hardcoded à parte). Achado #7 já documentou isso; ambos tinham a mesma informação errada (Contratos sob Básico) até esta rodada — prova de que duas fontes divergem silenciosamente.
+
+**Arquitetura proposta (especificação — implementação de fundo ainda não feita, além da correção pontual já aplicada):**
+
+1. **Uma função, um módulo:** `PLAN_CARDS` (`plans.ts`) vira a única fonte de dados de catálogo (preço via `market.ts`, já unificado; features/benefícios/limites centralizados ali). Elite entra como 3º item do array quando a especificação da seção 12 for implementada.
+2. **`home.html` para de ter texto próprio:** os `<li>` de feature do bloco `.plan-features` passam a ser **gerados a partir de `PLAN_CARDS`** no momento em que `page.tsx` monta `HOME_HTML` (mesmo mecanismo que já substitui `__PRICE_DOOPLA__`/`__PRICE_PRO__` — generalizar pra um placeholder por `PLAN_CARDS[i].features`/`moreFeatures`, com um replace por `<ul>` inteira em vez de só o preço).
+3. **Limites quantitativos** (5 bookings/mês, 1 artista no booker Básico etc.) hoje vivem só nas funções SQL que os aplicam (`assert_artist_booking_monthly_limit`, `enforce_booker_artist_limit`) — não há hoje nenhum lugar no código que LÊ esse número pra exibir ("até 5 bookings") fora de texto hardcoded também. Proposta: uma constante compartilhada (`PLAN_LIMITS`, ao lado de `PLAN_CARDS`) que tanto o texto de marketing quanto a function SQL referenciam (a function SQL não pode importar TS diretamente — a disciplina aqui é garantir que o número só muda em um lugar documentado, com os dois lados testados contra ele).
+4. **Benefícios e permissões:** ainda não têm nenhum código (achado §2/§14) — quando existirem, entram no mesmo `PLAN_CARDS`, nunca como uma 3ª fonte separada.
+5. **Admin e app nativo:** leem do mesmo `PLAN_CARDS`/`PLAN_LIMITS` (hoje o app nativo tem sua própria cópia de `src/lib/subscription.ts`, espelhada manualmente do Web — oportunidade de um pacote compartilhado, não urgente agora).
+
+**O que já foi feito nesta sessão (não é esta arquitetura inteira, só a correção pontual mais urgente):** preço e o item "Contratos" corrigidos nas duas fontes manualmente, branch isolada, não mergeado. A unificação estrutural (itens 1-5 acima) é trabalho novo, ainda não iniciado — é "implementação estrutural" no sentido que a fundadora reservou pra autorização própria, não uma correção de texto.
+
+**Achado ao tentar implementar o item 2 agora (03/12):** o conteúdo das duas fontes **não é idêntico**, só o preço e o bug do "Contratos" eram — `home.html` tem uma lista "ver mais" bem mais rica (9 itens no Básico: WhatsApp, link de orçamento, dados de recebimento, suporte etc.) do que `PLAN_CARDS.moreFeatures` (4 itens). Unificar mecanicamente agora **cortaria conteúdo real da home** sem necessidade — isso deixou de ser um refactor técnico simples e virou uma decisão de conteúdo (qual lista é a "oficial"). **Não fiz essa fusão** — fica como está, as duas fontes continuam existindo, só sem a divergência factual que já foi corrigida (preço e Contratos).
+
+**Minha recomendação:** antes do item 2, alguém (eu ou você) precisa decidir qual conjunto de bullets é o definitivo — provavelmente a lista mais rica de `home.html`, com `PLAN_CARDS` crescendo até igualá-la — só depois disso a geração automática faz sentido sem perder conteúdo. Recomendo tratar isso como parte do mesmo trabalho que vai gatear Contratos/prospecção de verdade (§6), já que ambos mexem na mesma superfície.
