@@ -7,6 +7,12 @@ import { supabase } from '@/lib/supabase';
 // direta da fundadora, ver PROGRESS.md #118): os dois lados chamam a
 // mesma function Postgres (search_booking_preview) via supabase-js.
 
+// Campos adicionados 03/12/2026 (migrations 0134/0135) — search_booking_preview
+// é `returns setof public.booking_preview_profiles`, então a RPC já
+// devolve todas as colunas da tabela, incluindo estas, desde que as
+// migrations rodaram; só este tipo (TypeScript, não o banco) estava
+// desatualizado. Mesmos campos/nomes do tipo BookingPreviewProfile do
+// Web (src/lib/supabase/types.ts) — nenhum dado novo inventado aqui.
 export type BookingPreviewProfile = {
   id: string;
   name: string;
@@ -17,6 +23,11 @@ export type BookingPreviewProfile = {
   photo_kind: 'club' | 'live' | 'placeholder';
   display_order: number;
   created_at: string;
+  verified: boolean;
+  rating: number | null;
+  review_count: number | null;
+  city: string | null;
+  style_tags: string[];
 };
 
 // As 3 frases de exemplo do beta — pequenas o bastante pra duplicar do
