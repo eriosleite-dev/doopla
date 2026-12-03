@@ -33,7 +33,7 @@ export const PLAN_CARDS: {
     features: [
       'Até 5 novos bookings por mês',
       'Sua Doopla atende, negocia e acompanha cada booking até o fechamento',
-      'Contratos e acompanhamento de pagamentos',
+      'Acompanhamento de pagamentos',
       'Comunidade Doopla',
     ],
     moreFeatures: [
