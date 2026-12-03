@@ -507,11 +507,21 @@
    aplicado também a .channelsNote (texto fixo, nunca transbordou até
    hoje, mas mesma classe de risco) por consistência. */
 .consultSummaryText { max-width:640px; margin:16px 0 0 }
+/* Achado da fundadora (03/12/2026, logo em seguida): "espremeu tudo
+   pra esquerda, não precisa" — 560px fixo era conservador demais numa
+   tela larga, deixando um vão enorme antes do CTA. clamp() em vez de
+   um valor fixo: nunca ultrapassa a zona seguramente livre do CTA
+   compacto do canto (.detailCta: padding-right 56px + .compareAction/
+   .compareActionSummary até 340px + folga ≈ 460px reservados do total
+   da viewport), mas também nunca fica mais estreito que o piso
+   original (560px, o caso mais apertado, exatamente nos 1024px do
+   breakpoint) nem mais largo que uma coluna de leitura confortável
+   (900px). */
 @media (min-width:1024px){
   .profileSection { margin-top:14px }
   .channelsRow { margin-top:10px }
-  .channelsNote { margin-top:10px; max-width:560px }
-  .consultSummaryText { max-width:560px }
+  .channelsNote { margin-top:10px; max-width:clamp(560px, calc(100vw - 460px), 900px) }
+  .consultSummaryText { max-width:clamp(560px, calc(100vw - 460px), 900px) }
 }
 
 /* IA contextual discreta (achado: "a identidade da inteligência
@@ -534,7 +544,7 @@
 .aiNoteEye { width:12px; height:12px; border-radius:50%; background:#fbf9f2; display:flex; align-items:center; justify-content:center }
 .aiNoteEyePupil { width:5px; height:5px; border-radius:50%; background:#121110 }
 .aiNoteText { color:rgba(251,249,242,.8); font-size:13px; line-height:1.5; margin:0 }
-@media (min-width:1024px){ .aiNote { margin-top:14px; max-width:560px } }
+@media (min-width:1024px){ .aiNote { margin-top:14px; max-width:clamp(560px, calc(100vw - 460px), 900px) } }
 
 /* "Comparar com outros talentos" (achado da fundadora, 02/12/2026) —
    estrelinhas = ação iniciada pelo usuário (ADR 0016 §8), sempre
