@@ -1,7 +1,7 @@
 # Especificação comercial omnicanal — planos Doopla
 
 - **Branch isolada:** `commercial-catalog-spec`, a pedido explícito da fundadora.
-- **Status (03/12/2026):** auditoria completa de código real entregue (seção 1, 5 frentes paralelas, 16 superfícies). Screenshots ainda **[PENDENTE]** — depende de duas decisões de classificação (seção 2) antes de fotografar algo que pode mudar.
+- **Status (03/12/2026, 2ª rodada):** auditoria completa de código real entregue (seção 1). Decisões da fundadora incorporadas: Elite entra na arquitetura (§12, não ativado); Básico fica enxuto, Contratos/assinatura/prospecção ativa são Pro+/Elite definitivo, gates no backend (§6); Booker Pro renomeado "Doopla for Bookers", 3 experiências preservadas, monetização em avaliação (§11); situações de autonomia da IA documentadas separadamente pro advogado (§13); proposta de transição de Voucher Founder/Beta Fechado aguardando aprovação (§14). Screenshots e arquitetura de entitlements liberados para avançar (§8 da mensagem da fundadora).
 - **Base de decisão:** `docs/master-plan/MODELO_COMERCIAL_2026-12.md` (planos/preços/catálogo, matriz §2, modelo financeiro §5) e `docs/master-plan/CONTRATO_INTEGRACAO_MIGUEL.md` §5 (matriz de escopo contratado vs. evoluções).
 - **Autorização:** documental, auditoria, especificação e prototipagem apenas. Não autoriza migration de produção, integração de pagamento, ativação de cobrança, alteração de assinatura real, automação comercial, merge ou deploy.
 
@@ -105,11 +105,11 @@ Estrutura real: `app/(tabs)/` (Home, Agenda, Bookings, Mais) + `app/conversas/` 
 ## 2. Lacunas e achados críticos (ordenados por urgência)
 
 1. **`plans.ts`/`market.ts` desatualizados — hoje todo cadastro novo vê preço antigo (R$29,90/R$69,90), não o aprovado.** É a única fonte real de preço no código. **Minha recomendação:** priorizar esta correção antes de qualquer outra — é a divergência mais urgente porque já afeta usuários reais hoje, não é uma projeção futura. Posso preparar o diff nesta branch; publicá-lo em produção depende da sua autorização de merge/deploy.
-2. **Elite não existe em nenhum lugar do código** — nem enum, nem tipo, nem UI, nem RPC. Básico/Pro têm autoridade de entitlement real; Elite é 100% planejado.
-3. **"Booker Pro" é um 4º eixo comercial real e ativo (cobrança bloqueada desde um incidente), nunca reconciliado com os 3 planos desta sessão** — não é "Minha equipe" (equipe de 1 artista) nem "Agências" (B2B sob consulta). **Minha recomendação:** decidir se ele vira parte da oferta de Agências, um plano próprio do booker, ou é descontinuado — sem essa decisão, a arquitetura de entitlements da seção 6 fica incompleta.
-4. **Termos de Uso em conflito direto com a arquitetura de autonomia já desenhada** — ver seção 3. **Minha recomendação:** revisão com seu advogado antes de qualquer capacidade operacional (Booking Ativo, agente-a-agente, prospecção autorizada) ir ao ar, não só antes do lançamento comercial.
-5. **Dois recursos hoje abertos a todos sem gate algum colidem com o catálogo novo:** Contratos (modelo diz Pro+, código está aberto) e prospecção ativa via WhatsApp (modelo diz Pro+, código está aberto, sem distinguir de "responder quem já contatou"). **Minha recomendação:** decidir a classificação de cada um antes de implementar qualquer gate — gatear errado quebra um fluxo que usuários reais já usam.
-6. **Founder Voucher e Beta Fechado existem em código ativo, ausentes de todo documento comercial desta sessão.** Precisam de uma linha própria no modelo comercial antes da transição.
+2. ~~Elite não existe em nenhum lugar do código~~ — **decidido (03/12): entra na arquitetura completa, não ativado.** Ver §12.
+3. ~~"Booker Pro" é um 4º eixo comercial nunca reconciliado~~ — **decidido (03/12): preservar 3 experiências distintas** (booker convidado pelo artista/Pro+, Doopla for Bookers/booker independente, Agências Enterprise), nenhuma fundida ou descontinuada. Monetização do booker independente em avaliação. Apresentação completa em §11.
+4. **Termos de Uso em conflito direto com a arquitetura de autonomia já desenhada.** **Decidido (03/12):** toggle de autonomia não é considerado suficiente até definição jurídica; 7 situações documentadas separadamente em §13, prontas pra envio ao advogado.
+5. ~~Contratos e prospecção ativa abertos a todos, sem gate~~ — **decisão definitiva (03/12): ambos são Pro+/Elite**, Básico fica enxuto. Gates precisam existir no backend, não só na interface — ver desenho em §6.
+6. ~~Founder Voucher e Beta Fechado ausentes de documento comercial~~ — **endereçado (03/12):** mecânica completa + proposta de transição em §14, aguardando aprovação antes de qualquer mudança real.
 7. Preço de IA assumido no modelo financeiro era ~4x mais caro que o configurado — **já corrigido** em `MODELO_COMERCIAL_2026-12.md` §5.2 (margem recalculada 71,9%/57,3%/57,0%).
 8. **Mobile não tem nenhum gate de plano real** — só um badge cosmético. 3 telas placeholder já roteadas (Minha equipe, Materiais, Analytics), prontas pra receber lógica quando a arquitetura da seção 6 existir.
 9. Menores: convite de booker não confere o plano de quem convida; cancelamento de convite de equipe ainda não existe; trigger de limite de booking (0073) **já lê o plano corretamente** — boa notícia, nenhuma ação necessária além de estendê-la pro Elite.
@@ -140,11 +140,11 @@ Já desenvolvida em `CONTRATO_INTEGRACAO_MIGUEL.md` §5 (Network Intelligence, D
 Baseada em padrões reais já comprovados em produção, não inventada do zero:
 
 - **Tier único de verdade:** generalizar `hasDooplaPro()`/`hasProAccess()` (hoje checks binários espalhados) numa única `getArtistPlanTier()` retornando `'doopla' | 'pro' | 'elite'`, consumida por todo gate novo — nunca recalcular plano inline em um lugar diferente. "Minha equipe" já prova que esse padrão funciona (único gate real e correto encontrado na auditoria).
-- **Migration:** adicionar `'elite'` ao enum `artist_plan`; estender `assert_artist_booking_monthly_limit` (hoje só checa `='pro'`) e qualquer outro check binário pra reconhecer Elite.
-- **Pré-requisito, não presumir:** decidir a classificação de Contratos e WhatsApp-outreach (achado #5) antes de desenhar os gates — a arquitetura espera por essa decisão, não o contrário.
+- **Migration:** adicionar `'elite'` ao enum `artist_plan`; estender `assert_artist_booking_monthly_limit` (hoje só checa `='pro'`) e qualquer outro check binário pra reconhecer Elite (§12).
+- **Gates novos, decisão definitiva incorporada (03/12):** Contratos (criação/edição), assinatura digital e prospecção ativa via WhatsApp (`startWhatsappOutreachAction`) passam a checar `getArtistPlanTier() !== 'doopla'` **no backend** (trigger/RPC `SECURITY DEFINER`, mesmo padrão de `assert_artist_booking_monthly_limit` — nunca só no componente React). Benefícios/cupons (quando existirem) seguem a mesma regra. Comunidade nunca ganha gate. **Preservar em qualquer transição de plano:** consulta a contratos/histórico/obrigações de bookings já assumidos continua disponível mesmo se o plano cair pra Básico depois — o gate bloqueia só **criar** Contrato/assinatura/prospecção nova, nunca **ver** o que já existe.
 - **Custo:** generalizar `ai_usage_events` → `usage_cost_events` (componente, unidade, quantidade, custo estimado), mesma disciplina append-only, pros outros 21 componentes conforme as features forem existindo.
 - **Mobile:** mesma `getArtistPlanTier()` server-side consumida pelas 3 telas placeholder (Minha equipe, Materiais, Analytics) quando forem construídas — nunca uma segunda lógica de plano no cliente.
-- **Booker Pro:** fica de fora desta arquitetura até a decisão do achado #3 — não presumir que ele vira um 4º valor de `artist_plan` (ele é plano do booker, não do artista, são tabelas diferentes).
+- **Doopla for Bookers / booker convidado / Agências:** três dimensões comerciais separadas, nunca fundidas num só enum — `artist_plan` (Doopla/Pro/Elite, do artista), `booker_plan` (Básico/Pro independente, do booker, ver §11), e o futuro produto Enterprise de Agências (sem schema próprio ainda). Um booker convidado por um artista nunca consulta `booker_plan` — só a autorização do artista que o convidou.
 
 ## 7. Estratégia de transição comercial
 
@@ -162,15 +162,86 @@ Alinhamento Miguel/ChatGPT sobre a arquitetura de entitlements (seção 6) · de
 
 Upgrade/downgrade real sem perda de dado · falha de pagamento não derruba operação em andamento · mesma assinatura reconhecida em web/app/admin · preço/regra nunca hardcoded em mais de um lugar (achado #1 é exatamente essa regra sendo violada hoje) · criar booking #6/mês bloqueia no Básico e nunca no Pro/Elite (já real, só estender pro Elite) · convite de booker só aceito com Pro+ do convidante · nenhum gate novo (Contratos, WhatsApp-outreach, voz, materiais, benefícios) ativa antes da decisão de classificação correspondente · nenhuma funcionalidade planejada anunciada como disponível.
 
-## 10. Ordem recomendada de implementação
+## 10. Ordem recomendada de implementação (atualizada pós-decisões de 03/12)
 
-1. **Decisão da fundadora:** Contratos e WhatsApp-outreach — Básico ou Pro+ (acha­do #5). Sem isso, nenhum gate novo pode ser desenhado com segurança.
-2. **Decisão da fundadora:** Booker Pro — fundir em Agências, virar plano próprio do booker, ou descontinuar (achado #3).
-3. **Corrigir `plans.ts`/`market.ts`** pro catálogo novo + tipo Elite (achado #1) — preparado nesta branch, merge/deploy aguardam autorização separada.
-4. **Migration:** `elite` no enum `artist_plan` + estender os checks binários existentes.
-5. **Generalizar `getArtistPlanTier()`** e reaplicar no único gate real hoje (Minha equipe) antes de criar gates novos.
-6. **`usage_cost_events`** genérico + instrumentar os componentes de maior custo primeiro (IA, DocuSign quando contratado, WhatsApp).
-7. **Revisão jurídica** do achado #4 — em paralelo, bloqueia só Booking Ativo/agente-a-agente/prospecção autorizada, não o resto do catálogo.
-8. **Screenshots e revisão final** — só depois das decisões 1-2, pra não fotografar algo que ainda vai mudar de classificação.
+1. ~~Decidir Contratos/WhatsApp-outreach~~ e ~~decidir Booker Pro~~ — **resolvidos** (§6, §11). Preço corrigido em `market.ts` **preparado**, aguardando catálogo/permissões coerentes em todas as superfícies antes de qualquer merge/deploy (pedido explícito da fundadora).
+2. **Migration (desenho, não aplicada):** `elite` no enum `artist_plan` + estender os checks binários existentes (§12).
+3. **Generalizar `getArtistPlanTier()`** e reaplicar no único gate real hoje (Minha equipe) antes de criar gates novos.
+4. **Construir os gates novos no backend** pra Contratos/assinatura digital/prospecção ativa (§6) — preservando acesso a contratos/histórico/obrigações já existentes em qualquer downgrade.
+5. **`usage_cost_events`** genérico + instrumentar os componentes de maior custo primeiro (IA, DocuSign quando contratado, WhatsApp).
+6. **Revisão jurídica** das 7 situações de autonomia (§13) — em paralelo, bloqueia só Booking Ativo/agente-a-agente/prospecção autorizada, não o resto do catálogo.
+7. **Levantar contagem real** de vouchers Founder/códigos Beta Fechado (§14) antes de aprovar a proposta de transição.
+8. **Screenshots** — liberados para avançar agora (seção seguinte).
 
-Nenhum destes 8 passos foi iniciado como implementação — é a ordem recomendada pra quando a fundadora autorizar. Esta especificação é documental e de auditoria, conforme a autorização vigente.
+Passos 2-7 são desenho/preparação, não implementação ativa — aguardam autorização separada pra migration/merge/deploy, conforme a fundadora reafirmou.
+
+## 11. Doopla for Bookers — apresentação completa (decisão da fundadora, 03/12/2026, 2ª rodada)
+
+Reaproveitando a auditoria já feita (seção 1.3) — sem repeti-la. Nome técnico no código ainda é "Booker Pro"; a fundadora decidiu renomear/posicionar como **Doopla for Bookers**, linha de produto própria pro booker independente (pessoa física, muitas vezes sem CNPJ, carteira própria), distinta do booker convidado por um artista (dentro da assinatura Pro/Elite dele) e de Doopla para Agências (Enterprise B2B).
+
+**Como funciona hoje:**
+- Plano real na própria linha de assinatura do booker (`subscriptions.booker_plan`, `'basic'|'pro'`, migration 0032) — **independente de qualquer assinatura de artista**, nunca derivado dela.
+- **Único diferenciador real hoje:** 1 artista ativo por vez no Básico (R$0) vs. ilimitado no Pro (R$49/mês) — regra aplicada no backend (`enforce_booker_artist_limit`, trigger em `representations`), não só na interface.
+- Todo o resto (Trabalhos, Agenda, Oportunidades, Dinheiro, Meus Artistas) é **idêntico** nos dois planos hoje.
+- **O modal de upgrade já é honesto:** separa "✓ Disponível agora" (só o limite de artistas) de "Em breve no Pro" (IA ampliada pra negociações/mensagens/propostas, WhatsApp profissional, e-mail @doopla, CRM avançado, automações, analytics/performance, financeiro avançado com comissões) — nenhum desses 7 itens tem código por trás ainda.
+- **Sem processador de pagamento real** — a confirmação hoje mostra "a contratação online ainda não está disponível", nunca completa um upgrade de verdade.
+- **Incidente real (06/10/2026):** antes da correção, a mesma etapa chamava a RPC de upgrade de verdade e concedia `booker_plan='pro'` grátis, com a interface afirmando "cobrança mensal recorrente". Corrigido com kill switch no **backend** (`app_settings.billing_enabled='false'`, migration 0099) — bloqueia a RPC na fonte (ela é chamável direto pela API do Supabase, um bloqueio só no cliente não bastaria).
+- **Downgrade** (quando o ciclo simulado de 30 dias expira): escolhe automaticamente 1 artista pra continuar operacional (prioridade: booking em andamento → booking mais recente → vínculo mais recente); os demais mantêm vínculo/histórico intactos, só bloqueiam pra operações novas. O booker troca essa escolha uma vez, na primeira entrada após o downgrade.
+
+**Relação com a assinatura dos artistas — nenhuma hoje, por desenho:** um booker convidado por um artista Pro/Elite opera sob a autorização do **artista** (`hasDooplaPro()` do artista), nunca sob `booker_plan` do booker — dois gates completamente independentes, o que já evita a duplicidade que a fundadora quer prevenir. A mesma pessoa pode ser booker convidado grátis de um artista Pro **e**, separadamente, ter sua própria conta Doopla for Bookers pra outros artistas — nunca a mesma coisa cobrada duas vezes, porque são duas linhas de assinatura diferentes.
+
+**Monetização — modelos a avaliar (nenhum escolhido, por pedido explícito da fundadora):**
+
+| Modelo | Como funciona | Alinhamento com o uso | Complexidade pra construir |
+|---|---|---|---|
+| Assinatura fixa (atual) | R$49/mês flat, artistas ilimitados | Baixo — booker com 2 artistas paga igual a um com 50 | Já existe (só falta billing real) |
+| Por faixa de carteira | Preço sobe em faixas (1-5 / 6-15 / 16+ artistas) | Médio — acompanha volume, em saltos | Média — exige recontagem periódica |
+| Comissão sobre bookings | % do cachê negociado via a plataforma | Alto — Doopla ganha quando o booker ganha | Alta — depende de `payment_installment`/`obligation`, hoje ausentes (`CONTRATO_INTEGRACAO_MIGUEL.md` §1) |
+| Híbrido (fixo baixo + comissão acima de um limiar) | Mistura previsibilidade com alinhamento de uso | Alto | Alta — soma as duas complexidades acima |
+
+**Minha recomendação:** não decidir isso isoladamente — esperar o mesmo momento em que `payment_installment`/`obligation` forem desenhados (dependência já registrada em `CONTRATO_INTEGRACAO_MIGUEL.md` §3, passo 4), porque um modelo de comissão exige exatamente essa peça. Até lá, a assinatura fixa atual pode continuar sem nenhuma mudança de código — não bloqueia o resto desta especificação.
+
+## 12. Elite — inclusão na arquitetura (especificação, não ativação)
+
+Elite entra na arquitetura comercial completa — nunca "outro modelo de IA", só capacidade operacional superior, mais recursos e maior profundidade de gestão (reafirmado pela fundadora). Nenhuma assinatura real é ativada por esta seção.
+
+- **Schema:** adicionar `'elite'` ao enum de `artist_plan` (hoje `check (artist_plan in ('doopla','pro'))`, migration 0074) — só o desenho, nenhuma migration aplicada.
+- **Função de entitlement:** generalizar `artist_has_doopla_pro()`/`hasDooplaPro()` numa função de **tier** (`getArtistPlanTier()` → `'doopla'|'pro'|'elite'`), nunca um booleano só "é Pro". Todo check binário existente (ex. `assert_artist_booking_monthly_limit`, migration 0073) passa a reconhecer Elite como "no mínimo o que Pro libera, mais o que for exclusivo de Elite".
+- **Catálogo:** já existe em `MODELO_COMERCIAL_2026-12.md` §2 — esta seção só implementa o que já está decidido, não redecide conteúdo.
+- **Interfaces:** `PlanId` (`src/lib/market.ts`) ganha `'elite'`; `MARKETS.BR.pricing.elite = 299.9`; `PLAN_CARDS` (`src/lib/plans.ts`) ganha o card Elite só com itens que tiverem gate/implementação real no momento em que isso for escrito — mesma disciplina que já rejeita promessa vazia no comentário do próprio arquivo.
+- **Admin:** `admin/usuarios/[id]` e `admin/ia-custo` precisam reconhecer o 3º valor em qualquer filtro/agregação por plano — hoje presumem implicitamente 2.
+- **App nativo:** mesma função de tier consumida pelas 3 telas placeholder (Minha equipe, Materiais, Analytics) quando forem construídas — nenhuma lógica de plano duplicada no cliente.
+- **Dependência:** nenhuma migration real antes de autorização separada — a fundadora reafirmou "não ativar assinatura real neste momento".
+
+## 13. Situações de autonomia da IA — documentação jurídica (para envio ao advogado)
+
+Decisão da fundadora (03/12): até haver definição jurídica, **um toggle de autonomia não é considerado suficiente** pra substituir as aprovações exigidas pelos Termos de Uso atuais (cláusulas vii, 1.5, 3.2, 3.3 — seção 3). Documentado separadamente, situação por situação. Nenhuma capacidade operacional abaixo é ativada antes da definição jurídica — o desenho conceitual continua.
+
+| Situação | O que a IA faz (hoje ou no desenho já aprovado) | Autonomia envolvida | O que os Termos atuais exigem | Toggle sozinho resolve? |
+|---|---|---|---|---|
+| Atendimento informativo | Responde perguntas sobre o profissional/disponibilidade, sem compromisso | Nenhuma (consultivo) | Já coberto pela distinção consultivo/operacional (ADR 0014 §6) | N/A — não é autonomia operacional |
+| Elaboração de propostas | Monta o conteúdo de uma proposta a partir do contexto | Baixa — ainda não compromete ninguém | Não especificado diretamente | A confirmar com o advogado |
+| Envio de propostas | Envia a proposta elaborada ao contratante | Média — ação externa visível | Cláusula 3.3: só é enviada com aprovação prévia do usuário | **Não**, por determinação da fundadora, até definição jurídica |
+| Negociação dentro de parâmetros pré-definidos | Responde contrapropostas dentro de limites já configurados (ex. cachê mínimo) | Média-alta — decide em tempo real, dentro de limites | Cláusulas vii/1.5/3.2: sem autorização pra negociar sem aprovação prévia e específica | **Não** — "dentro de parâmetros" não equivale a "aprovação prévia e específica" sem definição jurídica |
+| Confirmação de bookings | Confirma um booking em nome do profissional | Alta — gera obrigação real | Mesma exigência de aprovação prévia e específica | **Não** |
+| Prospecção ativa | Inicia contato com potencial contratante sem ele ter procurado primeiro | Alta — representação pró-ativa | Nenhuma cláusula própria hoje (seção 8.6 cobre o usuário prospectando, não a IA autorizada por toggle) | **Não** — precisa de cláusula nova, não só de toggle |
+| Negociação agente-a-agente | Dois agentes negociam entre si, sem humano síncrono | Máxima — nenhum humano no laço em tempo real | Nenhuma previsão nos Termos atuais | **Não**, maior margem de dúvida — provavelmente exige mudança contratual |
+
+**Minha recomendação:** levar esta tabela ao advogado pedindo 2 respostas específicas: (1) o que tecnicamente conta como "aprovação prévia e específica" — confirmação por instância, ou autorização antecipada por categoria sob certas condições; (2) se prospecção ativa e negociação agente-a-agente exigem reescrita dos Termos ou só interpretação do texto atual. Sem essas 2 respostas, nenhuma das linhas de "envio de propostas" em diante deveria sair do desenho conceitual.
+
+## 14. Transição: Voucher Founder e Beta Fechado (proposta, aguardando aprovação)
+
+Mecânica real levantada da auditoria de código — nenhuma alteração ainda, só o levantamento e a proposta pedidos pela fundadora.
+
+**Voucher Founder — como funciona hoje:** tabela `founder_vouchers` (código único, `locked_price_cents` padrão R$19,90 — da primeira estrutura de preço do produto), concedido manualmente pela fundadora artista por artista, direto no banco, nunca anunciado publicamente. Resgatado uma vez no cadastro, trava `price_rule='founder_locked'` **na própria linha de assinatura**. **Proteção já embutida no desenho:** a cobrança recorrente sempre lê o preço gravado na assinatura, nunca recalcula de um preço público global — mudar o preço público (como já fizemos) nunca afeta retroativamente quem já tem voucher resgatado.
+
+**Beta Fechado — como funciona hoje:** código validado via RPC própria (`redeem_beta_code`), concede `status='active'` + plano Pro + flag `is_beta_free`, nunca toca billing real. Acesso completo e permanente durante o beta (não é trial de 7 dias, não tem cobrança).
+
+**Proposta de transição:**
+
+| Item | Benefício já concedido | Elegibilidade | Prazo de validade | Migração futura | Controle administrativo | Impacto financeiro |
+|---|---|---|---|---|---|---|
+| Voucher Founder | R$19,90/mês travado, recorrente, enquanto a assinatura ficar ativa | Concedido manualmente, 1 por pessoa, sem emissão pública nova | Sem prazo hoje — "enquanto a assinatura ficar ativa" | Proposta: manter o preço travado indefinidamente (é o compromisso já feito); se a pessoa pedir upgrade pra Pro/Elite, decide-se então se um desconto equivalente se preserva — não decidir agora | Hoje nenhum — proposta: painel Admin read-only listando vouchers emitidos/resgatados/valor travado | Baixo volume (concessão manual 1 a 1) — preciso da contagem real antes de estimar |
+| Beta Fechado | Acesso completo Pro, grátis, permanente durante o beta | Código de convite válido, 1 por pessoa | **Indefinido** — "durante o beta" nunca teve data de fim declarada em nenhum documento | Proposta: definir data/critério de fim de beta antes de qualquer cobrança a esse grupo, comunicado com antecedência, nunca cobrança sem aviso | Hoje nenhum — mesma proposta de painel read-only | Depende de quantos códigos foram resgatados — preciso da contagem real |
+
+**Minha recomendação:** antes de aprovar qualquer mudança real, preciso de 2 números que não tenho — quantos vouchers Founder foram resgatados e quantos códigos de Beta Fechado — pra estimar o impacto financeiro de verdade em vez de uma faixa. Posso levantar isso com uma consulta read-only (mesmo padrão já usado antes nesta sessão), se autorizar.
