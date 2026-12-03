@@ -1,13 +1,26 @@
 # Master Upgrade do Onboarding — auditoria e proposta (§15 do pedido da fundadora)
 
 - **Criado em:** 2026-12-03, por Claude Code (Principal AI Engineer), a partir do pedido completo da fundadora ("DOOPLA — MASTER UPGRADE DO ONBOARDING", 15 seções) + seu complemento imediato (toda etapa é pulável e editável depois).
-- **Natureza deste documento:** auditoria + proposta, exatamente como pedido na seção 15 do texto original — **não é autorização de implementação**. Nenhuma migration, automação comercial ou publicação em produção acontece a partir deste documento sozinho.
-- **Método:** cada afirmação abaixo vem de leitura direta do código (três auditorias dedicadas: fluxo de cadastro web, configurações web em `/dashboard/perfil/*` e correlatos, app nativo), nunca de suposição a partir de nomes de rota.
-- **Relacionado:** ADR 0017 (DNA Criativo — arquitetura de memória/afinidade que as seções 02/03/14 abaixo alimentam); ADR 0004/0012 (memória, supersessão); ADR 0015 (Booking Ativo); `CONTRATO_INTEGRACAO_MIGUEL.md`.
+- **Rodada 2 (mesmo dia):** a fundadora revisou este documento, a ADR 0017 e o PR #24, e **aprovou a direção geral da jornada progressiva, autorizando avançar para desenho de interfaces/especificação/prototipagem** — com 9 correções incorporadas abaixo (premissa visual conversacional, sequência da jornada, autonomia, taxonomia de memória — ver ADR 0017 Rodada 2, personalização/aprendizado, prospecção ativa, materiais/contratos, aplicativo nativo, reconciliação de evidências). **Esta autorização é exclusiva para design/especificação/prototipagem — não autoriza migrations, implementação estrutural de memória, ativação comercial, merge ou deploy em produção.** A arquitetura definitiva será consolidada para avaliação do CTO e alinhamento com Miguel (engenheiro de IA).
+- **Natureza deste documento:** auditoria + proposta, exatamente como pedido na seção 15 do texto original. Nenhuma migration, automação comercial ou publicação em produção acontece a partir deste documento sozinho.
+- **Método:** cada afirmação sobre o estado atual vem de leitura direta do código (três auditorias dedicadas: fluxo de cadastro web, configurações web em `/dashboard/perfil/*` e correlatos, app nativo), nunca de suposição a partir de nomes de rota.
+- **Relacionado:** ADR 0017 (DNA Criativo — arquitetura de memória/afinidade que as seções 02/03/14 abaixo alimentam); ADR 0004/0012 (memória, supersessão); ADR 0015 (Booking Ativo, inclusive o achado de Rodada 2 sobre `hiring_needs.source`); `CONTRATO_INTEGRACAO_MIGUEL.md`.
 
 ## Como ler este documento
 
-Segue a ordem da seção 15 do pedido: primeiro a auditoria (itens 1–5: o que existe, o que é só visual, o que precisa reorganizar, o que é novo, o que depende do engenheiro de IA), depois a proposta de jornada (item 6) e as telas por plataforma (item 7).
+Primeiro a premissa visual (Rodada 2 — define COMO toda tela abaixo deve se comportar, não só o que ela coleta), depois a auditoria (itens 1–5 da seção 15 original: o que existe, o que é só visual, o que precisa reorganizar, o que é novo, o que depende do engenheiro de IA), depois a jornada revisada (item 6) e as telas por plataforma (item 7).
+
+---
+
+## 0. Premissa visual — conversacional, não formulário (Rodada 2)
+
+**A fundadora rejeitou explicitamente a ideia de uma interface de cards/boxes/checkboxes/categorias simultâneas.** Pedido literal: "não quero uma interface cheia de cards, boxes, checkboxes, categorias e opções simultâneas... quero uma experiência minimalista, conversacional e sofisticada. Uma pergunta por vez, tipografia elegante, espaço negativo e respostas em linguagem natural."
+
+Isto é uma restrição de design que vale para **todas** as telas de enriquecimento deste documento (identidade, universo criativo, objetivos, bio, materiais), com uma exceção explícita dela mesma:
+
+- **Regra geral:** uma pergunta por vez, resposta em linguagem natural (texto livre, não checkbox), sugestões discretas só quando reduzem esforço real de digitação (ex.: chips de profissão clicáveis — ainda assim complementares ao texto livre, nunca substituindo-o). A profundidade de dado que a Doopla precisa (as sete dimensões da ADR 0017, por exemplo) vive na inteligência que interpreta a resposta em linguagem natural — nunca é exposta como campo estruturado na tela.
+- **Exceção dela mesma, preservada:** "configurações comerciais e autorizações que exigem precisão poderão ter controles específicos, mas devem permanecer organizadas em uma área própria" — ou seja, §07 (estratégia comercial) e §08 (autonomia) continuam precisando de controles de verdade (número, moeda, toggle por permissão — não dá pra autorizar "negociação de valores" em linguagem natural ambígua), mas vivem numa área de configuração separada, nunca misturados ao fluxo conversacional do núcleo do onboarding.
+- **Tom:** a experiência inteira deve parecer "conhecer uma nova parceira de carreira", nunca "preencher cadastro" — isto é literal o suficiente para reprovar qualquer rótulo de campo, barra de progresso numérica ("3/8") ou linguagem de formulário ("Campo obrigatório") que soe administrativo.
 
 ---
 
@@ -79,41 +92,75 @@ Lista única, para não repetir por seção: a extensão de memória (ADR 0017) 
 
 ---
 
-## B. Jornada proposta — núcleo curto + configuração progressiva
+## B. Jornada proposta — núcleo curto + configuração progressiva (Rodada 2: sequência da fundadora)
 
-A própria fundadora já deu o critério: "o cadastro inicial deve ser curto... configurações aprofundadas apresentadas progressivamente, conforme a necessidade". Minha recomendação de onde cortar:
+**A fundadora aprovou a direção (núcleo curto + configuração progressiva), mas corrigiu a sequência** — §03 Objetivos de carreira entra no núcleo como pergunta opcional, não fica só como prompt futuro:
 
-**Núcleo do cadastro inicial (curto, sequencial, cada etapa pulável):**
-1. Conta (já existe) + §01 Identidade (reorganizar: chips de sugestão + multi-atividade).
-2. §04 Como a Doopla pode ajudar (reorganizar linguagem — já é rápido, já é multi-seleção, mantém o atrito baixo que já tem hoje).
-3. §05 Biografia (reaproveitar o campo existente; "Criar com a Doopla" como opção adicional, não substituição).
-4. §02 Universo criativo, oferecido mas explicitamente pulável **dentro** do núcleo, não só "depois" — é curto o suficiente (um link ou uma frase já basta) para não quebrar o ritmo, e a fundadora mesma disse que pode ser complementado depois em conversa.
-5. §12 Encerramento.
+1. **Identidade profissional** (§01) — texto livre + chips de sugestão + multi-especialidade. Sugestões incluem explicitamente **Make-up Artist e Filmmaker**, além das já listadas no pedido original — lista é sugestão, nunca fechada.
+2. **Como a Doopla pode ajudar** (§04) — reorganizado pra linguagem relacional.
+3. **Universo criativo e referências** (§02) — uma pergunta, resposta livre, pulável.
+4. **Objetivos de carreira** (§03) — uma pergunta, resposta livre, pulável. **Reaproveitar o que já foi dito nas etapas anteriores** antes de perguntar de novo — se a pessoa já mencionou "quero tocar em festivais maiores" na etapa 3, a etapa 4 não pergunta a mesma coisa de outro jeito.
+5. **Biografia** (§05) — campo conversacional existente + "criar com a Doopla".
+6. **Encerramento e boas-vindas** (§12).
 
-**Por que não incluir §03 no núcleo:** objetivos de carreira pedem reflexão, não é um dado de "vinte segundos" como uma referência de Instagram — colocá-lo como prompt contextual nas primeiras conversas com a Doopla (olhinhos, não um formulário) respeita melhor o próprio princípio de IA-reduz-interface-manual (ADR 0016) do que forçá-lo no wizard.
+Conforme a premissa visual (seção 0): isto **não significa 6 telas obrigatórias em sequência rígida** — pode ser uma conversa contínua onde cada pergunta aparece uma de cada vez, com transição natural, sem numerar etapas como formulário. Todas as etapas de 1 a 5 (identidade é semi-obrigatória, as demais totalmente) são **puláveis, editáveis e retomáveis depois** — inclusive entre dispositivos (ver seção C).
 
 **Configuração progressiva (fora do wizard, em `/dashboard`, sem bloquear uso):**
 - §06 Materiais — card próprio em dashboard, prompt quando fizer sentido (ex.: primeira proposta recebida: "quer preparar um press kit agora?").
 - §07 Estratégia comercial completa — o básico (`base_fee_cents`/`pricing_notes`) já existe e continua suficiente pro dia 1; o resto é "configuração avançada" literal, acessível a qualquer momento.
-- §08 Autonomia — **não pode ficar escondida**, dado o tamanho da lacuna (nenhuma UI hoje sobre um gate que já decide coisas de verdade). Recomendo um prompt único, cedo (primeiro acesso ao dashboard, via olhinhos/card, não via wizard), com defaults conservadores (tudo manual/revisão humana até o profissional decidir abrir mão de alguma etapa) — nunca um default permissivo.
+- **§08 Autonomia — aprovado pela fundadora (Rodada 2) exatamente neste formato**: cedo, no primeiro acesso ao dashboard, via olhinhos, sem bloquear a exploração da plataforma. Correções/especificações dela, incorporadas:
+  - Controles **separados** (nunca um toggle genérico "autonomia"): atendimento de clientes, envio de propostas, negociação de valores/condições, confirmação de bookings, prospecção ativa, follow-ups comerciais, cobranças, envio de contratos para assinatura.
+  - Padrão conservador em todos — nada autorizado até o profissional decidir abrir mão.
+  - **Distinguir visualmente o que já está implementado no Policy Gate do que ainda precisa ser construído** — nunca apresentar um controle como funcional se ele ainda não está conectado ao backend de verdade (hoje, confirmado pela auditoria: zero capacidade além do gate determinístico já existente para revisão antes de envio — qualquer controle de "negociação de valores"/"confirmação de bookings" automática, por exemplo, representa algo que ainda não existe operacionalmente, e precisa dizer isso claramente, não fingir que já liga a algo).
+  - **"Nenhuma ação comercial externa pode ocorrer sem a autorização correspondente"** — é a regra inversa de um default permissivo: a ausência de autorização é o estado seguro, não uma UI que parece functional mas não bloqueia nada de verdade.
+  - Toda alteração de autorização precisa ser **efetiva, auditável e revogável — inclusive para ações já enfileiradas ou aguardando execução**. Revogar "envio de propostas" não pode deixar uma proposta já enfileirada sair mesmo assim; o mecanismo de fila (ADR 0015 §6, já reaproveita o padrão do charter) precisa checar a autorização de novo imediatamente antes de executar, não só no momento em que foi enfileirada.
 - §09 Comunicação/voz — progressiva por natureza: a pessoa ainda não viveu uma conversa da Doopla pra saber que estilo prefere. Sugerir depois das primeiras interações reais, não no primeiro minuto.
-- §10 Contratos — bloqueado em fornecedor/jurídico; a UI de preferência ("Doopla" vs "meu próprio contrato") pode ser construída e ficar pronta antes disso, sem prometer assinatura.
+- **§10 Contratos — fornecedor decidido pela fundadora (Rodada 2): DocuSign.** Validação jurídica dos modelos e alinhamento comercial com o fornecedor continuam pendentes (não são trabalho de engenharia). UI de preferência ("contrato Doopla" vs. "já tenho meu próprio modelo, envio o meu") pode ser construída e ficar pronta antes da integração real estar liberada, sem prometer assinatura antes da hora. Permanece em área própria, nunca duplicado na etapa de materiais (§06).
 - §11 Calibração — card opcional e explicitamente descartável em dashboard, nunca um questionário no meio do wizard.
 
 **Resumibilidade (achado de §13, acima):** recomendo que o núcleo do wizard passe a persistir progresso no servidor (não só estado React), exatamente para honrar "pode pular e editar depois" além do tempo de uma única sessão de navegador — hoje isso não é verdade para a etapa de identidade/criativo/objetivos, só é verdade para o que já está depois da criação de conta.
 
-## C. Telas por plataforma — sequenciamento recomendado
+## C. Telas por plataforma — sequenciamento (Rodada 2: nativo não fica permanentemente de fora)
 
-- **Web (desktop + mobile web):** é onde tudo isto já existe parcialmente — recomendo **começar e validar aqui primeiro**, reaproveitando a estrutura de wizard existente (`signup-form.tsx` + `PrepareForm.tsx`) em vez de uma reescrita, com o mesmo padrão full-bleed/responsivo já aprovado para o perfil (ADR implícita desta sessão) aplicado às novas telas.
-- **Nativo:** auditoria confirma **zero onboarding hoje** — o app assume conta já criada no site, tela de login é só autenticação. Recomendo manter cadastro **só no web** por ora (reduz superfície duplicada, consistente com o fato de hoje não haver nenhuma divergência de schema entre as plataformas) e construir no nativo uma experiência mais leve de "primeiro acesso" para quem já tem conta — um tour curto reaproveitando dados já coletados no web, nunca repetindo o wizard inteiro. Configurações (§07–§11) no nativo são trabalho novo direto (não há o que reorganizar, confirmado: Configurações nativo hoje só tem conta/plano/WhatsApp/link/ajuda/exclusão), e recomendo esperar a versão web estar validada antes de portar, mesmo padrão seguido com o perfil full-bleed.
+**Correção da fundadora:** aprova começar desenvolvimento e validação pelo web, mas **não aprova limitar permanentemente o cadastro ao site** — o aplicativo nativo precisa, eventualmente, de cadastro, onboarding e configurações próprias, reaproveitando o MESMO backend, identidade, permissões e progresso do web. Quem já completou o onboarding em outro dispositivo não repete.
 
-## D. O que fica registrado como decisão pendente, não resolvida aqui
+- **Web (desktop + mobile web):** primeira plataforma a construir e validar — reaproveita a estrutura de wizard existente (`signup-form.tsx` + `PrepareForm.tsx`), mesmo padrão full-bleed/responsivo já aprovado para o perfil.
+- **Nativo:** auditoria confirma zero onboarding hoje (login é só autenticação, conta só se cria no site) — isto descreve o estado **atual**, não o alvo. Sequenciamento correto: web primeiro (valida a experiência conversacional e o contrato de dados), depois nativo recebe seu **próprio** cadastro/onboarding/configurações, consumindo a mesma identidade/backend — nunca uma segunda fonte de verdade de perfil. Até lá, quem abre o app com uma conta já criada no web não deve ver o onboarding de novo (ver resumibilidade abaixo).
+- **Resumibilidade entre dispositivos (novo requisito, Rodada 2):** o progresso do onboarding precisa ser uma propriedade da conta (servidor), não do dispositivo/navegador — alguém que parou na etapa de "universo criativo" no celular e abre o site depois continua dali, nunca do zero. Isto depende da mesma mudança já apontada na seção B (sessão de onboarding resumível no servidor), aplicada também entre plataformas, não só entre sessões do mesmo navegador.
 
-- Taxonomia de memória (preferências/fatos/observações/contatos/autorizações) — **resolvida** nesta rodada, ver ADR 0017 §2.
-- Checklist de prospecção ativa — **derivado** nesta rodada (não existia), ver ADR 0017 §5.
-- Fornecedor de assinatura (DocuSign ou outro) — decisão comercial/jurídica da fundadora, fora do escopo de engenharia.
-- Abordagem técnica de embeddings/ranking — recomendação registrada em ADR 0017 §6, pendente de revisão do ChatGPT.
+## D. Estado das decisões após a Rodada 2
+
+**Resolvidas nesta rodada:**
+- Fornecedor de assinatura: **DocuSign**, decidido pela fundadora. Validação jurídica dos modelos + alinhamento comercial com o fornecedor seguem pendentes (não é trabalho de engenharia).
+- Taxonomia de memória — modelo de sete dimensões (não cinco categorias achatadas), ver ADR 0017 §2 Rodada 2.
+- Checklist de prospecção ativa — derivado e ampliado com 12 itens, ver ADR 0017 §5.
+- Reconciliação de evidência sobre wiring de `memory-policy.ts` — ver ADR 0017 §2 e `CONTRATO_INTEGRACAO_MIGUEL.md` linha 39, ambos corrigidos nesta rodada.
+
+**Ainda pendentes, registradas como tal (não resolver por conta própria):**
+- Abordagem técnica final de embeddings/ranking/aprendizado — recomendação revisada em ADR 0017 §6, entregável formal a alinhar com o CTO e Miguel, incluindo critérios de aceitação e testes demonstráveis.
+- `hiring_needs.source='active_prospecting'` como único caminho de entrada da prospecção — achado de que pode criar demanda fictícia (ver ADR 0017 §5); precisa de uma Rodada 4 formal da ADR 0015, não decidida aqui.
 
 ## E. Reafirmando o que não muda
 
 Nenhuma migration estrutural, ativação de automação comercial ou publicação em produção acontece a partir deste documento. Toda funcionalidade descrita como "em breve"/"depende de" deve aparecer honestamente como tal na UI (mesmo padrão já usado em `simulateConsult`/`simulateCompare` em `/encontrar` e no placeholder de áudio do `PrepareForm.tsx` atual) — nunca simulando que materiais, contratos ou inteligência de afinidade já funcionam antes de existirem de verdade.
+
+## F. Próxima entrega autorizada (Rodada 2)
+
+A fundadora autorizou avançar para desenho de interfaces, especificação e prototipagem — **não implementação** — cobrindo:
+
+1. Cadastro web desktop.
+2. Cadastro mobile web.
+3. Cadastro aplicativo nativo.
+4. Primeiro acesso ao dashboard.
+5. Configuração de autonomia.
+6. Desenvolvimento progressivo do perfil.
+7. Universo criativo e referências.
+8. Materiais profissionais.
+9. Estratégia comercial.
+10. Personalidade e voz.
+11. Contratos.
+12. Gestão do conhecimento individual (ver/corrigir/revogar memória).
+
+Preservando em todas: mascote original, identidade visual aprovada, estrelinhas e olhinhos, e a premissa visual conversacional da seção 0. Toda tela de encerramento/transição reforça que o profissional pode conversar com a Doopla, atualizar informações e mudar preferências a qualquer momento.
+
+Dado o volume (12 fluxos × até 3 plataformas), a entrega será sequenciada, não simultânea — próximo passo concreto é o desenho do núcleo do cadastro web (itens 1 e, em espírito, 7), que valida a premissa conversacional antes de replicar o padrão pros demais itens.
