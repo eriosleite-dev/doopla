@@ -21,10 +21,12 @@
 
 | Direção | Status | Registrado em |
 |---|---|---|
-| Perfil individual + grid de descoberta: full-bleed editorial, foto como fundo literal da interface | Em implementação (branch `perfil-fullbleed-overlay-mobile`), mobile web primeiro; nativo e desktop pendentes | `docs/product/DISCOVERY_PRODUCT_SPEC.md` §10 |
+| Perfil individual + grid de descoberta: full-bleed editorial, foto como fundo literal da interface | Em produção nos 3 formatos (mobile web, desktop web, app nativo) — 03/12/2026 | `docs/product/DISCOVERY_PRODUCT_SPEC.md` §10 |
 | Unificação de perfil público + comunidade + `/encontrar` (uma identidade, múltiplos papéis) | Decidido, implementação faseada | `CHECKPOINT_0_RECONCILIACAO.md` §0.1 (decisão 2) |
 | Estrutura formal de projeto multiartista (`hiring_projects`, orçamento por papel) | Desenho revisado (Rodada 2), aguardando aprovação final + Cherif | `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md` |
 | Infraestrutura de busca compartilhada (`/encontrar` real → Network Intelligence, comunidade, Career Intelligence, Talent Scouting) | Sequenciamento aprovado, `/encontrar` real é pré-requisito dos demais | `CHECKPOINT_0_RECONCILIACAO.md` §0.1 (decisão 4) |
+| Master Upgrade do Onboarding (identidade, universo criativo, objetivos, materiais, estratégia comercial, autonomia, voz, contratos, calibração) — núcleo curto + configuração progressiva, web primeiro | Auditoria + proposta registradas, aguardando validação da fundadora antes de qualquer implementação estrutural | `docs/master-plan/ONBOARDING_MASTER_UPGRADE_2026-12.md` |
+| DNA Criativo: memória de afinidade criativa/estética/profissional, alimenta matching/recomendação/prospecção futuros | Arquitetura proposta (extensão de `MemoryKind`, não motor isolado), pendente de revisão do ChatGPT | `docs/ai/decisions/0017-dna-criativo-memoria-afinidade.md` |
 
 ## Arquitetura de IA pendente de revisão (ChatGPT / Head of AI)
 
@@ -32,6 +34,7 @@
 |---|---|
 | Motor de negociação agêntica (ferramentas de escrita, isolamento de contexto entre agentes, memória do contratante) | Desenho técnico proposto, **não aprovado** — bloqueia toda capacidade operacional (consultar disponibilidade, negociar, confirmar booking) |
 | Alinhamento com a arquitetura de inteligência do Cherif | Pendente — depende de atualizar e enviar `docs/master-plan/CONTRATO_INTEGRACAO_CHERIF.md` (Task #25 da sessão) |
+| DNA Criativo: extensão de `MemoryKind`, reconciliação da taxonomia de 5 categorias, checklist derivado de prospecção ativa (ADR 0004 não tinha nenhum, ao contrário do que o título da Task #24 presumia) | Desenho proposto, **não aprovado** — nenhuma migration, nenhum dado real coletado ainda | `docs/ai/decisions/0017-dna-criativo-memoria-afinidade.md` |
 
 ## Índices relacionados (não duplicados aqui)
 
