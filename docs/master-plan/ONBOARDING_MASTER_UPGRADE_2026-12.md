@@ -148,19 +148,31 @@ Nenhuma migration estrutural, ativação de automação comercial ou publicaçã
 
 A fundadora autorizou avançar para desenho de interfaces, especificação e prototipagem — **não implementação** — cobrindo:
 
-1. Cadastro web desktop.
-2. Cadastro mobile web.
-3. Cadastro aplicativo nativo.
-4. Primeiro acesso ao dashboard.
-5. Configuração de autonomia.
-6. Desenvolvimento progressivo do perfil.
-7. Universo criativo e referências.
-8. Materiais profissionais.
-9. Estratégia comercial.
-10. Personalidade e voz.
-11. Contratos.
-12. Gestão do conhecimento individual (ver/corrigir/revogar memória).
+1. ✅ Cadastro web desktop — protótipo responsivo único (ver item 2).
+2. ✅ Cadastro mobile web — [protótipo "Onboarding conversacional"](https://claude.ai/artifact/RNp9fAeJnEyPgjsF7aZkEc), refinado em 2 rodadas (ver §G).
+3. ⬜ Cadastro aplicativo nativo — não iniciado, não urgente (app nativo mantém cadastro próprio futuro, nunca limitado ao site — ver §C).
+4. ✅ Primeiro acesso ao dashboard — [protótipo "Primeiro acesso e autonomia"](https://claude.ai/artifact/McGtSAeuF3667ibwhLkkDp).
+5. ✅ Configuração de autonomia — mesmo protótipo do item 4 (8 capacidades, "Em breve", padrão conservador, auditável/revogável).
+6. ⬜ Desenvolvimento progressivo do perfil.
+7. ⬜ Universo criativo e referências — núcleo já coberto pelo item 2 (etapa "O que te inspira?"); evolução progressiva pós-onboarding ainda não desenhada.
+8. ⬜ Materiais profissionais.
+9. ⬜ Estratégia comercial.
+10. ⬜ Personalidade e voz.
+11. ⬜ Contratos.
+12. ⬜ Gestão do conhecimento individual (ver/corrigir/revogar memória).
 
-Preservando em todas: mascote original, identidade visual aprovada, estrelinhas e olhinhos, e a premissa visual conversacional da seção 0. Toda tela de encerramento/transição reforça que o profissional pode conversar com a Doopla, atualizar informações e mudar preferências a qualquer momento.
+Preservando em todas: mascote original, identidade visual aprovada (logo real `EyeLogo`, não um wordmark inventado), estrelinhas e olhinhos, e a premissa visual conversacional da seção 0. Toda tela de encerramento/transição reforça que o profissional pode conversar com a Doopla, atualizar informações e mudar preferências a qualquer momento.
 
-Dado o volume (12 fluxos × até 3 plataformas), a entrega será sequenciada, não simultânea — próximo passo concreto é o desenho do núcleo do cadastro web (itens 1 e, em espírito, 7), que valida a premissa conversacional antes de replicar o padrão pros demais itens.
+Dado o volume (12 fluxos × até 3 plataformas), a entrega é sequenciada, não simultânea. Itens 1/2/4/5 entregues (03/12, 2 rodadas de refinamento cada); próximo passo é o item 6 (desenvolvimento progressivo do perfil) ou outro item que a fundadora priorizar.
+
+## G. Protótipos entregues — rodadas de refinamento (03/12)
+
+**Protótipo 1 — Onboarding conversacional** (itens 1/2): 6 etapas (identidade → como ajudar → universo criativo → objetivos → biografia → encerramento), uma pergunta por vez, sem cards/checkboxes simultâneos.
+
+- Rodada 1: desenho inicial, premissa conversacional validada.
+- Rodada 2 (9 correções da fundadora): sugestões de profissão reduzidas a 5 sem sufixo de gênero; campo livre também em "Como posso ajudar"; anexo único discreto (link/imagem) + áudio honestamente "em breve"; a Doopla reconhece quando uma resposta anterior já responde a pergunta seguinte (não repete); bio assistida explicitada como conversa; marca discreta presente em toda a jornada; dois bugs de navegação corrigidos (classe `closing` presa, estado do botão de bio); mensagem final sobre evolução contínua preservada. Validado com teclado aberto, telas pequenas, textos longos e navegação pra trás — um bug real de footer cobrindo conteúdo encontrado e corrigido (rolagem interna própria + esmaecimento de borda + campo focado sempre visível).
+- Rodada 3 (8 correções da fundadora): "Stylist" no lugar de "Estilismo"; títulos técnicos (eyebrows) removidos — a pergunta já contextualiza; logo real da Doopla (`EyeLogo`, não um placeholder) com mais presença visual; fileira de sugestões corrigida (sem degradê cortando cápsulas ao meio, corte limpo + scroll-snap); biografia distingue resposta preenchida de "completar depois" (estados visuais diferentes); anexo de referências agora é interação real (link digitado de verdade, seletor de imagem real do sistema com miniatura real); exigência de compreensão de negação/intenção/preferência registrada formalmente na ADR 0017 §6, não resolvida no protótipo; caminho natural de correção ("Não é bem isso — deixa eu explicar") adicionado ao lado de "quero acrescentar mais".
+
+**Protótipo 2 — Primeiro acesso e autonomia** (itens 4/5): nudge discreto (assinatura olhinhos) no primeiro acesso ao dashboard, convidando a configurar autonomia sem ser obrigatório; tela própria de autonomia com 8 capacidades (atendimento, propostas, negociação, confirmação de bookings, prospecção ativa, follow-ups, cobranças, contratos), cada uma com toggle individual, padrão sempre desligado, selo "Em breve" em todas (nenhuma tem efeito operacional ainda), banner explícito de honestidade, e nota de que qualquer ativação futura será auditável (decisão registrada e visível) e revogável de forma imediata — inclusive para ação já na fila.
+
+Ambos testados com Playwright (fluxo completo, navegação pra trás, viewports estreitos/curtos, zero erros de console) antes de publicar. Nenhuma implementação definitiva ou publicação em produção autorizada até aqui.
