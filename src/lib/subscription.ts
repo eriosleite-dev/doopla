@@ -1,7 +1,9 @@
 import type { Subscription } from './supabase/types';
 
 // Gate canônico de "Doopla Pro" — plano público atual do profissional
-// (Doopla R$29,90 / Doopla Pro R$69,90, migration 0036), independente
+// (Doopla R$49,90 / Doopla Pro R$149,90, preço atualizado em 03/12/2026
+// — migration 0036 criou o enum `artist_plan` com os valores antigos
+// R$29,90/R$69,90, preservados só como histórico), independente
 // de papel. Hoje só o artista tem esse plano representado
 // (subscriptions.artist_plan); booker ainda não tem um equivalente —
 // nunca inferido a partir de booker_plan, que é uma regra de negócio

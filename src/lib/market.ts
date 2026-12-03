@@ -54,7 +54,15 @@ export const MARKETS: Record<Region, MarketConfig> = {
     region: 'BR',
     currency: 'BRL',
     currencySymbol: 'R$',
-    pricing: { doopla: 29.9, pro: 69.9 },
+    // Preços definitivos aprovados pela fundadora em 03/12/2026
+    // (`docs/master-plan/MODELO_COMERCIAL_2026-12.md`) — substituem os
+    // R$29,90/R$69,90 do Master Plan original (migration 0036),
+    // preservados só como histórico em `docs/master-plan/originais/`.
+    // Plano Elite (R$299,90) ainda não entra aqui: falta o valor
+    // `'elite'` no enum `artist_plan` (migration pendente de
+    // autorização separada) — ver achado #2 em
+    // `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`.
+    pricing: { doopla: 49.9, pro: 149.9 },
     stripePriceIds: { doopla: null, pro: null },
   },
   US: {
