@@ -487,16 +487,22 @@
    funciona mesmo estando aninhado dentro de .body, porque fixed ignora
    o pai), nunca sobrepõe conteúdo (.body reserva o espaço no seu
    padding-bottom).
-   ATUALIZAÇÃO (02/12/2026, rodada 3): desktop deixou de ter uma coluna
-   de informação própria pro CTA viver sticky dentro dela — revogado
-   junto com o resto do layout de 2 colunas. Mesma barra fixa do mobile,
-   só com padding maior; os botões dentro (.detailCtaButton,
-   .compareAction) já têm seu próprio max-width, então a barra não
-   precisa de um teto próprio pra não "esticar". */
+   ATUALIZAÇÃO (03/12/2026, rodada 4): a fundadora pediu pra eliminar o
+   rodapé "dedicado" — fundo sólido + linha divisória removidos de
+   propósito. Os botões agora flutuam direto sobre o MESMO degradê de
+   .body (não um painel próprio): funciona porque .body já cobre até o
+   fundo da tela (bottom:0) e o stop de 0% do degradê já é #0c0b0b 100%
+   opaco exatamente nessa faixa — então o contraste do botão vermelho
+   continua garantido sem precisar de uma cor de fundo própria aqui.
+   safe-area-inset-bottom continua só como PADDING (espaçamento
+   invisível), nunca uma faixa colorida separada — é isso que atende
+   "respeitar a área segura sem criar uma faixa visual". Continua
+   position:fixed (ações sempre acessíveis durante o scroll do perfil,
+   sem esconder informação — .body reserva o espaço no padding-bottom,
+   nada muda aí). */
 .detailCta {
   position:fixed; left:0; right:0; bottom:0; z-index:160;
   padding:12px 20px calc(14px + env(safe-area-inset-bottom));
-  background:#121110; border-top:1px solid rgba(251,249,242,.12);
 }
 @media (min-width:1024px){ .detailCta { padding:20px 40px calc(22px + env(safe-area-inset-bottom)) } }
 /* Achado da fundadora (rodada 2 — 02/12/2026): "deve ser vermelho
