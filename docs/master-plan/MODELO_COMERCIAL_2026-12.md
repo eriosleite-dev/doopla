@@ -51,11 +51,20 @@
 
 O Básico mantém as regras essenciais de cachê, agenda, proposta, acompanhamento e aprovação necessárias pra cumprir a promessa receptiva — não anuncia criação inteligente de materiais, conferência de documentos ou assinatura digital, que são só Pro/Elite. O detalhamento fino desta matriz (ex. exatamente quais benefícios, quais integrações) é uma proposta de distribuição coerente com a regra da fundadora de retirar extras do Básico — validar limites e detalhes específicos antes de publicar. "Bookings ilimitados" não equivale a consumo ilimitado de serviços externos (ver seção 5). Segurança, consentimento, isolamento de dados, histórico, exportação/correção e revogação **nunca** são paywall — disponíveis em todos os planos.
 
-### Doopla para Agências (B2B)
+### Doopla para Agências (B2B/Enterprise)
 
-Gestão de múltiplos artistas · painel centralizado de bookers · gestão de roster · equipes e permissões granulares · inteligência comercial multiartista · Talent Scouting · Network Intelligence · prospecção multiartista · gestão de comissões · indicadores comerciais/operacionais · capacidade dimensionada pela operação. Preserva o programa de parceria/qualificação de agências já definido, sem fixar preço ou comissão nova agora; não retirar acesso de relações legadas sem transição aprovada.
+Produto **Enterprise**, voltado a operações empresariais de representação artística: múltiplos artistas, equipes, gestão centralizada, condições comerciais personalizadas. Painel centralizado de bookers · gestão de roster · equipes e permissões granulares · inteligência comercial multiartista · Talent Scouting · Network Intelligence · prospecção multiartista · gestão de comissões · indicadores comerciais/operacionais · capacidade dimensionada pela operação. Preserva o programa de parceria/qualificação de agências já definido, sem fixar preço ou comissão nova agora; não retirar acesso de relações legadas sem transição aprovada.
 
-**Nunca confundir:** uma equipe que representa um único artista (disponível a partir do Pro — **um booker convidado não precisa de assinatura individual adicional** pra exercer o papel autorizado naquela conta) com uma agência que representa múltiplos artistas (solução própria, B2B, dimensionada por artistas ativos/usuários/capacidade/canais/serviços).
+### Doopla for Bookers — linha de produto própria (decisão da fundadora, 03/12/2026)
+
+Público **diferente** de Agências: o booker independente — muitas vezes pessoa física, sem CNPJ, que administra a carreira de um ou mais artistas por conta própria (não convidado por nenhum artista específico). **Monetização ainda não definida** — avaliar modelo antes de fixar preço e limites (ver `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` pra apresentação completa de como funciona hoje, sob o nome técnico "Booker Pro"). Preservar usuários e vínculos existentes enquanto esta decisão não for concluída.
+
+**Três experiências nunca confundidas entre si:**
+1. **Booker convidado por um artista** — acesso contemplado dentro da assinatura Pro/Elite do próprio artista, dentro dos limites contratados, **sem exigir uma segunda assinatura** do booker. Já implementado e corretamente gated (`hasDooplaPro()` no artista, nunca no booker).
+2. **Doopla for Bookers** — o booker independente constrói sua própria carteira, assina (ou não, se for o plano básico gratuito) por conta própria, sem relação com a assinatura de nenhum artista específico. Preço/limites em avaliação.
+3. **Doopla para Agências** — operação empresarial B2B multiartista, condições personalizadas, sob consulta.
+
+**Nunca duplicar cobrança nem canibalizar:** a mesma pessoa pode, em tese, ser booker convidado por um artista Pro (grátis, dentro da assinatura dele) e também ter sua própria conta Doopla for Bookers pra outros artistas que não a convidaram — são vínculos/assinaturas independentes, nunca a mesma coisa cobrada duas vezes.
 
 ## 3. CMO — aquisição, posicionamento e conversão
 
