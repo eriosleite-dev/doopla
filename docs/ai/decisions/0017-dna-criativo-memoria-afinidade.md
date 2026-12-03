@@ -3,7 +3,7 @@
 - **Data:** 2026-12-03.
 - **Status:** Proposto. Esta ADR é uma extensão de taxonomia e um contrato de dados sobre a memória de profissional já desenhada (ADR 0004, ADR 0012) — não abre nenhuma capacidade operacional nova, não liga nenhuma automação, não aplica nenhuma migration. Fica pendente de revisão do ChatGPT (Head of AI) antes de qualquer schema real, conforme `docs/ai/AI_ENGINEERING_CHARTER.md` §4.
 - **Autor:** Claude Code (Principal AI Engineer), a partir de instrução direta da fundadora (03/12/2026), depois retomada e nomeada por ela mesma como "Creative DNA" dentro do pedido maior de Master Upgrade do Onboarding (mesma data).
-- **Relacionado:** ADR 0004 (memória de contato/relacionamento, taxonomia de categorias pendente — ver §2 abaixo); ADR 0012 (supersessão contextual de memória, regra de artefato derivado — ver §4); ADR 0015 §3.9 (`hiring_needs.source`, caminho de prospecção ativa); `CONTRATO_INTEGRACAO_CHERIF.md` linha 39 (`memory_item`, taxonomia de 5 categorias ainda não mapeada) e linha 44 (`recommendation`, "nunca um motor de matching próprio e paralelo"); ADR 0016 (estrelinhas/olhinhos, UX de intervenção de IA).
+- **Relacionado:** ADR 0004 (memória de contato/relacionamento, taxonomia de categorias pendente — ver §2 abaixo); ADR 0012 (supersessão contextual de memória, regra de artefato derivado — ver §4); ADR 0015 §3.9 (`hiring_needs.source`, caminho de prospecção ativa); `CONTRATO_INTEGRACAO_MIGUEL.md` linha 39 (`memory_item`, taxonomia de 5 categorias ainda não mapeada) e linha 44 (`recommendation`, "nunca um motor de matching próprio e paralelo"); ADR 0016 (estrelinhas/olhinhos, UX de intervenção de IA).
 
 ## 1. O que a fundadora pediu (03/12/2026, resumido)
 
@@ -15,7 +15,7 @@ A auditoria do código (feita antes de escrever esta ADR, não por suposição) 
 
 - **`src/lib/intelligence/memory-policy.ts`** já modela `ProfessionalMemory{professional_id, kind, value, evidence, confidence, status}` com ciclo de vida `proposeMemory → reviewMemory(approved/rejected) → revokeMemory` (soft-revoke, trilha auditável mantida). `MemoryKind` hoje: `communication_style`, `operational_preference`, `commercial_preference` (+ `commercial_restriction`, proposto e ainda não implementado). **Zero wiring em runtime** — nenhuma migration aplicada, nenhum reconhecedor ligado, confirmado por leitura direta repetidas vezes ao longo desta sessão.
 - **ADR 0012** já resolve supersessão (comparação por `kind`+`subjectKey`+`aspect`, quatro desfechos — `coexist`/`supersede_candidate`/`ambiguous→clarify_aspect_difference` — versionamento otimista, 42 testes passando, também não ligado em produção).
-- **`CONTRATO_INTEGRACAO_CHERIF.md` linha 39** já registra que a fundadora pediu uma taxonomia de 5 categorias (preferências / fatos / observações / contatos / autorizações) para a memória, e que **ela ainda não foi mapeada 1:1 contra o `MemoryKind` que existe no código** — essa pendência é anterior a este pedido de DNA Criativo, não foi criada por ele.
+- **`CONTRATO_INTEGRACAO_MIGUEL.md` linha 39** já registra que a fundadora pediu uma taxonomia de 5 categorias (preferências / fatos / observações / contatos / autorizações) para a memória, e que **ela ainda não foi mapeada 1:1 contra o `MemoryKind` que existe no código** — essa pendência é anterior a este pedido de DNA Criativo, não foi criada por ele.
 
 **Decisão proposta nesta ADR: DNA Criativo não é uma quarta taxonomia concorrente — é a peça que resolve a pendência da linha 39, porque as 5 categorias da fundadora não são 5 valores irmãos de um mesmo enum. São dois eixos diferentes, hoje achatados num só pedido:**
 
@@ -23,7 +23,7 @@ A auditoria do código (feita antes de escrever esta ADR, não por suposição) 
 |---|---|---|
 | "Preferências" / "fatos" / "observações" | Grau de confiança e evidência da **mesma** reivindicação — não tipos de dado diferentes | Já modelado: `confidence` + `evidence` + `status` em `ProfessionalMemory`. Nenhum campo novo necessário. |
 | "Autorizações" | Não é memória inferida — é configuração explícita de política (ver seção 8 do pedido de Master Upgrade do Onboarding, "Autonomia da representante") | Nunca deveria estar no mesmo enum de memória probabilística. Pertence à mesma distinção Nível 1/Nível 2 do charter (§2.1–2.2): é sempre Nível 2 (gate determinístico), nunca um `MemoryKind`. |
-| "Contatos" | Dado sobre **outra pessoa** (o cliente/contratante), não memória sobre o profissional representado | Já identificado como entidade própria em `CONTRATO_INTEGRACAO_CHERIF.md` linha 29 (`client`/CRM) — não é `MemoryKind`, é uma FK para um registro de cliente. |
+| "Contatos" | Dado sobre **outra pessoa** (o cliente/contratante), não memória sobre o profissional representado | Já identificado como entidade própria em `CONTRATO_INTEGRACAO_MIGUEL.md` linha 29 (`client`/CRM) — não é `MemoryKind`, é uma FK para um registro de cliente. |
 | Nicho, estética, posicionamento, marcas/mercados, objetivos, afinidades (DNA Criativo) | Domínio/assunto da reivindicação — isto sim é o eixo que `MemoryKind` já modela (`communication_style`, `operational_preference`, `commercial_preference`) | **Extensão direta do enum existente** — ver seção 3. |
 
 Isto fecha as duas pendências com uma decisão só: a taxonomia de 5 categorias nunca precisou de uma tabela nova — precisava ser desmembrada corretamente entre confiança/evidência (já existe), autorização (settings, não memória), CRM de cliente (entidade própria) e domínio da memória (onde DNA Criativo entra).
@@ -65,7 +65,7 @@ A tarefa pendente da sessão ("Revisar ADR 0004: checklist pré-expansão de pro
 A fundadora pediu para "avaliar" embeddings semânticos/multimodais, ranking personalizado e aprendizado progressivo — não decidiu a abordagem. Minha recomendação, para o ChatGPT revisar:
 
 - **Comece só com texto** (embeddings semânticos de `value` + `evidence` das `creative_reference`/`aesthetic_positioning`/`career_ambition`), via o mesmo provedor/modelo já em uso para classificação, nunca multimodal (imagem) na primeira fase — multimodal adiciona custo, latência e uma superfície de privacidade/direitos autorais sobre material de terceiros (capas, fotos de evento) que a fundadora explicitamente pediu para validar antes ("direitos sobre os materiais").
-- **Ranking personalizado só depois do motor de busca real de `/encontrar` existir** — mesma regra já registrada na linha 44 do contrato Cherif ("recommendation... nunca um motor de matching próprio e paralelo"). DNA Criativo produz *sinal* (embedding + categoria + confiança); o motor de busca/recomendação consome esse sinal; não existe um "motor de DNA Criativo" separado rankeando nada sozinho.
+- **Ranking personalizado só depois do motor de busca real de `/encontrar` existir** — mesma regra já registrada na linha 44 do contrato Miguel ("recommendation... nunca um motor de matching próprio e paralelo"). DNA Criativo produz *sinal* (embedding + categoria + confiança); o motor de busca/recomendação consome esse sinal; não existe um "motor de DNA Criativo" separado rankeando nada sozinho.
 - **Aprendizado por feedback é Fase 4 do charter** ("medir, agrupar, propor, testar contra held-out, lançar atrás de flag") — não um loop de atualização automática de peso. Feedback sobre recomendação vira uma nova reivindicação `proposed` (não uma correção silenciosa do modelo).
 
 ## 7. O que isto NÃO é — dependências que continuam reais
@@ -78,7 +78,7 @@ A fundadora pediu para "avaliar" embeddings semânticos/multimodais, ranking per
 
 ## 8. Próximos passos recomendados
 
-1. Revisão do ChatGPT (Head of AI) sobre a extensão de `MemoryKind` (seção 3) e a reconciliação de taxonomia (seção 2) — é a peça que desbloqueia tanto DNA Criativo quanto a pendência já registrada na linha 39 do contrato Cherif.
+1. Revisão do ChatGPT (Head of AI) sobre a extensão de `MemoryKind` (seção 3) e a reconciliação de taxonomia (seção 2) — é a peça que desbloqueia tanto DNA Criativo quanto a pendência já registrada na linha 39 do contrato Miguel.
 2. Quando Fase 1 do charter (memória com aprovação controlada) for implementada, as quatro novas `kind` entram na mesma migration de `professional_memories` — não uma tabela separada.
 3. A etapa "O que te inspira?" do Master Upgrade do Onboarding (documento próprio, `docs/master-plan/ONBOARDING_MASTER_UPGRADE_2026-12.md`) é o primeiro ponto real de coleta destes dados — a UI é trabalho de produto desta sessão; o armazenamento/consumo segue as regras desta ADR.
-4. Atualizar `CONTRATO_INTEGRACAO_CHERIF.md` linha 39 (`memory_item`) com a reconciliação de taxonomia desta ADR, em vez de deixá-la como pendência em aberto — feito nesta mesma rodada.
+4. Atualizar `CONTRATO_INTEGRACAO_MIGUEL.md` linha 39 (`memory_item`) com a reconciliação de taxonomia desta ADR, em vez de deixá-la como pendência em aberto — feito nesta mesma rodada.

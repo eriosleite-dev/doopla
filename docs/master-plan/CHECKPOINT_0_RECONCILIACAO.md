@@ -15,7 +15,7 @@
 Este é o Checkpoint 0 exigido pelo Master Plan antes de qualquer alteração de código fora do que já está explicitamente aprovado. Ele **não autoriza** nada além de si mesmo e do que a seção 0.1/4 explicitamente listam — nenhuma migration, nenhuma ferramenta de escrita nova, nenhuma mudança de arquitetura foi tocada para produzir este documento. Reafirmando por escrito as restrições vinculantes do próprio plano, porque este checkpoint depende delas:
 
 - **Não é autorização para reescrita big-bang.** Não recomeçar o app do zero.
-- **Não substituir o backend sem alinhamento com o engenheiro de IA (Cherif/Slash AI).** Nenhum banco paralelo, nenhuma duplicação de dados.
+- **Não substituir o backend sem alinhamento com o engenheiro de IA (Miguel (Slash AI)).** Nenhum banco paralelo, nenhuma duplicação de dados.
 - **Nenhuma ação externa real, cobrança, envio ou publicação em loja durante testes.** Sandbox e contas de teste sempre.
 - **Preservar o que já funciona em produção.** O painel web autenticado do artista (sidebar, mascote, olhos animados, identidade, tipografia, shell desktop) mantém paridade funcional + melhorias pontuais aprovadas — **não é redesign visual** — com a **exceção já aprovada**: o novo grid full-bleed de `/encontrar` e o layout de perfil público construídos nesta sessão ficam como estão, não revertem.
 - **Toda divergência técnica ou comercial é decisão da fundadora, nunca dedução silenciosa.** Este documento sinaliza cada uma encontrada com uma recomendação minha — recomendação nunca substitui a aprovação dela quando necessária (migration, runtime, push, deploy).
@@ -35,9 +35,9 @@ A fundadora revisou a versão de 01/12 deste documento com o ChatGPT e aprovou a
 | 6 | Memória: funcional, transparente, consultável, corrigível, removível. Diferenciar preferências/fatos/observações/contatos/autorizações. **Esclarecer o que dos ADRs 0004/0012 está conectado ao runtime vs. isolado.** Memória removida nunca influencia resposta futura; retenção legal é separada. | ID 19 (seção 2) — reescrita com achado de código novo (ver 1.5); pendência #4 (seção 5) |
 | 7 | Toda ação de IA respeita permissões de profissional/equipe/agência. **`billing_enabled` sozinho não pode conceder entitlement pago** — exige confirmação legítima de pagamento OU autorização administrativa auditada. Testes de acesso indevido diretamente nas APIs. | ID 20 (seção 2) — correção explícita da minha própria recomendação original; seção 4 (critério de teste) |
 | 8 | Continuidade app↔WhatsApp para artistas, contratantes **e equipes** (não só artistas). Deep link de volta à tela correspondente no app. Nunca presumir acesso a conversa/grupo fora da integração oficial. | ID 07/ID 17 (seção 2), seção 3 (interface `conversation`) |
-| 9 | Arquitetura com Cherif deve contemplar B2C, artistas com equipe própria, marketplace, comunidade, Network Intelligence, operações B2B multiartista. Nenhum backend paralelo/duplicação/implementação concorrente. Contrato de integração apresentado e alinhado com Cherif **antes** de mudança estrutural. | Seção 3 — agora também documento próprio `docs/master-plan/CONTRATO_INTEGRACAO_CHERIF.md`, para envio direto |
+| 9 | Arquitetura com Miguel deve contemplar B2C, artistas com equipe própria, marketplace, comunidade, Network Intelligence, operações B2B multiartista. Nenhum backend paralelo/duplicação/implementação concorrente. Contrato de integração apresentado e alinhado com Miguel **antes** de mudança estrutural. | Seção 3 — agora também documento próprio `docs/master-plan/CONTRATO_INTEGRACAO_MIGUEL.md`, para envio direto |
 | 10 | **Autorizado começar já**, em PRs pequenos separados: CI mobile (lint/typecheck/test/build dev); unificação **visual** dos componentes de perfil sem mexer no modelo de dados antes do alinhamento; Hub Carreira com funcionalidades reais existentes; planejamento da evolução visual do booker. **Não autorizado**: migration de produção, mudança estrutural de runtime, billing real, motor de negociação novo — sem revisão específica. | Seção 4 — reescrita para refletir exatamente esta lista |
-| 11 | Enviar documentos integrais dos ADRs 0015/0012/0004 + contrato Cherif + baseline reproduzível de testes + confirmação do commit em produção. Atualizar este Checkpoint 0. Preservar as 22 seções do plano integralmente, sinalizando toda divergência. Esta aprovação **não autoriza deploy em produção**. | Esta atualização inteira; seção 1.3/1.4 (commit em produção + baseline); arquivos enviados separadamente |
+| 11 | Enviar documentos integrais dos ADRs 0015/0012/0004 + contrato Miguel + baseline reproduzível de testes + confirmação do commit em produção. Atualizar este Checkpoint 0. Preservar as 22 seções do plano integralmente, sinalizando toda divergência. Esta aprovação **não autoriza deploy em produção**. | Esta atualização inteira; seção 1.3/1.4 (commit em produção + baseline); arquivos enviados separadamente |
 
 ---
 
@@ -145,7 +145,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Evidência | `src/app/encontrar/actions.ts:11-19` (RPC `search_booking_preview` sobre `booking_preview_profiles`, nunca `artist_profiles`); `discovery_enabled` gravado em `artist_profiles`, sem consumidor |
 | **Decisão da fundadora (02/12)** | Aprovada infraestrutura de busca **compartilhada**: `/encontrar` real é a primeira aplicação, reusada depois por Network Intelligence/comunidade/Career Intelligence/Talent Scouting de agências. Nenhum motor independente. Nenhum fluxo real de contratação vinculado a perfil fictício enquanto o catálogo continuar demo |
 | Teste proposto | Popular 100+ `artist_profiles` de teste com `discovery_enabled=true`, trocar a RPC por uma função real equivalente, validar retorno completo + paginação sem perda de posição |
-| Responsável | Claude + Cherif |
+| Responsável | Claude + Miguel |
 
 ### 03 — Perfil profissional único [V06, V07, W02] 🔄 atualizado 02/12
 
@@ -156,7 +156,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | **Decisão da fundadora (02/12)** | **Confirma e amplia a lacuna já identificada**: unificar perfil público + perfil de comunidade + perfil de `/encontrar` num só. Uma pessoa = uma identidade/conta, podendo exercer artista/contratante/booker por permissão — nunca cadastro/histórico separado por papel |
 | Risco | Unificação de **dados** (mesclar `/[slug]` real com o catálogo demo) depende de ID 02 (busca real) existir — por isso o PR autorizado agora (seção 4) é só a unificação **visual dos componentes**, sem tocar o modelo de dados |
 | Teste proposto | PR visual: o mesmo componente de card/detalhe de perfil renderiza corretamente tanto a partir de `artist_profiles` (via `/[slug]`) quanto de `booking_preview_profiles` (via `/encontrar`), cada um lendo sua própria fonte de dados por enquanto |
-| Responsável | Claude (unificação visual, autorizada já) + Cherif (unificação de dado/identidade multi-papel, após alinhamento) |
+| Responsável | Claude (unificação visual, autorizada já) + Miguel (unificação de dado/identidade multi-papel, após alinhamento) |
 
 ### 04 — Acesso e conta de contratante [V08] 🔄 atualizado 02/12
 
@@ -165,9 +165,9 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Novo** (não implementado) |
 | Evidência | `encontrar/page.tsx:633` (único elemento de auth é um ícone genérico `<Link href="/login">`); `useDemoFavorites` confirma favoritar funciona sem login, sem intercept |
 | **Decisão da fundadora (02/12)** | **Importante para o desenho**: "contratante" nunca é um tipo de conta separado — é um **papel/permissão sobre a mesma identidade única** (ver ID 03). O cadastro gratuito contextual do plano (V08) cria/estende a MESMA conta, nunca uma conta nova de "tipo contratante" |
-| Risco | A versão original do meu plano de PRs (seção 4) tinha "papel contratante + schema mínimo de conta" como item isolado — corrigido aqui: não é uma tabela de conta nova, é extensão de permissão sobre `profiles`/identidade existente, decisão que precisa do alinhamento com Cherif antes de schema (fora do que está autorizado agora) |
+| Risco | A versão original do meu plano de PRs (seção 4) tinha "papel contratante + schema mínimo de conta" como item isolado — corrigido aqui: não é uma tabela de conta nova, é extensão de permissão sobre `profiles`/identidade existente, decisão que precisa do alinhamento com Miguel antes de schema (fora do que está autorizado agora) |
 | Teste proposto | Anônimo favorita → clica "Solicitar proposta" → vê V08 com retomada exata da intenção pós-signup, usando a MESMA tabela de identidade que já existe para artistas |
-| Responsável | Cherif (schema de permissão/papel) + Claude (UI) — **não autorizado a começar ainda**, depende de alinhamento (seção 4) |
+| Responsável | Miguel (schema de permissão/papel) + Claude (UI) — **não autorizado a começar ainda**, depende de alinhamento (seção 4) |
 
 ### 05 — Contratação inteligente [V09–V13] 🔄 atualizado 02/12
 
@@ -178,7 +178,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Já tem desenho técnico — não propor do zero | `docs/ai/decisions/0015-motor-negociacao-desenho-tecnico-proposta.md`: tabelas `hiring_needs`/`negotiations`/`negotiation_proposals`/`negotiation_events`, isolamento bilateral estrutural, reuso do framework de approval/policy-gate |
 | **Decisão da fundadora (02/12) — RESOLVE o ponto de tensão que esta matriz tinha sinalizado em 01/12** | A fundadora **não aprovou** a recomendação original do ADR 0015 de adiar `casting_projects`/manter `project_id` nullable-sem-FK. Instrução: estrutura formal mínima de projeto é necessária desde já (faseável). **ADR 0015 já revisado** (nova seção "Rodada 2", 02/12): tabela `hiring_projects` real + FK real em `hiring_needs.project_id` + orçamento por papel, mantendo o resto do desenho original (negociação/proposta/isolamento) intocado |
 | Teste proposto | Projeto em sandbox com 2 papéis (DJ+fotógrafo), orçamento global + por papel, 2 bookings vinculados ao mesmo `hiring_project`, comparação de candidatos por papel |
-| Responsável | Cherif (schema `hiring_projects`/`negotiations`, após aprovação final do ADR 0015 revisado) + Claude (UI) |
+| Responsável | Miguel (schema `hiring_projects`/`negotiations`, após aprovação final do ADR 0015 revisado) + Claude (UI) |
 
 ### 06 — Onboarding do artista [V14–V17]
 
@@ -189,7 +189,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Lacuna | Não há etapa "Como funciona sua carreira hoje?" como multi-seleção; profissão única |
 | Risco | Migrar `profession` de valor único para múltiplo tem raio de impacto amplo se não escopado com cuidado |
 | Teste proposto | Completar onboarding com 2 profissões, confirmar que perfil público e `/encontrar` refletem ambas |
-| Responsável | Cherif (schema) + Claude (fluxo) + Fundadora (textos finais) |
+| Responsável | Miguel (schema) + Claude (fluxo) + Fundadora (textos finais) |
 
 ### 07 — Home do artista e chat [V18–V20] 🔄 atualizado 02/12
 
@@ -201,7 +201,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Lacuna | Não há inbox pesquisável; vínculo conversa↔booking nunca escrito; a continuidade com deep link hoje só existe (parcialmente) do lado do artista |
 | Risco | Lançar inbox sem consertar o write-path de `related_booking_id` cria superfície simulada disfarçada de real |
 | Teste proposto | Enviar WhatsApp vinculado a um booking confirmado em sandbox; confirmar que o vínculo é gravado; abrir o deep link a partir do WhatsApp e cair na tela certa do app, testado para artista E contratante |
-| Responsável | Cherif (write-path + deep link) + Claude (UI) |
+| Responsável | Miguel (write-path + deep link) + Claude (UI) |
 
 ### 08 — Carreira: central integrada [V21]
 
@@ -220,7 +220,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Evidência | Enum real: proposta_enviada/aceita/recusada/aguardando_pagamento/concluida/cancelada (6 estados); mobile confirmado só-leitura ("Aceitar, recusar, cancelar, remarcar... ainda não estão disponíveis pelo app") |
 | Lacuna | 6 estados reais vs. ciclo de 11 estágios do plano; sem estado de "hold"/retenção temporária — usado para resolver uma pergunta em aberto do ADR 0015 (ver seção 2, ID 05) |
 | Teste proposto | 2 negociações paralelas pro mesmo cliente via 2 oportunidades→bookings; E2E mobile reusando a mesma server action do web |
-| Responsável | Claude (mobile UI) + Cherif (se houver IA na contraproposta) |
+| Responsável | Claude (mobile UI) + Miguel (se houver IA na contraproposta) |
 
 ### 10 — Agenda [V26–V28]
 
@@ -240,7 +240,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | **Decisão da fundadora (02/12) — requisitos agora mandatórios, não só recomendação minha** | Aprovado o desenho da entidade canônica. Migração deve ter: **sandbox primeiro**, dedup **conservadora**, **trilha de auditoria**, **revisão manual de casos ambíguos**, **backup** e **estratégia de recuperação**. **Nenhuma migration em produção sem aprovação explícita**, mesmo depois de tudo isso validado em sandbox |
 | Infraestrutura adjacente, não confundir | `professional_contact_memories` (ADR 0004) resolve identidade de contato do lado do **artista** (WhatsApp pessoal), não o CRM comercial desta seção — ciclos de vida e titularidade de dado distintos; reaproveitar só o padrão de normalização de telefone/consentimento em duas camadas, nunca fundir as tabelas |
 | Teste proposto | Semear 2 clientes "Marina" distintas (telefones diferentes) nas 3 linhas-origem; rodar backfill em sandbox; confirmar 2 registros distintos, zero fusão incorreta, fila de revisão para casos abaixo do limiar de confiança; simular restauração a partir do backup antes de aprovar o backfill de produção |
-| Responsável | Cherif (schema/dedup/migração) + Claude (UI) + **Fundadora** (aprovação explícita do backfill de produção, separada da aprovação do desenho) |
+| Responsável | Miguel (schema/dedup/migração) + Claude (UI) + **Fundadora** (aprovação explícita do backfill de produção, separada da aprovação do desenho) |
 
 ### 12 — Financeiro [V31–V33]
 
@@ -249,7 +249,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Parcial** (recebimento) + **novo** (parcela/vencimento) |
 | Evidência | Tabela Pix é só recebimento autodeclarado; zero coluna de parcela/vencimento real |
 | Teste proposto | Booking com 2 parcelas de datas customizadas; 1 cobrança gerada por vencimento (idempotente); marcar 1 parcela paga não afeta a 2ª |
-| Responsável | Cherif (schema + automação) + Claude (UI) + Fundadora (redação final da política de auto-cobrança) |
+| Responsável | Miguel (schema + automação) + Claude (UI) + Fundadora (redação final da política de auto-cobrança) |
 
 ### 13 — Contratos inteligentes + DocuSign [V34–V37]
 
@@ -258,7 +258,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Parcial** + **dependência externa** |
 | Evidência | Geração cobre só 3 módulos de cláusula; zero assinatura eletrônica; zero referência a "docusign" em todo o repo (confirmado por grep); nenhuma tela central "Contratos" |
 | Teste proposto | Sandbox DocuSign ponta-a-ponta (2 assinantes, webhook duplicado), regressão de contratos antigos |
-| Responsável | Cherif (webhook/segredos) + Jurídico (cláusulas) + Externo (DocuSign) + Claude (UI central) |
+| Responsável | Miguel (webhook/segredos) + Jurídico (cláusulas) + Externo (DocuSign) + Claude (UI central) |
 
 ### 14 — Materiais inteligentes [V38–V41]
 
@@ -267,7 +267,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Novo** |
 | Evidência | Nenhuma tabela, bucket ou rota — ausência total de domínio (a frase "Placeholders" da auditoria superestimava o que existe) |
 | Teste proposto | Upload de rider novo via WhatsApp → booking já confirmado mantém versão antiga |
-| Responsável | Claude (schema+UI) + Cherif (classificação do material) |
+| Responsável | Claude (schema+UI) + Miguel (classificação do material) |
 
 ### 15 — Career Intelligence [V42–V44]
 
@@ -276,7 +276,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Novo** |
 | Evidência | Comentário no próprio código de produção já exclui deliberadamente "cachê médio" como fora de escopo — achado positivo, nada incorreto para desfazer |
 | Lacuna | Depende de CRM (ID 11) e Financeiro confiável (ID 12) existirem primeiro |
-| Responsável | Cherif (agregação) + Claude (UI) + Fundadora (objetivos) |
+| Responsável | Miguel (agregação) + Claude (UI) + Fundadora (objetivos) |
 
 ### 16 — Comunidade e Doopla Network Intelligence [V45–V49] 🔄 atualizado 02/12
 
@@ -286,7 +286,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Evidência | `community_categories`/`tags`/`profiles`/`topics`/`posts`/`mentions`/`saved_topics`/`notifications` reais; nenhum motor de matching cross-profissional |
 | **Decisão da fundadora (02/12)** | Resolve a dependência cruzada que esta matriz sinalizava: busca real de `/encontrar` (ID 02) vem **primeiro**, como infraestrutura compartilhada; Network Intelligence a reusa depois, nunca um motor próprio |
 | Teste proposto | DJ pede fotógrafo de press kit, sistema retorna com evidência real de portfólio |
-| Responsável | Claude (UI Comunidade) + Cherif (motor, após ID 02 existir) |
+| Responsável | Claude (UI Comunidade) + Miguel (motor, após ID 02 existir) |
 
 ### 17 — Minha equipe [V50–V54] 🔄 atualizado 02/12
 
@@ -296,7 +296,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Evidência | `representations`: vínculo binário, zero coluna de permissão granular; RLS dá acesso total tudo-ou-nada |
 | **Decisão da fundadora (02/12)** | Continuidade app↔WhatsApp (item 8) também cobre **equipes**, não só artista/contratante — deep link de volta relevante também pra quem está na equipe com permissão pra aquela conversa |
 | Risco | Introduzir granularidade sobre uma tabela hoje binária exige reescrever as RLS que já confiam em "representation existe" na mesma migração |
-| Responsável | Cherif (schema/RLS) + Claude (UI) |
+| Responsável | Miguel (schema/RLS) + Claude (UI) |
 
 ### 18 — Painel do Booker [V55–V59] 🔄 atualizado 02/12
 
@@ -317,7 +317,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | **Decisão da fundadora (02/12)** | Memória deve ser funcional, transparente, consultável, corrigível e removível — e deve **diferenciar preferências, fatos, observações, contatos e autorizações** (taxonomia mais granular do que `MemoryKind` cobre hoje). Memória removida nunca pode continuar influenciando resposta futura; retenção legal tratada separadamente |
 | Risco | Como a confirmação está desligada por padrão, nenhuma preferência nova está sendo aprovada por este caminho hoje — a garantia de "removida não influencia mais" precisa ser **reconfirmada com teste específico no momento em que a flag for ligada**, não presumida agora só porque está inerte |
 | Teste proposto | Ligar a flag em sandbox; propor uma preferência; aprovar; confirmar que aparece em `selectContextMemories`; revogar; confirmar que não aparece mais em nenhuma conversa seguinte — view "Minha Doopla" só nasce depois disso validado, não antes |
-| Responsável | Cherif (decidir quando ligar a flag + mapear a taxonomia de 5 categorias pedida contra `MemoryKind` atual) + Fundadora (política de retenção legal) + Claude (UI) |
+| Responsável | Miguel (decidir quando ligar a flag + mapear a taxonomia de 5 categorias pedida contra `MemoryKind` atual) + Fundadora (política de retenção legal) + Claude (UI) |
 
 ### 20 — Assinaturas e ativação [V67–V69] 🔄 atualizado 02/12
 
@@ -327,7 +327,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Evidência | `stripePriceIds: null` em todo plano; **incidente de segurança real já ocorrido**: `confirm_booker_pro_upgrade` tinha grant a `authenticated`, permitindo self-upgrade grátis — corrigido via kill switch (`0099_billing_kill_switch.sql`) |
 | **Decisão da fundadora (02/12) — corrige minha própria recomendação original** | Eu havia recomendado "todo código novo de billing nasce atrás do mesmo guard `billing_enabled`" como padrão suficiente. A fundadora corrige e precisa: **`billing_enabled` sozinho não pode, por si só, conceder um entitlement pago** — a flag liga/desliga a SUPERFÍCIE, mas a concessão real exige confirmação legítima de pagamento (webhook do PSP, quando existir) OU autorização administrativa auditada (ação explícita de alguém no Control Center, com log). A lição do incidente de `confirm_booker_pro_upgrade` era justamente essa: uma flag ligada não deveria, sozinha, ser suficiente pra conceder algo |
 | Teste proposto | Chamar a RPC de upgrade com `billing_enabled=true` e **nenhuma confirmação de pagamento nem ação administrativa** → deve falhar; só com uma das duas evidências presentes → concede, com teste de acesso indevido direto na API (não só pela UI), per item 7 da fundadora |
-| Responsável | Cherif/Externo (PSP) + Fundadora (aprovação de preço) |
+| Responsável | Miguel/Externo (PSP) + Fundadora (aprovação de preço) |
 
 ### 21 — Doopla Control Center [A01–A06]
 
@@ -336,7 +336,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Existente** + **novo** |
 | Evidência | `admin/{agencias,conversation-scenarios,comunidade,usuarios,ia-custo}` reais; `conversation-scenarios` sem baseline/versionamento/bloqueio automático de release |
 | Teste proposto | Rodar um cenário que hoje "passa" e confirmar que nada impediria deploy mesmo com falha crítica |
-| Responsável | Cherif (Intelligence Core/baseline) + Claude (UI) |
+| Responsável | Miguel (Intelligence Core/baseline) + Claude (UI) |
 
 ### 22 — Arquitetura unificada, entrega e validação [W03, A01]
 
@@ -345,19 +345,19 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | Classificação | **Novo** + **existente** |
 | Evidência | Zero event bus/outbox de domínio; `record_product_event` (idempotente, migration 0065) existe mas escopo é analytics, não domínio; `service_role` confirmado nunca exposto client-side |
 | Teste proposto | PoC: padrão de `record_product_event` pra um evento de domínio real entregue 2x, confirmar zero duplicação de efeito colateral |
-| Responsável | Cherif (arquitetura) + Claude (consumo frontend) |
+| Responsável | Miguel (arquitetura) + Claude (consumo frontend) |
 
 ---
 
-## 3. Proposta de contrato de integração com Cherif (Slash AI)
+## 3. Proposta de contrato de integração com Miguel (Slash AI)
 
-**Requisito do plano (item 3) e decisão da fundadora (item 9):** apresentar o contrato de integração e obter alinhamento com Cherif antes de qualquer mudança estrutural. Arquitetura deve contemplar B2C, artistas com equipe própria, marketplace, comunidade, Network Intelligence e operações B2B multiartista — nenhum backend paralelo, duplicação de dados ou implementação concorrente.
+**Requisito do plano (item 3) e decisão da fundadora (item 9):** apresentar o contrato de integração e obter alinhamento com Miguel antes de qualquer mudança estrutural. Arquitetura deve contemplar B2C, artistas com equipe própria, marketplace, comunidade, Network Intelligence e operações B2B multiartista — nenhum backend paralelo, duplicação de dados ou implementação concorrente.
 
-**Este contrato agora também existe como documento próprio**, `docs/master-plan/CONTRATO_INTEGRACAO_CHERIF.md`, para envio direto — conteúdo idêntico ao desta seção, mantido aqui também para quem está lendo o Checkpoint 0 de ponta a ponta.
+**Este contrato agora também existe como documento próprio**, `docs/master-plan/CONTRATO_INTEGRACAO_MIGUEL.md`, para envio direto — conteúdo idêntico ao desta seção, mantido aqui também para quem está lendo o Checkpoint 0 de ponta a ponta.
 
 ### 3.1 O que já está desenhado e não deve ser reproposto
 
-| Interface | Estado real hoje | Design já pendente de aprovação | Ação para Cherif |
+| Interface | Estado real hoje | Design já pendente de aprovação | Ação para Miguel |
 |---|---|---|---|
 | `profile` | Existente (`artist_profiles`, `profiles`) | Decisão 02/12: unificar com perfil de comunidade/`/encontrar`, uma identidade por pessoa, múltiplos papéis por permissão | Reusar como base da identidade única |
 | `visibility` | Parcial (`discovery_enabled`, sem consumidor) | — | Ligar ao motor real de busca (ID 02) |
@@ -381,7 +381,7 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 | `incident` | Parcial (kill switch só de billing) | — | Generalizar |
 | `usage_cost` | Existente, real (`admin/ia-custo`) | — | Reusar |
 
-### 3.2 Recomendação de prioridade para o onboarding de Cherif
+### 3.2 Recomendação de prioridade para o onboarding de Miguel
 
 1. Revisar e, com ChatGPT, aprovar/ajustar o ADR 0015 **completo** (Rodada 1 original + Rodada 2 de 02/12 sobre projetos multiartista) e as pendências do ADR 0012.
 2. `client` (CRM) — com os requisitos de sandbox/dedup/auditoria/backup da decisão 02/12 — é a dependência bloqueante de Financeiro-com-contexto, Career Intelligence e do hub Carreira.
@@ -398,12 +398,12 @@ Construída por 5 verificações paralelas e independentes, cada uma lendo o có
 
 | # | PR | IDs atendidos | Responsável | Status |
 |---|---|---|---|---|
-| 1 | **CI mobile**: lint, typecheck, testes e builds de **desenvolvimento** (não produção) | 09, critério T14 do anexo Cherif | Claude | **Autorizado, pode começar já** |
-| 2 | **Unificação visual** dos componentes de perfil (`/[slug]` e overlay de `/encontrar` passam a usar o mesmo componente de UI), **sem alterar o modelo de dados** antes do alinhamento com Cherif | 03 | Claude | **Autorizado, pode começar já** |
+| 1 | **CI mobile**: lint, typecheck, testes e builds de **desenvolvimento** (não produção) | 09, critério T14 do anexo Miguel | Claude | **Autorizado, pode começar já** |
+| 2 | **Unificação visual** dos componentes de perfil (`/[slug]` e overlay de `/encontrar` passam a usar o mesmo componente de UI), **sem alterar o modelo de dados** antes do alinhamento com Miguel | 03 | Claude | **Autorizado, pode começar já** |
 | 3 | **Hub Carreira** com escopo reduzido — linkar só o que já existe hoje (Bookings, Contratos, Minha equipe) | 08 | Claude | **Autorizado, pode começar já** |
 | 4 | **Planejamento** da evolução visual do painel do booker (mapa de telas, proposta de componentes a reusar do shell atual — ainda não é a implementação) | 18 | Claude | **Autorizado, pode começar já** (planejamento; implementação em PRs futuros) |
 
-**Explicitamente não autorizado sem revisão específica adicional** (item 10, segunda metade): migrations de produção, qualquer mudança estrutural de runtime, billing real, o motor de negociação novo do ADR 0015. Isso inclui os itens que meu plano de 01/12 listava como "pode começar já" e que esta revisão corrige: corrigir `related_booking_id` (toca runtime do Cherif), papel contratante + schema (toca schema/identidade), entidade `clients` (migration) — todos ficam para depois do alinhamento com Cherif (seção 3) e, no caso de `clients`, depois da sandbox completa (seção 2, ID 11).
+**Explicitamente não autorizado sem revisão específica adicional** (item 10, segunda metade): migrations de produção, qualquer mudança estrutural de runtime, billing real, o motor de negociação novo do ADR 0015. Isso inclui os itens que meu plano de 01/12 listava como "pode começar já" e que esta revisão corrige: corrigir `related_booking_id` (toca runtime do Miguel), papel contratante + schema (toca schema/identidade), entidade `clients` (migration) — todos ficam para depois do alinhamento com Miguel (seção 3) e, no caso de `clients`, depois da sandbox completa (seção 2, ID 11).
 
 Cada PR autorizado segue o processo que o plano exige: screenshots antes/depois quando houver mudança visual, mapa de rotas afetadas, IDs do plano atendidos, teste de regressão funcional, nenhuma promessa de ação externa real durante testes.
 
@@ -416,7 +416,7 @@ Atualizado em 02/12 — itens resolvidos pela revisão marcados como tal; apenas
 | # | Pendência | Status |
 |---|---|---|
 | 1 | Home real (`/`) vs. mock V01 | **RESOLVIDO (02/12):** Home preservada; V01 é do app mobile |
-| 2 | Duas implementações de "perfil de artista" (`/[slug]` vs. overlay de `/encontrar`) | **RESOLVIDO parcialmente (02/12):** unificação visual autorizada já (PR #2, seção 4); unificação de dado/identidade aguarda alinhamento com Cherif |
+| 2 | Duas implementações de "perfil de artista" (`/[slug]` vs. overlay de `/encontrar`) | **RESOLVIDO parcialmente (02/12):** unificação visual autorizada já (PR #2, seção 4); unificação de dado/identidade aguarda alinhamento com Miguel |
 | 3 | Migração do CRM toca 3 caminhos de intake, irreversível em produção | **RESOLVIDO com requisitos explícitos (02/12):** sandbox, dedup conservadora, auditoria, backup, recuperação — todos agora mandatórios, não recomendação minha; aprovação de produção continua pendente, à parte |
 | 4 | Memória nunca ligada ao runtime; `revokeMemory` não apaga fisicamente | **Parcialmente esclarecido (02/12, seção 1.5):** está mais conectada ao código do que eu havia registrado, mas funcionalmente desligada por flag. Ainda em aberto: quando ligar a flag, e a taxonomia de 5 categorias pedida pela fundadora precisa ser desenhada contra `MemoryKind` atual |
 | 5 | Incidente de segurança já ocorrido em billing | **Requisito sharpened (02/12):** não basta o guard `billing_enabled` — exige confirmação de pagamento ou autorização administrativa auditada (ID 20) |

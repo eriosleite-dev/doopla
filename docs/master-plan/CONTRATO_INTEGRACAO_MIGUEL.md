@@ -1,8 +1,8 @@
-# Contrato de integração proposto — Cherif (Slash AI)
+# Contrato de integração proposto — Miguel (Slash AI)
 
 - **Data:** 2026-12-02
 - **Autor:** Claude Code (Principal AI Engineer, per `docs/ai/AI_ENGINEERING_CHARTER.md`)
-- **Contexto:** extraído da seção 3 de `docs/master-plan/CHECKPOINT_0_RECONCILIACAO.md`, para envio direto a Cherif/Slash AI e revisão do ChatGPT (Head of AI), conforme decisão da fundadora de 02/12/2026 (item 9: "antes de alterações estruturais, apresentar o contrato de integração e obter alinhamento com Cherif").
+- **Contexto:** extraído da seção 3 de `docs/master-plan/CHECKPOINT_0_RECONCILIACAO.md`, para envio direto a Miguel (Slash AI) e revisão do ChatGPT (Head of AI), conforme decisão da fundadora de 02/12/2026 (item 9: "antes de alterações estruturais, apresentar o contrato de integração e obter alinhamento com Miguel").
 - **Escopo exigido pela fundadora:** a arquitetura deve contemplar representação B2C, artistas com equipes próprias, marketplace, comunidade, Network Intelligence e operações B2B multiartista. **Nenhum backend paralelo, duplicação de dados ou implementação concorrente.**
 - **Documentos relacionados, leitura obrigatória antes de qualquer schema novo:**
   - `docs/ai/AI_ENGINEERING_CHARTER.md` — acordo-mãe entre ChatGPT (Head of AI) e Claude Code
@@ -14,7 +14,7 @@
 
 Este documento **não é uma autorização de implementação**. É a proposta de contrato a ser revisada e alinhada antes de qualquer migration ou código estrutural novo — mesma regra do Checkpoint 0.
 
-> **Pendência registrada em 02/12/2026 (ainda não desenvolvida neste documento — ver Task #25 da sessão):** a fundadora pediu que a ação "Comparar com outros talentos" (estrelinhas, perfil individual de `/encontrar` — ver `docs/ai/decisions/0016-principio-ux-ia-reduz-interface-manual.md` §8), incluindo sua camada operacional (consultar disponibilidade, negociar condições, apresentar propostas), seja alinhada com a arquitetura de inteligência do Cherif. Isto não é uma decisão de engenharia unilateral — já está coberto, em princípio, pelas linhas `negotiation`/`availability`/`recommendation` da matriz da seção 1 abaixo (todas apontando pra ADR 0015), mas precisa de uma seção própria quando este contrato for atualizado com o pilar "Booking Ativo", pra deixar explícito que o "Comparar" do contratante é a mesma peça de arquitetura, não uma funcionalidade paralela.
+> **Pendência registrada em 02/12/2026 (ainda não desenvolvida neste documento — ver Task #25 da sessão):** a fundadora pediu que a ação "Comparar com outros talentos" (estrelinhas, perfil individual de `/encontrar` — ver `docs/ai/decisions/0016-principio-ux-ia-reduz-interface-manual.md` §8), incluindo sua camada operacional (consultar disponibilidade, negociar condições, apresentar propostas), seja alinhada com a arquitetura de inteligência do Miguel. Isto não é uma decisão de engenharia unilateral — já está coberto, em princípio, pelas linhas `negotiation`/`availability`/`recommendation` da matriz da seção 1 abaixo (todas apontando pra ADR 0015), mas precisa de uma seção própria quando este contrato for atualizado com o pilar "Booking Ativo", pra deixar explícito que o "Comparar" do contratante é a mesma peça de arquitetura, não uma funcionalidade paralela.
 
 ---
 
@@ -22,7 +22,7 @@ Este documento **não é uma autorização de implementação**. É a proposta d
 
 Cruzamento entre as interfaces conceituais já listadas em `DOOPLA_AI_ENGINEERING_SCOPE.md` (seção 2 daquele documento), o estado real de código hoje (verificado por leitura direta, documentado no Checkpoint 0 seção 2) e os ADRs que já têm desenho técnico pendente de aprovação:
 
-| Interface | Estado real hoje | Design já pendente de aprovação | Ação para Cherif |
+| Interface | Estado real hoje | Design já pendente de aprovação | Ação para Miguel |
 |---|---|---|---|
 | `profile` | Existente (`artist_profiles`, `profiles`) | Decisão da fundadora (02/12): unificar com perfil de comunidade/`/encontrar`; uma identidade por pessoa, múltiplos papéis por permissão (nunca cadastro separado por papel) | Reusar como base da identidade única |
 | `visibility` | Parcial (`discovery_enabled`, sem consumidor) | — | Ligar ao motor real de busca quando este existir |

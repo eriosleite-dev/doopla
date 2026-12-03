@@ -3,7 +3,7 @@
 - **Criado em:** 2026-12-03, por Claude Code (Principal AI Engineer), a partir do pedido completo da fundadora ("DOOPLA — MASTER UPGRADE DO ONBOARDING", 15 seções) + seu complemento imediato (toda etapa é pulável e editável depois).
 - **Natureza deste documento:** auditoria + proposta, exatamente como pedido na seção 15 do texto original — **não é autorização de implementação**. Nenhuma migration, automação comercial ou publicação em produção acontece a partir deste documento sozinho.
 - **Método:** cada afirmação abaixo vem de leitura direta do código (três auditorias dedicadas: fluxo de cadastro web, configurações web em `/dashboard/perfil/*` e correlatos, app nativo), nunca de suposição a partir de nomes de rota.
-- **Relacionado:** ADR 0017 (DNA Criativo — arquitetura de memória/afinidade que as seções 02/03/14 abaixo alimentam); ADR 0004/0012 (memória, supersessão); ADR 0015 (Booking Ativo); `CONTRATO_INTEGRACAO_CHERIF.md`.
+- **Relacionado:** ADR 0017 (DNA Criativo — arquitetura de memória/afinidade que as seções 02/03/14 abaixo alimentam); ADR 0004/0012 (memória, supersessão); ADR 0015 (Booking Ativo); `CONTRATO_INTEGRACAO_MIGUEL.md`.
 
 ## Como ler este documento
 
@@ -53,7 +53,7 @@ Verdicto por seção: **Existe e funciona** / **Existe parcialmente** / **Não e
 
 ### §10 — Contratos
 
-**Não existe como configuração/preferência.** O que existe (`pro-generate-contract-form.tsx`) é geração por booking individual, parcial de propósito ("pagamento e cancelamento ainda não entram — dependem de validação jurídica em andamento"), sem opção de upload de contrato próprio, sem qualquer referência a DocuSign (zero no repositório inteiro). **Maior dependência externa de todo o pacote** — já registrado assim no contrato Cherif (seção 2 de lá): fornecedor, preço por envelope e revisão jurídica são bloqueios comerciais antes de qualquer linha de código, não um problema de engenharia.
+**Não existe como configuração/preferência.** O que existe (`pro-generate-contract-form.tsx`) é geração por booking individual, parcial de propósito ("pagamento e cancelamento ainda não entram — dependem de validação jurídica em andamento"), sem opção de upload de contrato próprio, sem qualquer referência a DocuSign (zero no repositório inteiro). **Maior dependência externa de todo o pacote** — já registrado assim no contrato Miguel (seção 2 de lá): fornecedor, preço por envelope e revisão jurídica são bloqueios comerciais antes de qualquer linha de código, não um problema de engenharia.
 
 ### §11 — Calibração da representante
 
