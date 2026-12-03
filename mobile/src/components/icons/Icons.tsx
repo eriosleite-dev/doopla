@@ -1,4 +1,4 @@
-import Svg, { Path, Circle } from 'react-native-svg';
+import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import type { IconProps } from './types';
 
 // Ícones convertidos 1:1 dos <svg> inline de dooplaapphome.html
@@ -251,6 +251,84 @@ export function BookmarkIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth 
         strokeLinejoin="round"
         fill={filled ? color : 'none'}
       />
+    </Svg>
+  );
+}
+
+// Direção visual full-bleed do perfil (03/12/2026) — mesmos ícones
+// (mesmo viewBox, mesmo path) do perfil individual no Web
+// (src/app/encontrar/page.tsx), convertidos pra react-native-svg, pra
+// manter a paridade visual entre as duas plataformas pedida pela
+// fundadora. HeartIcon segue o mesmo padrão de "filled" do
+// BookmarkIcon acima (favoritar, não salvar tópico).
+export function HeartIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth = 2, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'}>
+      <Path d="M12 20.5s-7.5-4.6-9.7-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.7 5.5c-2.2 4.4-9.7 9-9.7 9Z" stroke={color} strokeWidth={strokeWidth} />
+    </Svg>
+  );
+}
+
+export function ShareIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth = 2.2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 16V4M7 8l5-5 5 5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function StarIcon({ size = DEFAULT_SIZE, color = '#fff' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20" fill={color}>
+      <Path d="M10 1.5l2.47 5.4 5.93.6-4.46 3.98 1.27 5.82L10 14.9l-5.21 2.4 1.27-5.82L1.6 7.5l5.93-.6L10 1.5Z" />
+    </Svg>
+  );
+}
+
+// Estrelinhas = ação inteligente iniciada pelo usuário (ADR 0016 §8,
+// mesmo princípio do Web) — nunca confundir com os "olhinhos" do
+// mascote, que são a sugestão espontânea da IA.
+export function SparklesIcon({ size = DEFAULT_SIZE, color = '#fff' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Path d="M11 2.5c.18 2.29 1.9 4.01 4.19 4.19a.31.31 0 0 1 0 .62c-2.29.18-4.01 1.9-4.19 4.19a.31.31 0 0 1-.62 0c-.18-2.29-1.9-4.01-4.19-4.19a.31.31 0 0 1 0-.62c2.29-.18 4.01-1.9 4.19-4.19a.31.31 0 0 1 .62 0Z" />
+      <Path d="M18.3 13.2c.11 1.37 1.14 2.4 2.51 2.51a.19.19 0 0 1 0 .38c-1.37.11-2.4 1.14-2.51 2.51a.19.19 0 0 1-.38 0c-.11-1.37-1.14-2.4-2.51-2.51a.19.19 0 0 1 0-.38c1.37-.11 2.4-1.14 2.51-2.51a.19.19 0 0 1 .38 0Z" />
+    </Svg>
+  );
+}
+
+export function VerifiedCheckIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth = 3.4 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M5 13l4.5 4.5L19 7" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+export function MapPinIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={12} cy={10} r={2.5} stroke={color} strokeWidth={strokeWidth} />
+    </Svg>
+  );
+}
+
+export function InstagramIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth = 1.8 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3} y={3} width={18} height={18} rx={5} stroke={color} strokeWidth={strokeWidth} />
+      <Circle cx={12} cy={12} r={4} stroke={color} strokeWidth={strokeWidth} />
+      <Circle cx={17.3} cy={6.7} r={0.6} fill={color} />
+    </Svg>
+  );
+}
+
+export function CalendarIcon({ size = DEFAULT_SIZE, color = '#fff', strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3} y={5} width={18} height={16} rx={2} stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M3 10h18M8 3v4M16 3v4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
