@@ -71,5 +71,6 @@ Nenhum documento vivo registrava em qual fase o projeto está — corrigido em 0
 - Contrato de integração com Miguel: `docs/master-plan/CONTRATO_INTEGRACAO_MIGUEL.md`
 - Master Upgrade do Onboarding (auditoria, protótipos, benchmarks): `docs/master-plan/ONBOARDING_MASTER_UPGRADE_2026-12.md`
 - Modelo comercial definitivo (planos, preços, catálogo, unit economics): `docs/master-plan/MODELO_COMERCIAL_2026-12.md`
+- **Especificação comercial omnicanal — auditoria de código real completa (03/12, branch `commercial-catalog-spec`):** 9 achados críticos (`plans.ts`/`market.ts` desatualizados, Elite ausente do schema, "Booker Pro" é 4º eixo comercial não reconciliado, Termos de Uso em conflito com a autonomia planejada, Contratos/prospecção ativa sem gate), arquitetura de entitlements proposta, ordem recomendada de implementação. Screenshots pendentes de decisão da fundadora. `docs/master-plan/ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`
 - Documentos originais (histórico, não editados): `docs/master-plan/originais/`
 - Reconciliação completa dos originais (03/12): `docs/master-plan/RECONCILIACAO_ROADMAP_MESTRE_2026-12.md`
