@@ -575,7 +575,7 @@
 @media (min-width:1024px){
   .detailCta {
     left:auto; display:flex; flex-direction:column; align-items:flex-end;
-    padding:0 56px calc(48px + env(safe-area-inset-bottom));
+    padding:0 56px calc(78px + env(safe-area-inset-bottom));
   }
 }
 /* Achado da fundadora (rodada 2 — 02/12/2026): "deve ser vermelho
