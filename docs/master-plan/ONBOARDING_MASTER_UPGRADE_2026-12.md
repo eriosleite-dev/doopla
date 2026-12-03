@@ -153,7 +153,7 @@ A fundadora autorizou avançar para desenho de interfaces, especificação e pro
 3. ⬜ Cadastro aplicativo nativo — não iniciado, não urgente (app nativo mantém cadastro próprio futuro, nunca limitado ao site — ver §C). Ver também item 7 da lista de novos protótipos abaixo ("Onboarding nativo").
 4. ✅ Primeiro acesso ao dashboard — [protótipo "Primeiro acesso e autonomia"](https://claude.ai/artifact/McGtSAeuF3667ibwhLkkDp), reconstruído dentro da estrutura real do dashboard (rodada 3, 03/12).
 5. ✅ Configuração de autonomia — mesmo protótipo do item 4, simplificado (rodada 3): 8 capacidades em linguagem humana, sem selo "Em breve" repetido, com distinções de escopo explícitas. Ainda em refinamento conforme a fundadora avaliar.
-6. ⬜ Desenvolvimento progressivo do perfil.
+6. ✅ Desenvolvimento progressivo do perfil — [protótipo](https://claude.ai/artifact/D2FpJeZrwLpoKoSnkLZhYs), dentro da estrutura real de "Perfil e trabalho" (`/dashboard/perfil/dados`): perfil evolui por conversa (propor → confirmar, olhinhos) sem nunca impedir edição direta; proveniência de cada campo sempre visível (declarado vs. via conversa).
 7. ⬜ Universo criativo e referências — núcleo já coberto pelo item 2 (etapa "O que te inspira?"); evolução progressiva pós-onboarding ainda não desenhada.
 8. ⬜ Materiais profissionais.
 9. ⬜ Estratégia comercial.
