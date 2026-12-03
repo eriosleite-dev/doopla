@@ -368,8 +368,20 @@
    suficiente mesmo no estado recolhido (ver .body acima).
    ATUALIZAÇÃO (rodada 3): desktop agora também tem .body como overlay
    (ver abaixo), então precisa da MESMA folga acima do painel — sem
-   isso os pontos ficariam atrás do nome em qualquer largura. */
+   isso os pontos ficariam atrás do nome em qualquer largura.
+   ATUALIZAÇÃO (rodada 5): "reposicionar os indicadores pra não
+   interferir nas informações" — desktop encolheu o piso de .body
+   (40%→22%), mas o CONTEÚDO real (nome+bio+especialidades+canais+nota
+   de IA, tudo sempre visível) ainda ocupa bem mais que 22% de
+   qualquer tela — por isso aqui é um valor em px medido direto no
+   layout renderizado (não um % do piso, que ficaria embaixo demais e
+   atrás do texto). Valor medido direto no layout renderizado (1440×900,
+   bio+especialidades+canais+nota de IA sempre visíveis): o topo do
+   bloco de texto (nome+avaliação) fica a 351px do rodapé — 370px dá
+   uma folga limpa de 20px acima disso, sem sobra vazia maior que
+   isso entre o topo do painel e o logo. */
 .dotPagination { position:absolute; left:0; right:0; bottom:calc(40% + 16px); display:flex; justify-content:center; gap:5px }
+@media (min-width:1024px){ .dotPagination { bottom:370px } }
 .dot { width:5px; height:5px; border-radius:50%; background:rgba(251,249,242,.45) }
 .dotActive { background:#fbf9f2; width:14px; border-radius:3px }
 
@@ -410,8 +422,35 @@
     rgba(12,11,11,.12) 90%,
     transparent 100%);
 }
-@media (min-width:1024px){ .body { padding:56px 64px 150px } }
+/* Rodada 5 (03/12/2026) — refino de composição SÓ no desktop (achado
+   da fundadora: "a distribuição dos elementos ainda não está
+   sofisticada"). min-height bem menor (40%→22%) + padding-bottom bem
+   menor (CTA deixou de precisar de uma faixa alta reservada — ver
+   .detailCta abaixo, vira um elemento compacto no canto, não uma
+   barra) — o painel de texto fica ancorado perto do rodapé de
+   verdade, não ocupando metade da tela. Degradê próprio, mais curto
+   (tudo que antes acontecia em 0–90% da altura agora acontece em
+   0–52%) — "degradê suave, preservando a fotografia": a maior parte
+   de cima da foto fica intocada, só a faixa onde o texto realmente
+   fica ganha contraste. */
+@media (min-width:1024px){
+  .body {
+    min-height:22%; padding:40px 56px 64px;
+    background:linear-gradient(to top,
+      #0c0b0b 0%,
+      rgba(12,11,11,.94) 10%,
+      rgba(12,11,11,.8) 22%,
+      rgba(12,11,11,.52) 36%,
+      rgba(12,11,11,.22) 46%,
+      transparent 52%);
+  }
+}
 .bodyTopRow { display:flex; align-items:center; justify-content:space-between; gap:10px }
+/* Achado da fundadora (rodada 5): "avaliação próxima ao nome, evitando
+   que fique isolada no extremo direito" — só no desktop, onde
+   space-between (mobile) esticaria os dois pontos a até 1800px+ de
+   distância. */
+@media (min-width:1024px){ .bodyTopRow { justify-content:flex-start; gap:14px } }
 /* "o nome artístico deve ter maior destaque" — bem maior que antes
    (20-24px → 26-40px), principal elemento tipográfico da tela. */
 /* text-shadow — segunda camada de legibilidade (depois do degradê de
@@ -425,6 +464,15 @@
 .bodyCategory { color:rgba(251,249,242,.65); font:600 14.5px Inter,sans-serif; margin:8px 0 0; text-shadow:0 1px 8px rgba(0,0,0,.5) }
 .bodyLocation { display:flex; align-items:center; gap:4px; color:rgba(251,249,242,.6); font-size:13px; margin:4px 0 0; text-shadow:0 1px 8px rgba(0,0,0,.5) }
 .bodyBio { color:#fbf9f2; font-size:15px; line-height:1.65; margin:20px 0 0; max-width:640px; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+/* Rodada 5 — ritmo vertical mais compacto SÓ no desktop (composição
+   "editorial, minimalista", painel menor — ver .body acima). Mesmo
+   conteúdo, mesma funcionalidade ("preservar as funcionalidades" —
+   nada escondido/removido), só menos espaço entre cada bloco. */
+@media (min-width:1024px){
+  .bodyCategory { margin-top:6px }
+  .bodyLocation { margin-top:3px }
+  .bodyBio { margin-top:12px; max-width:560px }
+}
 /* "Ler biografia completa" — só aparece quando o texto realmente
    transborda 3 linhas (medido em runtime, ver page.tsx); com o dado
    fictício de hoje (bios de 1 frase) isso nunca acontece, de
@@ -448,6 +496,11 @@
 .channelsRow { display:flex; flex-wrap:wrap; gap:16px; margin:14px 0 0 }
 .channelItem { display:flex; align-items:center; gap:6px; color:rgba(251,249,242,.7); font-size:13px }
 .channelsNote { color:rgba(251,249,242,.5); font-size:12px; font-style:italic; margin:16px 0 0 }
+@media (min-width:1024px){
+  .profileSection { margin-top:14px }
+  .channelsRow { margin-top:10px }
+  .channelsNote { margin-top:10px }
+}
 
 /* IA contextual discreta (achado: "a identidade da inteligência
    artificial deve aparecer de forma discreta e contextual quando
@@ -463,6 +516,7 @@
 .aiNoteEye { width:12px; height:12px; border-radius:50%; background:#fbf9f2; display:flex; align-items:center; justify-content:center }
 .aiNoteEyePupil { width:5px; height:5px; border-radius:50%; background:#121110 }
 .aiNoteText { color:rgba(251,249,242,.8); font-size:13px; line-height:1.5; margin:0 }
+@media (min-width:1024px){ .aiNote { margin-top:14px; max-width:560px } }
 
 /* "Comparar com outros talentos" (achado da fundadora, 02/12/2026) —
    estrelinhas = ação iniciada pelo usuário (ADR 0016 §8), sempre
@@ -482,6 +536,13 @@
   width:100%; max-width:480px; margin:-6px auto 14px; color:rgba(251,249,242,.7); font-size:12.5px; line-height:1.5; text-align:center;
 }
 @media (min-width:640px){ .compareActionSummary { max-width:560px } }
+/* Rodada 5 — desktop: some o max-width/centralização (o pai
+   .detailCta vira flex column align-items:flex-end, ver abaixo), fica
+   do tamanho do próprio conteúdo, alinhado à direita, acima do botão
+   agora compacto. */
+@media (min-width:1024px){
+  .compareAction, .compareActionSummary { width:auto; max-width:280px; margin:0 0 8px; justify-content:flex-end; text-align:right }
+}
 
 /* CTA. Fixo no rodapé da TELA em qualquer largura (position:fixed —
    funciona mesmo estando aninhado dentro de .body, porque fixed ignora
@@ -504,7 +565,19 @@
   position:fixed; left:0; right:0; bottom:0; z-index:160;
   padding:12px 20px calc(14px + env(safe-area-inset-bottom));
 }
-@media (min-width:1024px){ .detailCta { padding:20px 40px calc(22px + env(safe-area-inset-bottom)) } }
+/* Rodada 5 (03/12/2026) — achado da fundadora: "no desktop, pode ficar
+   no canto inferior direito, integrado à fotografia... reduzir
+   largura e altura". .detailCta vira um invólucro compacto ancorado
+   no canto (flex column, alinhado à direita), não mais uma barra que
+   atravessa a tela inteira — ver .detailCtaButton/.compareAction
+   abaixo, que perdem o max-width "de barra" e ganham tamanho de botão
+   de canto de verdade. */
+@media (min-width:1024px){
+  .detailCta {
+    left:auto; display:flex; flex-direction:column; align-items:flex-end;
+    padding:0 56px calc(48px + env(safe-area-inset-bottom));
+  }
+}
 /* Achado da fundadora (rodada 2 — 02/12/2026): "deve ser vermelho
    Doopla, com texto e ícone brancos... não utilizar botão branco ou
    off-white". ATUALIZAÇÃO (rodada 3): valia só pro mobile até agora;
@@ -515,6 +588,10 @@
   background:#e2291c; color:#fbf9f2; border:0; border-radius:12px; padding:16px; font:700 15px Inter,sans-serif; cursor:pointer;
 }
 @media (min-width:640px){ .detailCtaButton { max-width:560px } }
+/* Rodada 5 — "reduzir a largura e a altura do botão... pode ficar no
+   canto inferior direito, integrado à fotografia": tamanho de botão
+   de verdade (não de barra), width:auto em vez de 100%/max-width. */
+@media (min-width:1024px){ .detailCtaButton { width:auto; max-width:none; padding:13px 26px; font-size:14px; border-radius:10px } }
 .detailCtaButton:disabled { opacity:.6; cursor:default }
 
 .placeholderTile { height:100%; display:flex; align-items:center; justify-content:center; gap:8px; color:#ff796c; background:linear-gradient(135deg,#2a1210,#181110) }
