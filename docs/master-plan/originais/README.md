@@ -10,11 +10,11 @@ a reconciliação do Roadmap Mestre contra as decisões originais.
 - `DOOPLA_APP_MASTER_PLAN.md` — especificação de produto e implementação,
   v1.1, 01/12/2026. 22 seções + 4 anexos.
 - `DOOPLA_AI_ENGINEERING_SCOPE.md` — escopo de engenharia de IA proposto,
-  v1.1, 01/12/2026, endereçado a "Cherif Khalifa / Slash AI". **Nota:** este
-  nome diverge de "Miguel", usado em toda a documentação atual
-  (`CONTRATO_INTEGRACAO_MIGUEL.md` e outros) desde a correção da fundadora
-  em 02/12 ("o nome não é Cherif é Miguel") — divergência registrada, não
-  resolvida unilateralmente aqui; ver pergunta feita à fundadora em 03/12.
+  v1.1, 01/12/2026, endereçado a "Cherif Khalifa / Slash AI". **Confirmado
+  pela fundadora (03/12):** Miguel é Cherif Khalifa — mesma pessoa, nome
+  preferido no dia a dia. A documentação atual (`CONTRATO_INTEGRACAO_MIGUEL.md`
+  e demais) usa corretamente só "Miguel"; nenhuma mudança de nomenclatura
+  necessária.
 
 Preservados aqui **verbatim**, sem edição — fonte de verdade original pra
 qualquer reconciliação futura. Não editar estes dois arquivos; decisões
