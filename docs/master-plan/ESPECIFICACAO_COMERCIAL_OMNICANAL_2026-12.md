@@ -1,8 +1,8 @@
 # Especificação comercial omnicanal — planos Doopla (em preparação)
 
 - **Branch isolada:** `commercial-catalog-spec`, a pedido explícito da fundadora ("preparar a especificação comercial dos três planos e sua implementação omnicanal em um PR separado").
-- **Status:** esqueleto criado em 03/12/2026. As seções abaixo marcadas **[PENDENTE]** ainda precisam do trabalho de auditoria/levantamento real — este documento ainda não é a entrega completa pedida.
-- **Base de decisão:** `docs/master-plan/MODELO_COMERCIAL_2026-12.md` (estrutura de planos/preços/catálogo já definitiva).
+- **Status:** esqueleto criado em 03/12/2026, inventário de superfícies ampliado na mesma data (2ª rodada) com comunidade e benefícios como superfícies próprias — a pedido explícito da fundadora, repetido em duas mensagens. As seções abaixo marcadas **[PENDENTE]** ainda precisam do trabalho de auditoria/levantamento real — este documento ainda não é a entrega completa pedida.
+- **Base de decisão:** `docs/master-plan/MODELO_COMERCIAL_2026-12.md` (estrutura de planos/preços/catálogo já definitiva, agora como matriz auditável em §2, com modelo financeiro completo em §5).
 - **Autorização:** documental e de especificação apenas. Não autoriza migration, ativação de cobrança, alteração de assinatura real, merge ou deploy.
 
 ## 1. Inventário de superfícies afetadas [PENDENTE — auditoria de código necessária]
@@ -17,6 +17,8 @@ Lista de partida (da instrução da fundadora, seção 9), cada uma precisa de u
 | Dashboard do artista | — | — | Não |
 | Painel do booker | — | — | Não |
 | Minha equipe | — | — | Não |
+| **Comunidade** | — | — | Não |
+| **Benefícios** | — | — | Não |
 | Configurações de assinatura | — | — | Não |
 | App iOS | — | — | Não |
 | App Android | — | — | Não |
@@ -27,9 +29,11 @@ Lista de partida (da instrução da fundadora, seção 9), cada uma precisa de u
 | FAQ/suporte | — | — | Não |
 | Documentação técnica/comercial | — | — | Não |
 
-## 2. Matriz de funcionalidades por plano [RASCUNHO — ver `MODELO_COMERCIAL_2026-12.md` §3 pra prosa completa]
+**Comunidade e benefícios são duas linhas distintas, nunca uma só** — reflete a decisão da fundadora de que acesso à comunidade (Básico+) e acesso a benefícios exclusivos (Pro+) são coisas diferentes (`MODELO_COMERCIAL_2026-12.md` §1). "Dashboard do artista" e "painel do booker" cobrem web desktop e web mobile responsivo — não é uma superfície própria separada, salvo se a auditoria encontrar uma divergência real de comportamento entre os dois.
 
-Converter a prosa de `MODELO_COMERCIAL_2026-12.md` §3 numa matriz funcionalidade × plano (linhas = funcionalidade, colunas = Doopla/Pro/Elite/Agências, célula = incluído/não incluído/capacidade diferenciada) — formato melhor pra desenvolvimento e pra QA do que a lista em prosa. **[PENDENTE]**
+## 2. Matriz de funcionalidades por plano [PARCIALMENTE RESOLVIDO — ver `MODELO_COMERCIAL_2026-12.md` §2]
+
+A matriz funcionalidade × plano já existe pra Doopla/Pro/Elite em `MODELO_COMERCIAL_2026-12.md` §2 (célula Sim/Não/capacidade diferenciada) — não precisa ser recriada aqui. Falta **[PENDENTE]**: (a) coluna própria pra Agências (hoje só descrita em prosa, §2 do mesmo documento); (b) mapear cada linha da matriz pra uma chave real de entitlement (extensão de `subscription_entitlement`, ver seção 4 abaixo) — a matriz comercial e a chave de código ainda não têm correspondência 1:1 documentada.
 
 ## 3. Diferença entre funcionalidades existentes e futuras [PENDENTE]
 
@@ -45,7 +49,7 @@ Assinantes atuais nos preços antigos (R$29,90/R$69,90, se algum existir em prod
 
 ## 6. Dependências de implementação [PENDENTE]
 
-Depende de: alinhamento Miguel/ChatGPT sobre arquitetura de entitlements; medição real de custo (`usage_cost`) antes de fixar limites quantitativos; decisão de provedor de pagamento/billing (não escolhido, ver Anexo C do Master Plan original).
+Depende de: alinhamento Miguel/ChatGPT sobre arquitetura de entitlements; medição real de custo (`usage_cost`) antes de fixar limites quantitativos — modelo financeiro de planejamento já entregue (`MODELO_COMERCIAL_2026-12.md` §5, 23 componentes de custo), mas ainda não é telemetria real, não reduz esta pendência, só a instrumenta; decisão de provedor de pagamento/billing (Stripe explicitamente não integrado agora, ver §5 do mesmo documento — não escolhido como decisão final, ver Anexo C do Master Plan original).
 
 ## 7. Screenshots desktop/mobile/app [PENDENTE]
 
