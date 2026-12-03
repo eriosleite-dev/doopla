@@ -47,7 +47,8 @@
 - Revisão do ChatGPT (Head of AI) e alinhamento com Miguel sobre o modelo de sete dimensões da memória (ADR 0017 §2–4) — bloqueia Network Intelligence e DNA Criativo saírem de "planejado" pra "implementado".
 - Motor de negociação agêntica (ADR 0015) — não aprovado, bloqueia toda capacidade operacional de booking/negociação, logo também bloqueia qualquer um dos 11 aprendizados de benchmark que dependa de execução real (import automático de oportunidades, conferência automática de contratos, continuidade operacional).
 - Atualização e envio de `CONTRATO_INTEGRACAO_MIGUEL.md` a Miguel (Task #25 da sessão) — ainda pendente, é o veículo formal pra Network Intelligence entrar como pilar próprio no contrato dele.
-- Preços/limites definitivos de plano, regra de contagem de uso razoável, taxas DocuSign — seguem como pendência comercial aberta (Anexo C do App Plan), a decisão de hoje fixa o *formato* (assinatura, sem créditos) mas não os números.
+- ~~Preços/limites definitivos de plano~~ — **resolvido em 03/12** (ver `MODELO_COMERCIAL_2026-12.md`): 3 planos individuais + Agências, preços fixados, catálogo por plano definido. Segue pendente só a parte quantitativa (limites exatos de mensagens/colaboradores/prospecções/etc.), explicitamente adiada até medição real de custo — não é uma lacuna, é uma sequência deliberada.
+- Taxas DocuSign e regra de contagem de uso razoável — seguem como pendência comercial aberta (Anexo C do App Plan original).
 
 ## 6. O que isto não é
 

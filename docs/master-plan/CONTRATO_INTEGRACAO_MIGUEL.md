@@ -54,7 +54,7 @@ Zero integração hoje (confirmado por grep em todo o repositório — nenhuma o
 
 1. **Revisar e aprovar (com ChatGPT) o ADR 0015 completo** — Rodada 1 original + Rodada 2 de 02/12 sobre `hiring_projects`/projetos multiartista — e as pendências do ADR 0012. É a peça mais central e mais arriscada (negociação bilateral, isolamento contratante↔artista) e já tem desenho pronto para revisão; não vale a pena redesenhar.
 2. **`client` (CRM)** — com os requisitos de sandbox/dedup/auditoria/backup já mandatados pela fundadora. É a dependência bloqueante de Financeiro-com-contexto, Career Intelligence e do hub Carreira.
-3. **Decidir o momento de ligar `professional_memory_confirmation_enabled`** e mapear a taxonomia de memória de 5 categorias pedida pela fundadora contra o que já existe.
+3. **Decidir o momento de ligar `professional_memory_confirmation_enabled`** e mapear o modelo de memória de **sete dimensões ortogonais por reivindicação** (natureza/domínio/origem-evidência/confiança/estado/escopo-validade/permissão-visibilidade — ADR 0017 §2, revisado na Rodada 2 após a fundadora apontar que fatos/preferências/observações são naturezas distintas, não graus de confiança; referência anterior a "5 categorias" aqui estava desatualizada, corrigida em 03/12) contra o que já existe.
 4. **`payment_installment`/`obligation`** (Financeiro) — depende de `client` existir para ter dono.
 5. **`signature_envelope` (DocuSign)** — corre em paralelo assim que o fornecedor estiver contratado (ver seção 2).
 6. **`recommendation` (Network Intelligence)** — só depois do motor de busca real de `/encontrar` existir, para nunca duplicar infraestrutura de matching.

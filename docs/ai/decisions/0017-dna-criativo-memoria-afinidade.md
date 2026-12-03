@@ -128,3 +128,28 @@ A tarefa pendente da sessão ("Revisar ADR 0004: checklist pré-expansão de pro
 3. Abrir uma Rodada 4 formal da ADR 0015 especificamente para o achado da seção 5 (`hiring_needs.source` criando demanda fictícia) antes de qualquer schema de prospecção ativa.
 4. A etapa "O que te inspira?" do Master Upgrade do Onboarding (`docs/master-plan/ONBOARDING_MASTER_UPGRADE_2026-12.md`) é o primeiro ponto real de coleta destes dados — a UI é trabalho de produto; o armazenamento/consumo segue as regras desta ADR.
 5. `CONTRATO_INTEGRACAO_MIGUEL.md` linha 39 já atualizado nesta mesma rodada com a reconciliação de evidência e de taxonomia.
+
+## 9. Network Intelligence — formalizado como pilar próprio (achado da fundadora, 03/12)
+
+**Não confundir com as seções 1–8 acima.** Tudo acima é DNA Criativo — a camada de *sinal* (memória de afinidade criativa/estética/profissional por profissional). Network Intelligence é um **pilar aprovado próprio** (`DOOPLA_APP_MASTER_PLAN.md` §16 original: "Network Intelligence é pilar próprio aprovado") — o *motor* que consome esse sinal pra recomendar entre profissionais. A reconciliação de 03/12 (`RECONCILIACAO_ROADMAP_MESTRE_2026-12.md` §3) encontrou essa distinção ausente de todo documento vivo; esta seção a formaliza.
+
+**Exemplo canônico da fundadora:** um fotógrafo que faz regularmente press kits pra DJs → sugerir esse fotógrafo a um DJ que precisa atualizar o press kit. Outros exemplos do documento original (AI Engineering Scope §9): DJ lançando EP → designer de capa; fotógrafo com trabalho editorial → stylist/maquiador; músico em turnê → profissionais locais relevantes.
+
+**Entregáveis:**
+- Fundamentar recomendação em evidência real e autorizada: portfólio público, especialidades declaradas, trabalho verificável, contexto/objetivo de quem busca. Nunca ranking fixo por par de profissão, nunca score inventado, nunca dado privado do profissional recomendado.
+- Explicar toda recomendação com a evidência concreta que a gerou (nunca "a IA achou que combina" sem razão visível).
+- Reusar o **mesmo serviço de busca/matching** de `/encontrar`, comunidade, contratação e Booker multiartista — nunca um terceiro motor de matching paralelo (decisão da fundadora, 02/12, já registrada na linha `recommendation` do contrato do Miguel).
+- Recomendação abre o mesmo perfil e fluxo real de projeto — nunca um perfil duplicado.
+- Sugestões proativas (olhinhos) podem ser privadas; nunca post público ou contato não solicitado sem autorização.
+- Admin: gaps agregados de oferta/demanda (ex. "faltam fotógrafos de press kit nesta praça") sem vazar dado de usuário individual.
+
+**Dependências (bloqueantes):**
+- `/encontrar` real (motor de busca de verdade, não o catálogo demo `booking_preview_profiles`) — pré-requisito explícito, já registrado em `CHECKPOINT_0_RECONCILIACAO.md` §0.1 decisão 4.
+- DNA Criativo (seções 1–8 desta ADR) como fonte de sinal — sem reivindicações `confirmed` com `usage_scope` autorizando visibilidade entre profissionais, não há o que recomendar.
+- Revisão do ChatGPT (Head of AI) e alinhamento com Miguel (mesma pendência da seção 8, item 1).
+
+**Critérios de aceitação (adaptados do cenário original, AI Engineering Scope §12):** um DJ busca referência de press kit → retorna fotógrafos especializados com evidência real (não fotógrafos genéricos); clicar leva ao mesmo perfil de sempre; contratar acontece na mesma conta/fluxo de contratação, sem registro duplicado; desligar descoberta ou revogar consentimento remove o profissional do índice de recomendação imediatamente; nenhuma recomendação com compatibilidade fabricada ou percentual inventado.
+
+**Sequenciamento:** começar por busca/matching por especialidade (que já é dependência de `/encontrar` real); só adicionar sugestão proativa (olhinhos espontâneos) depois de validar qualidade da evidência e custo — nunca lançar proatividade antes de confirmar que a base de recomendação é sólida.
+
+**O que isto não é:** não é uma migration, não é código novo nesta sessão, não é aprovação pra implementar — é a formalização documental do pilar, seus entregáveis, dependências e critérios de aceitação, pedida pela fundadora em 03/12.
