@@ -84,7 +84,7 @@
    que não existe. */
 .searchPill { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; box-sizing:border-box; background:transparent; border:1.5px solid rgba(251,249,242,.3); border-radius:999px; padding:14px 18px }
 .searchPillIcon { flex:none; border:0; background:none; padding:0; display:flex; align-items:center; justify-content:center; color:rgba(251,249,242,.7); cursor:pointer }
-.searchPill input { flex:1; min-width:0; border:0; background:transparent; outline:none; font:inherit; font-size:14.5px; color:#fbf9f2 }
+.searchPill input { flex:1; min-width:0; border:0; background:transparent; outline:none; font:inherit; font-size:16px; color:#fbf9f2 }
 .searchPill input::placeholder { color:rgba(251,249,242,.55); transition:opacity .25s ease }
 
 /* "Explore talentos" + ícone de filtro discreto. width:100% garante
@@ -202,7 +202,7 @@
 .refineIcon span { width:7px; height:7px; border-radius:50%; background:#fbf9f2 }
 .refineDescription { color:rgba(251,249,242,.65); font-size:13px; line-height:1.5; margin:0 }
 .refineTextarea {
-  width:100%; border:1.5px solid rgba(251,249,242,.25); border-radius:14px; padding:12px 14px; font:inherit; font-size:13.5px;
+  width:100%; border:1.5px solid rgba(251,249,242,.25); border-radius:14px; padding:12px 14px; font:inherit; font-size:16px;
   color:#fbf9f2; background:rgba(251,249,242,.06); resize:none; line-height:1.5;
 }
 .refineTextarea::placeholder { color:rgba(251,249,242,.4) }

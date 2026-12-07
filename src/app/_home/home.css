@@ -895,7 +895,7 @@
   #home-marketing .home-booking-search{ margin-top:18px; max-width:420px; width:100%; }
   #home-marketing .home-booking-search-label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(18,17,16,.65); margin-bottom:8px; }
   #home-marketing .home-booking-search-row{ display:flex; gap:6px; background:rgba(18,17,16,.08); border:1.5px solid rgba(18,17,16,.3); border-radius:14px; padding:5px; }
-  #home-marketing .home-booking-search-row input{ flex:1; min-width:0; background:transparent; border:none; color:var(--black); font-family:'Inter',sans-serif; font-size:.85rem; padding:9px 10px; outline:none; }
+  #home-marketing .home-booking-search-row input{ flex:1; min-width:0; background:transparent; border:none; color:var(--black); font-family:'Inter',sans-serif; font-size:1rem; padding:9px 10px; outline:none; }
   #home-marketing .home-booking-search-row input::placeholder{ color:rgba(18,17,16,.5); }
   /* Achado da fundadora: ao digitar, o campo ganhava um fundo
      branco/lilás errado — autofill do navegador (Chrome/Safari
