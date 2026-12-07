@@ -41,6 +41,32 @@
 - **`memory-policy.ts`** (`src/lib/intelligence/learning/`): **implementado, chamado em tráfego real**, mas lê `app_settings.professional_memory_confirmation_enabled` (migration 0125, valor `'false'`, nunca alterado) e retorna sem escrever — ligado e executando, no-op antes de qualquer escrita real. Nenhuma migration de `professional_memories` existe.
 - **Autonomia:** distinção consultivo/operacional (ADR 0014 §6) já é princípio aplicado; 8 capacidades de autonomia **prototipadas** (`ONBOARDING_MASTER_UPGRADE_2026-12.md` §G/§H), nenhuma capacidade operacional ativa. Toggle de autonomia **não substitui** aprovação exigida pelos Termos de Uso até definição jurídica (ver `ALINHAMENTO_JURIDICO_AUTONOMIA_IA_2026-12.md`, documento próprio).
 
+### 4.1 A reconstrução conduzida por Miguel (pedido da fundadora: detalhar)
+
+O que a fundadora chama de "a reconstrução conduzida pelo Miguel" é, tecnicamente, a ADR 0015 — o desenho completo do motor de negociação agêntica, que substitui o fluxo de booking de hoje (ad hoc, sem estados formais de negociação) por uma máquina de estados própria:
+- **`negotiations`**: estado da negociação em si (enum fechado de estados), isolando o contexto do contratante do contexto do artista — nenhum dos dois vê o raciocínio interno do agente do outro lado.
+- **`negotiation_proposals`**: cada proposta versionada, `payload jsonb` estruturado (nunca texto livre) — permite comparar/auditar propostas sucessivas.
+- **`negotiation_events`**: log append-only de tudo que aconteceu na negociação, nunca sobrescrito.
+- **`hiring_projects`**: estrutura formal de projeto multiartista (orçamento global e por papel), pra quando um contratante precisa de mais de 1 profissional pro mesmo evento.
+- O `booking` existente (6 estados, já em produção) permanece o alvo final — `negotiations.status='confirmed'` vira um booking real, **nunca um booking paralelo**.
+
+**Estado real:** desenho revisado em 3 rodadas (a mais recente incorporou a estrutura de projetos multiartista), **não aprovado ainda** — é a peça que bloqueia toda capacidade operacional de booking/negociação automatizado. Aprovar a ADR não autoriza implementar tudo de uma vez (decisão explícita da fundadora, 03/12) — cada capacidade que ela habilita (Network Intelligence, Booking Ativo, hirer intelligence, agente-a-agente) tem dependência e critério de aceitação próprios, documentados em `CONTRATO_INTEGRACAO_MIGUEL.md` §5.
+
+### 4.2 Memória
+
+Dois ADRs, estados bem diferentes:
+- **ADR 0004 + ADR 0012** (memória de contato/opt-in de outreach + supersessão de preferência): **implementadas e testadas localmente** (`memory-policy.test.ts`, `memory-confirmation-flow.test.ts` passam) — `memory-confirmation-flow.ts` é chamado em tráfego real (`runtime/pipeline.ts`), mas o primeiro passo lê uma flag desligada (ver §4 acima) e retorna sem escrever. Executando, mas no-op.
+- **ADR 0017** (DNA Criativo, 7 dimensões — natureza/domínio/origem-evidência/confiança/estado/escopo-validade/permissão-visibilidade): **proposta documental, zero implementação própria**. Diferente das outras duas, não tem suíte de teste porque não há código seu pra testar — nunca descrever como "testada localmente" junto das outras.
+
+### 4.3 Comunicação multiagente (Booking Ativo e negociação agente-a-agente)
+
+- **Booking Ativo** — camada operacional do "Comparar com outros talentos" do contratante (ver ADR 0016 §8): consultar disponibilidade, negociar condições, apresentar propostas automaticamente. **É a mesma peça de arquitetura de `negotiations`/`availability`** da ADR 0015, nunca uma funcionalidade paralela — herda os mesmos critérios de aceitação.
+- **Negociação agente-a-agente** (dois agentes, representando partes diferentes, negociando entre si sem humano síncrono): **não existe em nenhuma das 28 interfaces originais**, nem no desenho atual da ADR 0015 (que já prevê aprovação humana antes de agir). É a capacidade de maior risco de todo o pacote — exige ADR própria revisada pelo ChatGPT antes de qualquer protótipo, e está sujeita à mesma pendência jurídica das demais capacidades autônomas (`ALINHAMENTO_JURIDICO_AUTONOMIA_IA_2026-12.md`).
+
+### 4.4 Autorizações
+
+Padrão já estabelecido no lado do profissional: `resolveRequiresProfessionalReviewBeforeSend` decide quando uma mensagem precisa de revisão humana antes de sair. A ADR 0015 propõe generalizar esse mesmo padrão pro lado do contratante (`HIRER_DECISION_CATEGORIES`) — **nunca um segundo sistema de aprovação paralelo**. Autonomia é sempre por capacidade (8 categorias já prototipadas), nunca um interruptor único "liga tudo" — e nenhum toggle, hoje, substitui a aprovação que os Termos de Uso exigem (§4 acima).
+
 ## 5. Integrações — estado real
 
 | Integração | Estado |
@@ -74,18 +100,45 @@ Tabela completa (16 superfícies, por funcionalidade — plano/localização/est
 | Preço/catálogo duplicado em `plans.ts` e `home.html`, sem fonte única — achado só nesta rodada, ao verificar visualmente | **Médio** — risco de nova divergência silenciosa cada vez que um dos dois for editado sem o outro | Corrigido nos dois, arquitetura de fonte única proposta (`ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md`) |
 | Incidente histórico de grant indevido (`confirm_booker_pro_upgrade`, 06/10) | **Baixo hoje** — já corrigido com kill switch no backend | Nenhuma ação adicional — padrão (`app_settings` boolean, checado server-side) deveria ser o modelo pra qualquer novo gate |
 
-## 8. Proposta de ambiente de staging isolado (pedido da fundadora)
+## 8. Proposta de ambiente de staging isolado (pedido da fundadora, 2ª rodada — custos, estrutura, configuração e acesso de Miguel)
 
-**Problema concreto que motivou o pedido:** nesta sessão, eu só consegui screenshotar superfícies **públicas** (home, cadastro etapa 1) porque o único ambiente disponível é produção real — qualquer navegação autenticada (dashboard, booker-pro, comunidade, Admin) exigiria criar uma conta de verdade no banco de produção, o que não está autorizado.
+**Problema concreto que motivou o pedido:** nesta sessão, eu só consegui screenshotar superfícies **públicas** (home, cadastro etapa 1) porque o único ambiente disponível é produção real — qualquer navegação autenticada (dashboard, booker-pro, comunidade, Admin) exigiria criar uma conta de verdade no banco de produção, o que não está autorizado. A fundadora também quer testar todas as jornadas (artista, contratante, booker, agência, comunidade, Admin, planos/permissões) sem esse risco.
 
-**Proposta:**
-1. **Projeto Supabase separado** ("doopla-staging" ou equivalente), com as mesmas migrations aplicadas (replay do histórico completo de `supabase/migrations/`) — nunca um clone de dados de produção, só schema.
-2. **Dados semente (seed) sintéticos:** alguns perfis de teste por papel (artista Básico/Pro, booker Básico/Pro, contratante, agência em qualificação) com senhas conhecidas, documentados num arquivo próprio (`supabase/seed-staging.sql` ou equivalente) — nunca dados reais de usuário.
-3. **Deploy próprio** (Vercel preview ou ambiente dedicado) apontando pras variáveis de ambiente do projeto Supabase de staging — nunca as mesmas chaves de produção.
-4. **Quem usa:** qualquer teste de fluxo autenticado (screenshots, QA manual, scripts de Playwright como os desta sessão), sem nenhum risco de tocar dado real.
-5. **O que não muda:** staging nunca recebe tráfego real de usuário, nunca é anunciado publicamente, nunca compartilha banco com produção.
+### 8.1 Custos (fonte: supabase.com/pricing, consultado 07/12/2026)
 
-**O que preciso de você (fundadora) pra avançar:** autorização pra criar o projeto Supabase de staging (ação em conta externa, fora do que esta sessão pode fazer sozinha sem suas credenciais/aprovação) — ou, se preferir, as credenciais de um projeto já criado por você, e eu aplico as migrations e preparo o seed a partir daí. Nenhuma ação de infraestrutura tomada até essa decisão.
+| | Free | Pro |
+|---|---|---|
+| Preço | **US$0/mês** | A partir de **US$25/mês** (inclui US$10/mês de crédito de computação, cobre 1 instância Micro) |
+| Banco de dados | 500 MB | 8 GB, depois US$0,125/GB |
+| Usuários ativos/mês (MAU) | 50.000 | 100.000, depois US$0,00325/MAU |
+| Egress | 5 GB + 5 GB em cache | 250 GB + 250 GB em cache, depois US$0,09/US$0,03 por GB |
+| Armazenamento de arquivos | 1 GB (upload máx. 50 MB) | 100 GB, depois US$0,0213/GB |
+| Pausa por inatividade | **Sim — pausa após 1 semana sem uso**, retomada manual | Não pausa |
+| Projetos ativos simultâneos | Limite de 2 (o próprio FAQ do Supabase sugere "1 dev + 1 produção" como uso típico) | Sem esse limite de 2 |
+| Backups | — | 7 dias |
+
+**Minha recomendação:** começar pelo **Free** — um ambiente de staging usado por QA/testes intermitentes (não tráfego real 24/7) cabe tranquilamente em 500 MB e 50 mil MAU simulados. O único custo real é operacional, não financeiro: pausa depois de 1 semana sem acesso, exigindo retomada manual (1 clique no painel Supabase) antes de cada rodada de testes — aceitável pro uso proposto. Migrar pra Pro (US$25/mês) só se isso incomodar na prática, ou se precisarmos rodar staging com mais frequência/volume do que o Free aguenta. Existe também "branching" (ambientes efêmeros dentro do próprio projeto de produção, US$0,01344/branch/hora, só em Pro+) — mencionado por completude, mas não é o que a fundadora pediu ("completamente separado da produção"); branching fica mais perto de produção do que um projeto à parte.
+
+### 8.2 Estrutura proposta
+
+1. **Projeto Supabase separado** ("doopla-staging"), com as mesmas migrations aplicadas (replay completo de `supabase/migrations/`) — nunca um clone de dados de produção, só schema.
+2. **Dados semente (seed) sintéticos:** perfis de teste por papel — artista Básico/Pro/Elite (quando existir), booker Básico/Pro (Doopla for Bookers), contratante, agência em qualificação — com senhas conhecidas, documentados num arquivo próprio (`supabase/seed-staging.sql`) — nunca dado real de usuário.
+3. **Deploy próprio** (Vercel preview ou ambiente dedicado), apontando pras variáveis de ambiente do projeto de staging — nunca as mesmas chaves de produção.
+4. **Isolamento de canais externos:** WhatsApp Cloud API precisa de um número de teste próprio (sandbox da Meta) — nunca o número real de produção; e-mail/Resend, se usado, com domínio de teste.
+
+### 8.3 Configurações necessárias
+
+- Variáveis de ambiente próprias: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` do projeto de staging (nunca os de produção).
+- `app_settings.billing_enabled` e qualquer outro kill switch: replicar o mesmo estado de produção (desligado), pra testar os mesmos caminhos honestos (sem fingir billing real).
+- Seeds cobrindo os 3 planos de artista + Básico/Pro de booker + ao menos 1 conta de cada papel (artista/booker/contratante/agência) pra exercitar toda jornada pedida.
+
+### 8.4 Como Miguel usaria esse ambiente
+
+Miguel (externo, Slash AI) trabalha na arquitetura de inteligência (motor de negociação, memória, Network Intelligence) — ele precisaria de: (a) acesso de colaborador ao projeto Supabase de staging (papel de desenvolvedor, nunca as chaves de produção), pra testar schema/migrations novas antes de propor pra produção; (b) acesso ao repositório (já tem, via GitHub) pra rodar a aplicação localmente contra esse projeto. **Nunca** acesso a produção — todo o desenho/validação dele acontece em staging primeiro, mesma disciplina que já rege o resto do produto ("nenhuma migration de produção sem aprovação separada").
+
+**O que preciso de você pra avançar:** autorização pra criar o projeto Supabase de staging (ação em conta externa, fora do que esta sessão pode fazer sozinha sem suas credenciais) — ou, se preferir, as credenciais de um projeto Free já criado por você, e eu aplico as migrations e preparo o seed a partir daí. Nenhuma ação de infraestrutura tomada até essa decisão.
+
+Sources: [Supabase Pricing](https://supabase.com/pricing)
 
 ## 9. Dependências cruzadas (consolidado)
 
@@ -100,3 +153,13 @@ Tabela completa (16 superfícies, por funcionalidade — plano/localização/est
 ## 10. Roadmap aprovado
 
 Fases 0-6 completas em `ROADMAP_MESTRE.md` ("Fases do projeto") — não duplicadas aqui. Estado resumido: **Fase 0 (Reconciliação) substancialmente concluída; Fase 1 (Fundação) iniciada só em design/protótipo; Fase 2 (Representação) planejada, depende do motor de negociação; Fase 4 (App/descoberta) parcial, perfil e busca já em produção; Fase 5 (Billing/launch) planejada, modelo comercial definitivo já fixado, limites quantitativos pendentes.**
+
+## 11. Visão futura de produto e expansão para outras verticais
+
+**DNA da Doopla, guardrail permanente (decisão definitiva já registrada em `RECONCILIACAO_ROADMAP_MESTRE_2026-12.md`):** não mudar o que a Doopla faz — melhorar o que ela faz. Huming e SuperAgent são referências de inteligência/representação/booking, nunca um molde a copiar. **Nunca** virar ERP, distribuidora musical ou plataforma genérica de ferramentas — qualquer expansão futura (vertical, geografia, categoria) passa por esse filtro primeiro.
+
+**Expansão de categoria criativa (já decidida, ainda não executada):** a estratégia de entrada é DJs e músicos; a expansão pra outras categorias criativas (fotógrafos, outros artistas de performance, produtores de evento etc.) é decisão de GTM/CMO (`MODELO_COMERCIAL_2026-12.md` §3), não uma mudança de arquitetura. Evidência concreta: `category`/`style_tags`/`work_types` já são campos genéricos no schema (`artist_profiles`), nunca hardcoded pra música — a Doopla já representa qualquer categoria tecnicamente, falta só o playbook de aquisição e as provas de retenção por categoria nova, mencionados mas não feitos ainda.
+
+**Expansão de verticais B2B:** Doopla para Agências (Enterprise) e Doopla for Bookers (booker independente, monetização em avaliação — `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` §11) são as duas frentes de expansão de modelo de negócio já formalizadas nesta rodada, além dos 3 planos individuais. Nenhuma vertical nova além dessas foi proposta ou decidida — este documento não presume nenhuma.
+
+**O que a arquitetura já aguenta sem redesenho, quando essas expansões forem autorizadas:** múltiplos papéis por pessoa (identidade única), múltiplas categorias por perfil, múltiplos planos comerciais paralelos (artista/booker/agência como dimensões independentes, não um único enum). **O que exige desenho novo quando chegar a hora:** Elite (schema ausente, §6/§12 da especificação omnicanal), Doopla for Bookers (monetização não definida), qualquer vertical fora de representação artística (fora do escopo do DNA da Doopla, portanto não planejada).
