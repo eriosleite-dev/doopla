@@ -81,6 +81,36 @@ Reaproveitar `usage_cost`/`admin/ia-custo` (já existente, real — não criar s
 
 **Antes de publicar qualquer limite quantitativo:** dados reais de beta, faturas reais (não só catálogo de preço público), percentis p50/p90/p99 de uso, margem por coorte, estresse de câmbio/custo, custo de abuso e continuidade de obrigações já assumidas (nunca interromper abruptamente negociação em andamento, booking confirmado, cobrança ou compromisso já assumido ao atingir um limite operacional — desenhar aviso antecipado, upgrade e continuidade seguros). Nunca expor ao usuário a complexidade interna de tokens/processamento.
 
+### 4.1 Margem projetada vs. margem observada (distinção obrigatória, pedido da fundadora)
+
+**Nunca tratar como a mesma coisa.** Toda margem calculada neste documento (seção 5) é **projetada** — um cenário de planejamento, com premissas de preço/volume explícitas, nunca dado medido. **Margem observada** só existe depois que houver cobrança real (Stripe/PSP) e custo real reconciliado por assinante — hoje **zero margem observada existe**, porque não há cobrança real nem custo medido além de IA-texto (estimativa, não fatura). Qualquer painel futuro de margem no Admin precisa mostrar as duas lado a lado, nunca substituir uma pela outra.
+
+### 4.2 Estrutura de rastreamento de custo real — IA e WhatsApp (por usuário, plano, funcionalidade e volume)
+
+Pedido da fundadora: priorizar IA e WhatsApp (maior custo hoje, ver seção 5.1) antes dos outros 21 componentes. Proposta de schema, generalizando o padrão já real de `ai_usage_events` (ver `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` §6) — nenhuma migration aplicada, só o desenho:
+
+```
+usage_cost_events
+  id                  uuid
+  occurred_at         timestamptz
+  profile_id          uuid        -- quem gerou o custo
+  plan_snapshot       text        -- 'doopla' | 'pro' | 'elite', no momento do evento (nunca recalculado depois)
+  component           text        -- 'ai_text_in' | 'ai_text_out' | 'whatsapp_utility' | 'whatsapp_marketing' | ... (os 23 do modelo)
+  feature             text        -- qual funcionalidade do produto gerou: 'atendimento' | 'negociacao' | 'prospeccao' | 'confirmacao_booking' | ...
+  quantity            numeric     -- tokens, mensagens, minutos — unidade depende do componente
+  unit                text        -- 'tokens' | 'mensagens' | 'minutos' etc.
+  cost_cents_estimate integer     -- calculado na hora, com a tarifa configurada (ver 5.2.1)
+  cost_cents_actual   integer null -- preenchido só quando a fatura real do provedor for reconciliada — é isto que vira "observado"
+```
+
+- **Por usuário:** `group by profile_id`.
+- **Por plano:** `group by plan_snapshot` (nunca o plano atual do usuário — o snapshot no momento do evento, pra não distorcer histórico se a pessoa mudar de plano depois).
+- **Por funcionalidade:** `group by feature` — responde "o que gera mais custo": atendimento, negociação, prospecção etc.
+- **Por volume de utilização:** `group by profile_id, component` com `sum(quantity)` — responde "quem usa mais" antes de pensar em limite quantitativo.
+- **Projetado vs. observado:** `cost_cents_estimate` é sempre preenchido (na hora); `cost_cents_actual` só quando houver reconciliação manual/automática contra fatura real — a diferença entre os dois é exatamente a pergunta "a tarifa configurada bate com o que é cobrado de verdade" (ver seção 5.2.1).
+
+**Minha recomendação:** instrumentar primeiro `ai_text_in`/`ai_text_out` (já parcialmente existe, só generalizar a tabela) e `whatsapp_utility`/`whatsapp_marketing` (hoje zero instrumentação) — são os 2 componentes que a fundadora pediu pra priorizar, e já têm volume real de tráfego (WhatsApp é produção) pra validar a instrumentação rápido.
+
 ## 5. Premissas financeiras revisadas — modelo completo (03/12/2026)
 
 **CONFIDENCIAL — referência interna de planejamento, não fatura nem despesa auditada.** Preços aprovados pela fundadora; os valores de consumo, tributação, câmbio, mix de planos, custos fixos e CAC/churn abaixo são **hipóteses editáveis de planejamento, não limites do produto**. Câmbio de planejamento R$ 5,20/USD (não é cotação de mercado no momento da leitura). **Sem Stripe integrado — custo de Stripe = R$ 0 neste cenário.** Outros meios de pagamento e comissões de loja entram só quando definidos; a receita projetada pressupõe cobrança futura válida, nunca receita já realizada.
