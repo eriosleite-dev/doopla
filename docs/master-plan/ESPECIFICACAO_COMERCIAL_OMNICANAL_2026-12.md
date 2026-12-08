@@ -252,6 +252,8 @@ Mecânica real levantada da auditoria de código — nenhuma alteração ainda, 
 
 **Minha recomendação:** Voucher Founder não tem nenhuma urgência (zero uso real) — pode ficar exatamente como está. Beta Fechado já tem impacto real e crescente (1 pessoa há ~2 meses, sem fim declarado) — recomendo definir agora uma data ou critério de encerramento do beta (ex. "primeiros N usuários" ou "até dd/mm"), mesmo que a transição real (cobrar ou não depois) só seja decidida quando Stripe existir.
 
+**Decisão da fundadora (07/12):** acesso da pessoa que já resgatou o Beta é **preservado, sem nenhuma alteração retroativa** — nenhuma mudança de código necessária, nada foi tocado. Como o Founder nunca foi emitido nem resgatado, a estratégia desse mecanismo **pode ser redesenhada livremente, sem impacto em ninguém** — nenhum redesenho proposto ainda, fica disponível quando for prioridade.
+
 ## 15. Materiais profissionais centralizados — o que essa funcionalidade significa (especificação, não implementação)
 
 Pedido da fundadora: explicar exatamente o que "Materiais profissionais centralizados" (hoje anunciado em `home.html`/Pro, seção 1.2, achado #8 — sem nenhum código por trás) contemplaria. Nenhum código é escrito nesta seção.
