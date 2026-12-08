@@ -155,7 +155,7 @@ A fundadora autorizou avançar para desenho de interfaces, especificação e pro
 5. ✅ Configuração de autonomia — mesmo protótipo do item 4, simplificado (rodada 3): 8 capacidades em linguagem humana, sem selo "Em breve" repetido, com distinções de escopo explícitas. Ainda em refinamento conforme a fundadora avaliar.
 6. ✅ Desenvolvimento progressivo do perfil — [protótipo](https://claude.ai/artifact/D2FpJeZrwLpoKoSnkLZhYs), dentro da estrutura real de "Perfil e trabalho" (`/dashboard/perfil/dados`): perfil evolui por conversa (propor → confirmar, olhinhos) sem nunca impedir edição direta; proveniência de cada campo sempre visível (declarado vs. via conversa).
 7. ⬜ Universo criativo e referências — núcleo já coberto pelo item 2 (etapa "O que te inspira?"); evolução progressiva pós-onboarding ainda não desenhada.
-8. ⬜ Materiais profissionais.
+8. ✅ Materiais profissionais — [protótipo](https://claude.ai/artifact/HrdtFMdg6bQi9APAX842KA), dentro da estrutura real do dashboard: press kit/portfólio/rider técnico/apresentação comercial, cada um com 3 níveis de permissão (compartilhar livremente/perguntar antes de cada envio/nunca compartilhar sozinha); demonstração de uso em negociação real respeitando a permissão escolhida. Especificação completa (tipos por categoria criativa, armazenamento × criação assistida) em `ESPECIFICACAO_COMERCIAL_OMNICANAL_2026-12.md` §15.
 9. ⬜ Estratégia comercial.
 10. ⬜ Personalidade e voz.
 11. ⬜ Contratos.
