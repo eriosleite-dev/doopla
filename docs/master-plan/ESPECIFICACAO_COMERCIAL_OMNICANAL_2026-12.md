@@ -279,6 +279,34 @@ Pedido da fundadora: explicar exatamente o que "Materiais profissionais centrali
 
 **Minha recomendação:** separar isso em duas entregas — armazenamento centralizado primeiro (mais simples, sem depender de nenhuma decisão de IA nova), criação assistida depois (compartilha infraestrutura com DNA Criativo/conferência inteligente de contratos, já em discussão). Corrigir a copy de `home.html` pra não prometer as duas de uma vez só enquanto nenhuma existir — fica registrado como pendência do achado #8, não resolvido aqui.
 
+### 15.1 Como infraestrutura de carreira (2ª rodada, 07/12) — materiais por categoria criativa
+
+A fundadora pediu pra tratar isto como **infraestrutura de carreira**, não um recurso isolado, e cobrir categorias além de música. Os mesmos dois eixos da seção acima (armazenamento × criação assistida) se aplicam a todas — o que muda é **qual material importa pra cada categoria**:
+
+| Categoria | Materiais centrais | Observação |
+|---|---|---|
+| DJs/produtores musicais | Press kit, portfólio de áudio (sets/mixes), rider técnico (equipamento de cabine) | Foco de entrada da Doopla — já tem mais contexto real hoje (categoria/estilo já no perfil) |
+| Bandas/músicos ao vivo | Portfólio de vídeo (apresentações), rider técnico (palco/som/luz), press kit | Rider aqui é mais extenso que o de DJ — vale schema flexível, não um formulário fixo |
+| Fotógrafos | Portfólio de fotos (coleções temáticas), biografia/abordagem, tabela de pacotes | Portfólio é o material dominante — pouco rider, pouca apresentação comercial separada |
+| Maquiadores/estilistas | Portfólio de fotos antes/depois, lista de produtos/marcas usadas | Rider quase não se aplica; "o que uso" substitui |
+| Palestrantes/mestres de cerimônia | Reel de vídeo, one-pager de temas/trajetória, apresentação comercial | Apresentação comercial pesa mais aqui que portfólio solto |
+
+Conclusão de arquitetura: **o schema (`material_version`) precisa de um campo de tipo aberto (enum extensível), nunca 5 campos fixos pensados só pra música** — cada categoria usa um subconjunto diferente dos mesmos tipos genéricos (documento, imagem, áudio, vídeo, texto estruturado), nunca um tipo de material exclusivo de uma categoria só. Isso é consistente com o que já vale pro resto do produto (`category`/`style_tags` genéricos, nunca hardcoded — ver `BRIEFING_CTO_2026-12.md` §11).
+
+### 15.2 Como a IA usaria esses materiais durante atendimento e negociação (respeitando permissão do artista)
+
+**Pedido da fundadora:** entender como a Doopla usaria os materiais na conversa com o contratante, sempre respeitando o que o artista autoriza.
+
+- **Durante atendimento informativo** (nenhuma autonomia operacional envolvida, ver `ALINHAMENTO_JURIDICO_AUTONOMIA_IA_2026-12.md` situação 1): a Doopla pode **mencionar que materiais existem** ("tenho o press kit e o portfólio dele, quer que eu envie?") sem enviar nada sozinha.
+- **Envio do material em si**: seria uma ação equivalente a "envio de propostas" (situação 3 do documento jurídico) — por ora, **sempre com aprovação do artista antes de cada envio**, até a definição jurídica sobre autonomia sair. Não é diferente, em risco, de enviar uma proposta — tratar com a mesma régua.
+- **Modelo de permissão por material** (proposta, não implementado): cada material ganha um nível —
+  - **Compartilhar livremente** (ex.: portfólio público, press kit) — a Doopla pode anexar sem perguntar de novo a cada conversa, uma vez que o artista autorizou esse material como "livre".
+  - **Perguntar antes de cada envio** (ex.: rider técnico com informação de equipamento que o artista prefere controlar por evento) — default mais seguro.
+  - **Nunca compartilhar automaticamente** (ex.: versão de trabalho/rascunho ainda não aprovada) — só o próprio artista envia, a Doopla nunca.
+- **Conferência antes de usar**: antes de anexar/citar um material, a Doopla deveria confirmar que não está desatualizado (ex. rider menciona equipamento que não existe mais) — mesma "conferência inteligente de documentos" já prevista no App Plan original, aplicada aqui.
+
+**Minha recomendação:** desenhar o modelo de permissão por material (3 níveis acima) junto com a arquitetura de entitlements da seção 6 — é a mesma disciplina de autorização, não uma estrutura nova. Ainda não implementado.
+
 ## 16. Catálogo único — arquitetura de sincronização (pedido da fundadora: preços, funcionalidades, benefícios, limites e permissões numa só fonte)
 
 **Diagnóstico, confirmado nesta rodada:** hoje existem **duas fontes de catálogo independentes**, não uma — `src/lib/plans.ts` (`PLAN_CARDS`, consumido por `PlanPicker.tsx` e `ProUpgradeModal.tsx`) e `src/app/_home/home.html` (texto estático, só o preço vem de `market.ts`, as features são hardcoded à parte). Achado #7 já documentou isso; ambos tinham a mesma informação errada (Contratos sob Básico) até esta rodada — prova de que duas fontes divergem silenciosamente.
@@ -296,3 +324,37 @@ Pedido da fundadora: explicar exatamente o que "Materiais profissionais centrali
 **Achado ao tentar implementar o item 2 agora (03/12):** o conteúdo das duas fontes **não é idêntico**, só o preço e o bug do "Contratos" eram — `home.html` tem uma lista "ver mais" bem mais rica (9 itens no Básico: WhatsApp, link de orçamento, dados de recebimento, suporte etc.) do que `PLAN_CARDS.moreFeatures` (4 itens). Unificar mecanicamente agora **cortaria conteúdo real da home** sem necessidade — isso deixou de ser um refactor técnico simples e virou uma decisão de conteúdo (qual lista é a "oficial"). **Não fiz essa fusão** — fica como está, as duas fontes continuam existindo, só sem a divergência factual que já foi corrigida (preço e Contratos).
 
 **Minha recomendação:** antes do item 2, alguém (eu ou você) precisa decidir qual conjunto de bullets é o definitivo — provavelmente a lista mais rica de `home.html`, com `PLAN_CARDS` crescendo até igualá-la — só depois disso a geração automática faz sentido sem perder conteúdo. Recomendo tratar isso como parte do mesmo trabalho que vai gatear Contratos/prospecção de verdade (§6), já que ambos mexem na mesma superfície.
+
+### 16.1 As duas listas completas, lado a lado, por plano (pedido da fundadora, 07/12)
+
+Vocabulário desta tabela: **implementado** (código real funcionando) · **parcial** (existe algo, incompleto) · **inexistente** (zero código — nunca deveria estar à venda).
+
+#### Doopla (Básico)
+
+| Item | Em `home.html`? | Em `plans.ts`? | Estado real | Minha recomendação |
+|---|---|---|---|---|
+| Até 5 bookings/mês | Sim ("Até 5 bookings por mês") | Sim ("Até 5 novos bookings por mês") | **Implementado** (trigger real, migration 0073) | Manter nos dois — já idêntico em substância |
+| Atendimento/negociação com clientes | Sim | Sim ("atende, negocia e acompanha") | **Implementado** | Manter |
+| Acompanhamento de pagamentos | Sim (corrigido nesta sessão) | Sim (corrigido nesta sessão) | **Parcial** (tela Dinheiro real, sem wallet/saque) | Manter, já corrigido nos dois |
+| Agenda e organização dos bookings | Sim | **Não aparece como item próprio** | **Implementado** (Agenda real) | **Adicionar a `plans.ts`** — é real, por que esconder |
+| Comunidade Doopla | Só no "ver mais" (item 8 de 9) | Já é item principal (1 de 4) | **Implementado** | **Promover pra item principal em `home.html` também** — é uma das 5 coisas que a fundadora definiu como o Básico essencial, não deveria estar enterrada |
+| Atendimento pelo WhatsApp | Sim ("ver mais") | Sim ("ver mais", "canal principal") | **Implementado** | Manter em um dos dois, item duplicado em espírito |
+| Orçamentos e condições de trabalho | Sim ("ver mais") | **Não** | **Implementado** (propor/actions) | Manter em `home.html`; opcional adicionar a `plans.ts` |
+| Follow-ups com clientes | Sim | Sim ("Follow-up de cada negociação") | **Implementado** | Manter |
+| Aprovação antes de decisões importantes | Sim | Sim ("respeitando suas regras e aprovações") | **Implementado** (padrão Approval Gate já existe) | Manter — é um bom diferencial honesto, mostra que a IA não age sozinha |
+| Histórico de conversas e bookings | Sim | **Não** | **Implementado** | Manter em `home.html` |
+| Link individual para receber pedidos de orçamento | Sim | Sim ("Perfil, link e canais de booking") | **Implementado** (slug/orçamento) | Manter |
+| Dados de recebimento centralizados | Sim | **Não** | **Parcial** — é basicamente a mesma coisa que "Acompanhamento de pagamentos" acima, duplicado dentro do próprio `home.html` | **Remover a duplicidade** — escolher um dos dois textos, não os dois |
+| Suporte Doopla | Sim | **Não** | **Implementado** (suporte é "Padrão" em todos os planos, não é overclaim) | Manter |
+
+#### Doopla Pro
+
+| Item | Em `home.html`? | Em `plans.ts`? | Estado real | Minha recomendação |
+|---|---|---|---|---|
+| Bookings ilimitados | Sim | Sim | **Implementado** (mesma trigger, `v_is_pro` libera) | Manter |
+| Minha equipe / gestão compartilhada | Sim ("Gestão compartilhada com sua equipe", "Colaboração com bookers...") | Sim ("Minha equipe") | **Implementado e gated de verdade** — único gate real e correto de toda a auditoria | Manter — é o melhor item do catálogo inteiro, o mais honesto |
+| E-mail de representação profissional | Sim (item principal + "ver mais") | **Não** | **Inexistente** — zero código de caixa/e-mail de representação | **Cortar de `home.html` agora, ou mover pra uma seção "em desenvolvimento" separada** — hoje está anunciado como item principal do Pro, sem nenhum backend |
+| Materiais profissionais centralizados | Sim (item principal + "ver mais") | **Não** | **Inexistente** — zero `material_version` (ver §15) | **Cortar de `home.html` agora** — mesmo problema do item acima, e é o mais visível dos dois (item principal) |
+| "Tudo o que vem no Básico" | Sim | Sim | Herança lógica, não uma feature | Manter, redação livre |
+
+**Resumo da sua pergunta ("não quero perder benefícios importantes, mas também não quero vender o que não existe"):** nenhum item **implementado** precisa ser cortado — pelo contrário, "Agenda", "Comunidade" (no Básico) e vários itens do "ver mais" do `home.html` deveriam **subir** pra lista principal ou pelo menos entrar em `plans.ts`, porque são reais e bons. Os únicos 2 cortes que recomendo de verdade são "E-mail de representação profissional" e "Materiais profissionais centralizados" no card Pro de `home.html` — ambos **item principal**, ambos **zero código**, exatamente o cenário que você pediu pra evitar. Tudo o mais é questão de organização/duplicidade, não de honestidade.
