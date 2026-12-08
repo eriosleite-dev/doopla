@@ -309,6 +309,17 @@ Conclusão de arquitetura: **o schema (`material_version`) precisa de um campo d
 
 **Minha recomendação:** desenhar o modelo de permissão por material (3 níveis acima) junto com a arquitetura de entitlements da seção 6 — é a mesma disciplina de autorização, não uma estrutura nova. Ainda não implementado.
 
+### 15.3 Protótipo rodada 2 — aprovado conceitualmente (fundadora, 08/12)
+
+O [protótipo de Materiais profissionais](https://claude.ai/artifact/HrdtFMdg6bQi9APAX842KA) (rodada 2, dentro do dashboard real) foi aprovado conceitualmente pela fundadora, sujeito à validação visual final dela — histórico completo das 2 rodadas em `ONBOARDING_MASTER_UPGRADE_2026-12.md` §G ("Protótipo 3 — Materiais profissionais"). Ao aprovar, ela acrescentou 6 requisitos de implementação definitiva (não resolvidos no protótipo, que não tem backend real — registrados na íntegra em §G do documento acima, resumidos aqui por serem especificação, não só histórico de rodada):
+
+1. **Múltiplos materiais do mesmo tipo**, adaptados a diferentes públicos/oportunidades (ex.: press kit pra festival × press kit pra evento corporativo) — o schema `material_version` (§15 acima) precisa suportar N por tipo, cada um com público-alvo declarado, não 1:1 tipo→arquivo.
+2. **Seleção inteligente de materiais conforme o contexto da negociação** — qual dos N usar depende do contexto (tipo de cliente/evento), não escolha manual a cada envio.
+3. **Sugestões de atualização** quando novas informações de carreira tornariam um material existente desatualizado (olhinhos — proposta, nunca edição silenciosa).
+4. **Interpretação de materiais existentes pra enriquecer o conhecimento individual**, mediante confirmação do profissional — upload de material pronto pode alimentar memória/perfil, mas só como proposta a confirmar.
+5. **Validação de informações obrigatórias antes de aprovar/exportar** — no fluxo de criação assistida, campos essenciais não podem ficar em branco na exportação final (o protótipo demonstra o rascunho com placeholders, mas não bloqueia).
+6. **Histórico de versões e controle de compartilhamento por material** persistidos de fato (não só simulados) — incluindo qual permissão valia em cada envio histórico, pra auditoria.
+
 ## 16. Catálogo único — arquitetura de sincronização (pedido da fundadora: preços, funcionalidades, benefícios, limites e permissões numa só fonte)
 
 **Diagnóstico, confirmado nesta rodada:** hoje existem **duas fontes de catálogo independentes**, não uma — `src/lib/plans.ts` (`PLAN_CARDS`, consumido por `PlanPicker.tsx` e `ProUpgradeModal.tsx`) e `src/app/_home/home.html` (texto estático, só o preço vem de `market.ts`, as features são hardcoded à parte). Achado #7 já documentou isso; ambos tinham a mesma informação errada (Contratos sob Básico) até esta rodada — prova de que duas fontes divergem silenciosamente.
