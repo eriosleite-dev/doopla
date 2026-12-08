@@ -6,6 +6,11 @@
 - **Substitui:** as referências de preço do `DOOPLA_APP_MASTER_PLAN.md` original (R$29,90/R$69,90 — preservado como histórico em `docs/master-plan/originais/`, nunca editado).
 - **Autorização:** exclusivamente documental, auditoria, especificação e prototipagem. Não autoriza migration de produção, integração de meio de pagamento, ativação de cobrança, alteração de assinatura real, automação comercial, merge ou deploy.
 - **Revisão (03/12/2026, 2ª rodada):** catálogo por plano reescrito como matriz auditável (seção 2) e modelo financeiro completo com 23 componentes de custo incorporado (seção 5), a partir da revisão da fundadora com o ChatGPT (Head of AI, per `docs/ai/AI_ENGINEERING_CHARTER.md`). Refina — nunca substitui — as decisões já commitadas na rodada anterior deste documento.
+- **Três conceitos distintos, nunca confundidos (correção da fundadora, 08/12):**
+  1. **Catálogo vigente** — o que está realmente implementado e pode ser cobrado/usado hoje.
+  2. **Catálogo planejado** — o conjunto completo de recursos que cada plano eventualmente terá (ex.: e-mail de representação e materiais profissionais **permanecem** Pro/Elite no catálogo planejado — seção 2 — mesmo sem código ainda).
+  3. **Comunicação pública** — o que é efetivamente anunciado nas superfícies públicas (home, app, cadastro). **Só pode conter o catálogo vigente**, nunca o planejado — daí a correção pontual em `home.html` (não implementado ainda), nunca uma remoção do catálogo planejado.
+  Retirar algo da comunicação pública por ainda não existir **nunca** significa retirá-lo da estratégia de produto.
 
 ## 1. Decisões da fundadora (substituem referências anteriores)
 
@@ -83,7 +88,7 @@ Reaproveitar `usage_cost`/`admin/ia-custo` (já existente, real — não criar s
 
 ### 4.1 Margem projetada vs. margem observada (distinção obrigatória, pedido da fundadora)
 
-**Nunca tratar como a mesma coisa.** Toda margem calculada neste documento (seção 5) é **projetada** — um cenário de planejamento, com premissas de preço/volume explícitas, nunca dado medido. **Margem observada** só existe depois que houver cobrança real (Stripe/PSP) e custo real reconciliado por assinante — hoje **zero margem observada existe**, porque não há cobrança real nem custo medido além de IA-texto (estimativa, não fatura). Qualquer painel futuro de margem no Admin precisa mostrar as duas lado a lado, nunca substituir uma pela outra.
+**Nunca tratar como a mesma coisa.** Toda margem calculada neste documento (seção 5) é **projetada** — um cenário de planejamento, com premissas de preço/volume explícitas, nunca dado medido. **Margem observada** só existe depois que houver cobrança real (Stripe/PSP) e custo real reconciliado por assinante — hoje ela **não está disponível** (correção da fundadora, 08/12: "indisponível" é diferente de "0%" — não há cobrança real nem custo medido além de IA-texto, então não existe sequer uma margem observada pra medir, nunca uma margem observada ruim ou nula). Qualquer painel futuro de margem no Admin precisa mostrar as duas lado a lado, com a observada rotulada "N/D — ainda sem cobrança real" enquanto essa condição persistir, nunca como "0%".
 
 ### 4.2 Estrutura de rastreamento de custo real — IA e WhatsApp (por usuário, plano, funcionalidade e volume)
 
