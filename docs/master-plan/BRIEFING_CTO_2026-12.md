@@ -136,7 +136,20 @@ Tabela completa (16 superfícies, por funcionalidade — plano/localização/est
 
 Miguel (externo, Slash AI) trabalha na arquitetura de inteligência (motor de negociação, memória, Network Intelligence) — ele precisaria de: (a) acesso de colaborador ao projeto Supabase de staging (papel de desenvolvedor, nunca as chaves de produção), pra testar schema/migrations novas antes de propor pra produção; (b) acesso ao repositório (já tem, via GitHub) pra rodar a aplicação localmente contra esse projeto. **Nunca** acesso a produção — todo o desenho/validação dele acontece em staging primeiro, mesma disciplina que já rege o resto do produto ("nenhuma migration de produção sem aprovação separada").
 
-**O que preciso de você pra avançar:** autorização pra criar o projeto Supabase de staging (ação em conta externa, fora do que esta sessão pode fazer sozinha sem suas credenciais) — ou, se preferir, as credenciais de um projeto Free já criado por você, e eu aplico as migrations e preparo o seed a partir daí. Nenhuma ação de infraestrutura tomada até essa decisão.
+### 8.5 Passo a passo exato (aprovado pela fundadora: começar no Free)
+
+**Antes de começar:** confirme quantos projetos Free você já tem ativos na sua conta Supabase — o Free permite só 2 projetos ativos simultâneos por organização. Se produção já ocupa 1, sobra exatamente 1 vaga pro staging; se já são 2, um precisa ser pausado antes.
+
+1. **Criar o projeto:** em [supabase.com/dashboard](https://supabase.com/dashboard), dentro da mesma organização (ou uma nova, se preferir isolar ainda mais), clique em "New project". Nome sugerido: `doopla-staging`. Guarde a senha do banco gerada — ela mesma nunca deve ir pra nenhum documento ou commit, só pro seu gerenciador de senhas.
+2. **Aplicar as migrations:** com a Supabase CLI instalada localmente (`npm install -g supabase`), rode `supabase link --project-ref <ref-do-staging>` e depois `supabase db push` na raiz do repositório — isso aplica todo o histórico de `supabase/migrations/` no projeto novo, do zero.
+3. **Pegar as chaves:** em Project Settings → API, copie `Project URL`, `anon public key` e `service_role key` **só pra uso local** — nunca cole essas 3 em nenhum arquivo que vá pro Git.
+4. **Guardar as chaves com segurança:** crie um arquivo `.env.local` na raiz do projeto (já está no `.gitignore` — confirmado, nunca é commitado) com `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` apontando pro staging. Se for usar deploy (Vercel), cadastre as mesmas 3 variáveis direto no painel do projeto de staging na Vercel (nunca no repositório).
+5. **Canal de teste do WhatsApp:** crie (ou peça à Meta) um número de teste separado no WhatsApp Business/Cloud API — nunca o número real de produção. Sem isso, não habilitar nenhum fluxo de conversa no staging.
+6. **Replicar os kill switches de produção:** rodar manualmente, no SQL Editor do projeto de staging, o mesmo estado de segurança de produção — `update app_settings set value='false' where key='billing_enabled';` (ou o nome exato da chave, conferir a migration 0099) — garante que nenhuma cobrança simulada vire real por engano.
+7. **Permissões restritas:** convide colaboradores (ex.: Miguel) em Project Settings → Team, com o papel mínimo necessário (Developer, nunca Owner/Admin) — nunca compartilhe a `service_role key` pessoalmente por mensagem; cada colaborador usa seu próprio login Supabase.
+8. **Seed sintético:** depois do passo 2, me avise — eu preparo e aplico `supabase/seed-staging.sql` com perfis de teste fictícios (nunca dado real).
+
+**Nenhuma credencial real aparece em nenhum documento deste repositório** — os passos acima descrevem onde cada chave vai (variável de ambiente local ou painel da Vercel), nunca o valor em si.
 
 Sources: [Supabase Pricing](https://supabase.com/pricing)
 
