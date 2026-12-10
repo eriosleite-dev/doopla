@@ -800,7 +800,15 @@ export function SignupForm({
               />
             )}
 
-            {currentStep.kind === 'plan' && <PlanPicker initialPlan={resolvedPlan} />}
+            {/* showBetaCodeField NÃO entra aqui (07/10/2026) — nesse wizard
+               antigo o cadastro inteiro acontece numa chamada só, sem
+               sessão autenticada ainda (só depois de confirmar e-mail).
+               redeem_beta_code exige auth.uid() — não dá pra chamar
+               nesse momento. Mostrar o campo sem ele funcionar de
+               verdade repetiria o mesmo bug do voucher Founder (campo
+               que não faz nada). showVoucherField=false só tira o
+               Founder, que realmente não fazia nada aqui. */}
+            {currentStep.kind === 'plan' && <PlanPicker initialPlan={resolvedPlan} showVoucherField={false} />}
 
             {currentStep.kind === 'plan-booker' && <BookerPlanStep />}
 
@@ -1072,6 +1080,21 @@ export function SignupForm({
                 className={fieldInputClass}
               />
             </div>
+
+            <label className="flex items-start gap-2 text-sm text-[var(--ink)]/70">
+              <input type="checkbox" name="termsAccepted" required className="mt-0.5" />
+              <span>
+                Li e aceito os{' '}
+                <Link href="/termos" target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                  Termos de Uso
+                </Link>{' '}
+                e a{' '}
+                <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                  Política de Privacidade
+                </Link>{' '}
+                da Doopla.
+              </span>
+            </label>
 
             {state.error && (
               <p role="alert" className="text-sm text-red-700">
